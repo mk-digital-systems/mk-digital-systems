@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "build:puantaj": "node scripts/build-puantaj.mjs",
+    "predev": "npm run build:puantaj",
+    "prebuild": "npm run build:puantaj",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

@@ -1,0 +1,10 @@
+/* Shared by free products. The workspace watermark is opt-in and styled by each app. */
+.mk-brand-logo{display:block;width:54px;height:54px;object-fit:contain;border-radius:7px;flex:none}
+#app-brand-footer p{margin:0 0 6px}
+#app-brand-footer a{font-size:14px;text-underline-offset:3px}
+.mk-document-brand{display:flex;align-items:center;gap:12px;margin-top:28px;padding-top:14px;border-top:1px solid #d9dedb;break-inside:avoid;color:#60665f;text-align:left}
+.mk-document-logo{width:40px;height:40px;object-fit:contain;flex:none}
+.mk-document-brand p{margin:0 0 5px;font-size:12px;line-height:1.5}
+.mk-document-brand a{color:#244de0;font-size:12px;text-decoration:underline}
+@media(max-width:420px){.mk-brand-logo{width:44px;height:44px}}
+@media print{#print-area .mk-document-brand{margin-top:8mm;padding-top:4mm;gap:3mm}#print-area .mk-document-brand p,#print-area .mk-document-brand a{font-size:8pt;line-height:1.5}#print-area .mk-document-logo{width:10mm;height:10mm}}

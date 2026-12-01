@@ -375,7 +375,7 @@ test("configured production sitemap and preview exclusion", () => {
   const productEntries = productContent.products.reduce((count, product) => count + 1 + product.topics.length, 0);
   // Demo section: tr and en, an index plus one page per demo.
   const demoEntries = 2 * (1 + demos.length);
-  const expectedEntries = 24 + caseEntries + solutionEntries + productEntries + areaEntries + demoEntries;
+  const expectedEntries = 24 + caseEntries + solutionEntries + productEntries + areaEntries + demoEntries + locales.length;
   expect(sitemap).toHaveLength(expectedEntries);
   expect(new Set(sitemap.map((entry: {url:string}) => entry.url)).size).toBe(expectedEntries);
   const productUrls = productContent.products.flatMap((product) => [
@@ -399,6 +399,7 @@ test("configured production sitemap and preview exclusion", () => {
   expect(urls).toContain("https://agency.example/tr/calismalar");
   expect(urls).toContain("https://agency.example/tr/yasal/gizlilik");
   expect(urls).toContain("https://agency.example/de/work");
+  for (const locale of locales) expect(urls).toContain(config.resourcesUrl(locale));
   expect(urls.filter((url: string) => /\/tr\/(solutions|work|contact|legal|service-areas)/.test(url))).toEqual([]);
   if (cities.hasServiceAreas()) expect(urls).toContain("https://agency.example/tr/hizmet-bolgeleri");
   expect(urls.filter((url: string) => /-web-tasarim$/.test(url) && !url.includes("/tr/"))).toEqual([]);
