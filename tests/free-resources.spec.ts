@@ -37,7 +37,7 @@ test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(new Date("20
 
 test("resource data is extensible and all published files are real", async ({ request }) => {
   expect(new Set(resourceCategories.map((category) => category.id)).size).toBe(resourceCategories.length);
-  expect(freeResources.filter((resource) => resource.published).map((resource) => resource.id)).toEqual(["mk-puantaj"]);
+  expect(freeResources.filter((resource) => resource.published).map((resource) => resource.id)).toEqual(["mk-puantaj", "video-atolyesi"]);
   for (const resource of freeResources.filter((entry) => entry.published)) {
     expect(resourceCategories.map((entry) => entry.id)).toContain(resource.category);
     for (const url of [resource.openUrl, resource.image?.src, ...resource.downloads?.map((file) => file.url) || []].filter(Boolean) as string[]) {
@@ -69,7 +69,7 @@ test("catalogue filters, navigation, translations, SEO and responsive layout", a
     await filters.getByRole("button", { name: resourceCategories[2].label[locale], exact: true }).click();
     await expect(page.getByRole("heading", { name: copy.empty })).toBeVisible();
     await filters.getByRole("button", { name: copy.all, exact: true }).click();
-    await expect(page.locator("#resource-results article")).toHaveCount(1);
+    await expect(page.locator("#resource-results article")).toHaveCount(2);
     for (const width of [360, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${locale}: ${width}`).toBe(true);
@@ -526,4 +526,25 @@ test("shared original branding and fixed watermark work in every section without
     }
   }
   expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBe(before);
+});
+
+test("Video Atölyesi opens from the catalogue, works without outside requests and adds a scene", async ({ page }) => {
+  await page.goto("/tr/ucretsiz-kaynaklar");
+  const card = page.locator("#resource-results article", { has: page.getByRole("heading", { name: "Mavi Kadraj · Video Atölyesi" }) });
+  await expect(card.getByRole("link", { name: "Uygulamayı Aç" })).toHaveAttribute("href", "/free-resources/video-atolyesi/index.html");
+  const errors: string[] = [], outside: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("request", (request) => { if (!request.url().startsWith("http://127.0.0.1:3015/") && !request.url().startsWith("blob:") && !request.url().startsWith("data:")) outside.push(request.url()); });
+  await card.getByRole("link", { name: "Uygulamayı Aç" }).click();
+  await expect(page).toHaveTitle("Mavi Kadraj · Video Atölyesi");
+  await expect(page.getByRole("button", { name: "↓ Videoyu İndir" })).toBeVisible();
+  await page.locator("#mediaPicker").setInputFiles("public/brand/icon-192.png");
+  await expect(page.locator("#sceneTrack .scene-card")).toHaveCount(1);
+  for (const asset of ["editor.js", "exporter.js", "vendor/mediabunny-mp4.min.js", "fonts/caveat.woff2"]) {
+    expect((await page.request.get(`/free-resources/video-atolyesi/${asset}`)).status(), asset).toBe(200);
+  }
+  await page.getByRole("link", { name: "Mavi Kadraj" }).click();
+  await expect(page).toHaveTitle("Mavi Kadraj · Video Atölyesi");
+  expect(errors).toEqual([]);
+  expect(outside).toEqual([]);
 });

@@ -20,6 +20,6 @@ try {
   await page.getByLabel("Yıl", { exact: true }).dispatchEvent("change");
   await page.getByLabel("Ay", { exact: true }).selectOption("12");
   await page.locator(".legend").evaluate((node) => node.scrollIntoView({ block: "start" }));
-  await sharp(await page.screenshot()).webp({ quality: 90 }).toFile("public/free-resources/mk-puantaj-v1.webp");
+  await sharp(await page.screenshot()).webp({ quality: 90 }).toFile("public/free-resources/mk-puantaj-v1-1.webp");
   console.log("Captured real MK Puantaj UI with labelled example data.");
 } finally { await browser.close(); }
