@@ -18,18 +18,20 @@
     }
     return (crc ^ 0xffffffff) >>> 0;
   }
-  function zip(files) {
+  // `deflate` (optional, e.g. Node's zlib.deflateRawSync at build time) stores entries compressed; browsers store them as-is.
+  function zip(files, deflate) {
     const local = [], central = [];
     let offset = 0, centralSize = 0;
     for (const [name, content] of Object.entries(files)) {
-      const filename = encoder.encode(name), data = content instanceof Uint8Array ? content : encoder.encode(content), crc = crc32(data);
+      const filename = encoder.encode(name), raw = content instanceof Uint8Array ? content : encoder.encode(content), crc = crc32(raw);
+      const packed = deflate ? new Uint8Array(deflate(raw)) : raw, method = deflate && packed.length < raw.length ? 8 : 0, data = method ? packed : raw;
       const header = new Uint8Array(30), h = new DataView(header.buffer);
-      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(12, 33, true);
-      h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, filename.length, true);
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(8, method, true); h.setUint16(12, 33, true);
+      h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, raw.length, true); h.setUint16(26, filename.length, true);
       local.push(header, filename, data);
       const directory = new Uint8Array(46), d = new DataView(directory.buffer);
-      d.setUint32(0, 0x02014b50, true); d.setUint16(4, 20, true); d.setUint16(6, 20, true); d.setUint16(14, 33, true);
-      d.setUint32(16, crc, true); d.setUint32(20, data.length, true); d.setUint32(24, data.length, true); d.setUint16(28, filename.length, true); d.setUint32(42, offset, true);
+      d.setUint32(0, 0x02014b50, true); d.setUint16(4, 20, true); d.setUint16(6, 20, true); d.setUint16(10, method, true); d.setUint16(14, 33, true);
+      d.setUint32(16, crc, true); d.setUint32(20, data.length, true); d.setUint32(24, raw.length, true); d.setUint16(28, filename.length, true); d.setUint32(42, offset, true);
       central.push(directory, filename); centralSize += directory.length + filename.length;
       offset += header.length + filename.length + data.length;
     }

@@ -26,6 +26,8 @@ export const pathnames = {
   "/free-resources/excel-template-maker": { tr: "/ucretsiz-kaynaklar/ucretsiz-excel-sablonu" },
   "/free-resources/timesheet-app": { tr: "/ucretsiz-kaynaklar/ucretsiz-puantaj-programi" },
   "/free-resources/video-editor": { tr: "/ucretsiz-kaynaklar/ucretsiz-video-editoru" },
+  "/free-resources/stock-tracking-app": { tr: "/ucretsiz-kaynaklar/ucretsiz-stok-takip-programi" },
+  "/free-resources/income-expense-tracker": { tr: "/ucretsiz-kaynaklar/gelir-gider-tablosu" },
   // Demo and concept works (content/demos): Turkish and English only; de/fr 404.
   "/demos": { tr: "/demolar" },
   "/demos/[slug]": { tr: "/demolar/[slug]" },

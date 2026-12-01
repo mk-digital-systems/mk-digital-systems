@@ -8,7 +8,7 @@
 export const resourcePageLocales = ["tr", "en"] as const;
 export type ResourcePageLocale = (typeof resourcePageLocales)[number];
 
-export const resourcePageIds = ["excel-pdf", "puantaj", "video"] as const;
+export const resourcePageIds = ["excel-pdf", "puantaj", "video", "stok", "gelir-gider"] as const;
 export type ResourcePageId = (typeof resourcePageIds)[number];
 
 /** Internal routes; the Turkish URL comes from config/i18n pathnames. */
@@ -16,6 +16,8 @@ export const resourcePageRoutes = {
   "excel-pdf": "/free-resources/excel-template-maker",
   puantaj: "/free-resources/timesheet-app",
   video: "/free-resources/video-editor",
+  stok: "/free-resources/stock-tracking-app",
+  "gelir-gider": "/free-resources/income-expense-tracker",
 } as const satisfies Record<ResourcePageId, string>;
 export type ResourcePageRoute = (typeof resourcePageRoutes)[ResourcePageId];
 
@@ -337,6 +339,380 @@ export const resourcePages: ResourcePage[] = [
           { q: "Can I use it on my phone? Which language is the interface?", a: "Video Atölyesi is made for computers; editing and export on phones have not been verified yet. The interface is in Turkish." },
         ],
       },
+    },
+  },
+  {
+    id: "stok",
+    resourceId: "mk-stok-takip",
+    route: resourcePageRoutes.stok,
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Web browser",
+    copy: {
+      "tr": {
+        "meta": {
+          "title": "Ücretsiz Stok Takip Programı ve Excel Şablonu | MK Digital Systems",
+          "description": "Ücretsiz stok takip programı: ürün, giriş-çıkış ve kritik stok takibi. Mevcut stok otomatik hesaplanır; Excel ve PDF olarak indirin. Üyelik gerekmez."
+        },
+        "eyebrow": "Ücretsiz kaynak · Stok takibi",
+        "title": "Ücretsiz Stok Takip Programı ve Excel Stok Şablonu",
+        "lead": "MK Stok Takip ile ürünlerinizi ve depo hareketlerinizi tarayıcıda bir tablo olarak takip edin. Giriş ve çıkışları kaydedin; mevcut stok, kritik stok uyarısı ve stok değeri kendiliğinden hesaplansın. Dilediğinizde formülleri hazır Excel dosyası ya da PDF alın. Üyelik, kurulum ve ücret yok.",
+        "highlights": [
+          "Ürün ve stok hareketleri",
+          "Mevcut stok otomatik",
+          "Kritik stok uyarısı",
+          "Excel ve PDF çıktısı"
+        ],
+        "intro": {
+          "title": "Stok takip Excel şablonu mu, stok takip programı mı?",
+          "paragraphs": [
+            "Ücretsiz bir stok takip Excel şablonu arıyorsanız iki seçeneğiniz var: formülleri hazır boş Excel şablonunu indirip doğrudan Excel'de doldurabilir ya da MK Stok Takip'i tarayıcıda açıp stoğunuzu tablo olarak takip edebilirsiniz. İkisi aynı düzeni kullanır; uygulamadan aldığınız Excel çıktısı, kayıtlarınızla dolu aynı şablondur.",
+            "Depo ve malzeme takibi için ürünleri stok koduyla ekleyin, giriş ve çıkışları tarih ve belge numarasıyla kaydedin. Mevcut stok; açılış stoğu, girişler ve çıkışlardan hesaplanır, kritik seviyeye inen ürünler kırmızıyla işaretlenir. Küçük işletmeler, şantiyeler ve atölyeler için basit, ücretsiz bir depo takip programıdır."
+          ]
+        },
+        "featuresTitle": "Stok takip programında neler var?",
+        "features": [
+          {
+            "title": "Ürün ve stok kartları",
+            "text": "Stok kodu, ürün adı, birim, açılış stoğu, kritik stok ve birim fiyatla ürünlerinizi ekleyin. Aynı stok kodu iki üründe kullanılamaz; arama ile ürünü hemen bulursunuz."
+          },
+          {
+            "title": "Giriş ve çıkış hareketleri",
+            "text": "Her hareketi tarih, belge/fiş numarası ve açıklamayla kaydedin. Ürünü seçince mevcut stoğu görürsünüz; çıkış stoğu eksiye düşürecekse onayınız istenir."
+          },
+          {
+            "title": "Otomatik hesap",
+            "text": "Toplam giriş, toplam çıkış, mevcut stok (açılış + giriş − çıkış) ve stok değeri (mevcut stok × birim fiyat) kendiliğinden hesaplanır; toplam stok değeri üstte görünür."
+          },
+          {
+            "title": "Kritik stok uyarısı",
+            "text": "Mevcut stok kritik seviyeye eşit ya da altına inince ürün “Kritik” olarak işaretlenir. “Kritik olanlar” filtresiyle sipariş gereken ürünleri tek bakışta görürsünüz."
+          },
+          {
+            "title": "Excel ve PDF",
+            "text": "Stok listesi ve hareketler, iki sayfalı ve formülleri hazır bir Excel dosyası olarak iner; Excel'de yeni satır ekleyerek devam edebilirsiniz. Yazdır / PDF ile A4 çıktı alın."
+          },
+          {
+            "title": "Gizlilik ve yedek",
+            "text": "Kayıtlar yalnızca tarayıcınızda saklanır, sunucuya gönderilmez. JSON yedeğiyle verilerinizi başka bir tarayıcıya ya da bilgisayara taşıyabilirsiniz."
+          }
+        ],
+        "stepsTitle": "Stok takibi nasıl yapılır?",
+        "steps": [
+          "MK Stok Takip'i tarayıcıda açın ya da HTML dosyasını indirip bilgisayarınızda çalıştırın.",
+          "Stok Listesi'nden ürünlerinizi stok kodu ve açılış stoğuyla ekleyin; isterseniz kritik stok ve birim fiyat girin.",
+          "Hareketler bölümünde her girişi ve çıkışı tarih ve belge numarasıyla kaydedin.",
+          "Stok Listesi'nde mevcut stoğu ve kritik ürünleri izleyin.",
+          "Excel indir ya da Yazdır / PDF ile çıktınızı alın."
+        ],
+        "usesTitle": "Kimler için uygun?",
+        "uses": [
+          "Depo ve ambar takibi",
+          "Şantiye malzeme takibi",
+          "Mağaza ve market stokları",
+          "Atölye ve üretim malzemeleri",
+          "Yedek parça takibi",
+          "Ofis ve sarf malzemeleri"
+        ],
+        "faqTitle": "Sık sorulan sorular",
+        "faq": [
+          {
+            "q": "Stok takip programı ücretsiz mi?",
+            "a": "Evet. MK Digital Systems tarafından ücretsiz sunulur; üyelik, abonelik ya da kurulum gerekmez."
+          },
+          {
+            "q": "Stok takip Excel şablonunu indirebilir miyim?",
+            "a": "Evet. “Excel Olarak İndir” ile formülleri hazır, boş stok takip şablonunu indirebilirsiniz. Stok Listesi ve Stok Hareketleri sayfaları, açılır listeler ve kritik stok renklendirmesi hazırdır."
+          },
+          {
+            "q": "Mevcut stok nasıl hesaplanıyor?",
+            "a": "Açılış stoğu + toplam giriş − toplam çıkış. Bir hareketi silerseniz ya da ürünün açılış stoğunu düzeltirseniz mevcut stok yeniden hesaplanır."
+          },
+          {
+            "q": "Telefonda kullanabilir miyim?",
+            "a": "Telefonda web sürümünü tarayıcıdan kullanabilirsiniz. İndirilen HTML dosyası masaüstü içindir; Android ve iOS'ta yerel HTML açma ve kayıt desteği tarayıcıya göre değişir."
+          },
+          {
+            "q": "Verilerim nerede saklanıyor?",
+            "a": "Yalnızca kullandığınız tarayıcıda; hiçbir sunucuya gönderilmez. Web ve indirilen HTML sürümleri ayrı kayıt tutar; verilerinizi Ayarlar'daki JSON yedeğiyle taşıyın ve düzenli yedek alın."
+          }
+        ]
+      },
+      "en": {
+        "meta": {
+          "title": "Free Stock Tracking App and Excel Template | MK Digital Systems",
+          "description": "Free stock tracking app: products, stock in and out, and critical stock alerts. Current stock is calculated for you; export to Excel or PDF. No sign-up."
+        },
+        "eyebrow": "Free resource · Stock tracking",
+        "title": "Free Stock Tracking App and Excel Stock Template",
+        "lead": "With MK Stok Takip you track your products and warehouse movements as a table in your browser. Record stock in and out; current stock, critical-stock alerts and stock value are calculated for you. Export a formula-ready Excel file or a PDF whenever you need. No account, installation or fee.",
+        "highlights": [
+          "Products and stock movements",
+          "Current stock calculated",
+          "Critical stock alerts",
+          "Excel and PDF output"
+        ],
+        "intro": {
+          "title": "A stock tracking Excel template or an app?",
+          "paragraphs": [
+            "Looking for a free stock tracking Excel template? You can download the blank, formula-ready Excel template and fill it in Excel, or open MK Stok Takip in your browser and track your stock as a table. Both use the same layout; the app's Excel export is that template filled with your records.",
+            "Add products with a stock code and record each movement with a date and document number. Current stock is calculated from the opening stock, stock in and stock out, and items at critical level are highlighted in red. A simple, free inventory tool for small businesses, construction sites and workshops."
+          ]
+        },
+        "featuresTitle": "What does the stock tracking app include?",
+        "features": [
+          {
+            "title": "Products",
+            "text": "Add products with stock code, name, unit, opening stock, critical level and unit price. A stock code can only be used once, and search finds any product quickly."
+          },
+          {
+            "title": "Stock in and out",
+            "text": "Record each movement with date, document number and note. Selecting a product shows its current stock; you are asked to confirm if an issue would take stock below zero."
+          },
+          {
+            "title": "Automatic calculation",
+            "text": "Total in, total out, current stock (opening + in − out) and stock value (current stock × unit price) are calculated for you, with the total stock value at the top."
+          },
+          {
+            "title": "Critical stock alerts",
+            "text": "When current stock reaches the critical level the item is marked “Kritik”; the critical filter shows what needs reordering at a glance."
+          },
+          {
+            "title": "Excel and PDF",
+            "text": "The stock list and movements download as a two-sheet, formula-ready Excel file you can keep extending in Excel. Print or save an A4 PDF."
+          },
+          {
+            "title": "Privacy and backup",
+            "text": "Records stay in your browser and are never sent to a server. Move them to another browser or computer with a JSON backup."
+          }
+        ],
+        "stepsTitle": "How to track stock",
+        "steps": [
+          "Open MK Stok Takip in your browser, or download the HTML file and run it on your computer.",
+          "Add your products with a stock code and opening stock; optionally set a critical level and unit price.",
+          "Record every stock in and out with a date and document number in the movements section.",
+          "Watch current stock and critical items in the stock list.",
+          "Export to Excel or print a PDF."
+        ],
+        "usesTitle": "Who is it for?",
+        "uses": [
+          "Warehouse and storeroom tracking",
+          "Construction site materials",
+          "Shop and market stock",
+          "Workshop and production materials",
+          "Spare parts",
+          "Office supplies"
+        ],
+        "faqTitle": "Frequently asked questions",
+        "faq": [
+          {
+            "q": "Is the stock tracking app free?",
+            "a": "Yes. MK Digital Systems offers it free of charge; no account, subscription or installation is needed."
+          },
+          {
+            "q": "Can I download a stock tracking Excel template?",
+            "a": "Yes. “Excel Olarak İndir” downloads a blank, formula-ready stock template with stock list and movements sheets, drop-down lists and critical-stock highlighting. The template is in Turkish."
+          },
+          {
+            "q": "How is current stock calculated?",
+            "a": "Opening stock + total in − total out. Deleting a movement or correcting the opening stock recalculates it."
+          },
+          {
+            "q": "Can I use it on my phone?",
+            "a": "Use the web version in your phone's browser. The downloaded HTML file is meant for desktops; local HTML and storage support on Android and iOS depends on the browser."
+          },
+          {
+            "q": "Where is my data stored? Which language is the interface?",
+            "a": "Only in the browser you use; it is never sent to a server. Use the JSON backup to move it. The interface is in Turkish."
+          }
+        ]
+      }
+    },
+  },
+  {
+    id: "gelir-gider",
+    resourceId: "mk-gelir-gider",
+    route: resourcePageRoutes["gelir-gider"],
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Web browser",
+    copy: {
+      "tr": {
+        "meta": {
+          "title": "Ücretsiz Gelir Gider Tablosu ve Takip Programı | MK Digital Systems",
+          "description": "Gelir ve giderlerinizi ücretsiz takip edin: bakiye, aylık özet ve kategori dağılımı otomatik hesaplanır. Excel gelir gider tablosu ve PDF çıktısı; üyelik yok."
+        },
+        "eyebrow": "Ücretsiz kaynak · Gelir gider",
+        "title": "Ücretsiz Gelir Gider Tablosu ve Takip Programı",
+        "lead": "MK Gelir Gider ile gelir ve giderlerinizi tarih, kategori ve ödeme şekliyle kaydedin; bakiye, aylık özet ve kategori dağılımı kendiliğinden hesaplansın. Kayıtlarınızı formülleri hazır Excel gelir gider tablosu ya da PDF olarak alın. Üyelik, kurulum ve ücret yok.",
+        "highlights": [
+          "Gelir ve gider kayıtları",
+          "Bakiye otomatik",
+          "Aylık ve kategori özeti",
+          "Excel ve PDF çıktısı"
+        ],
+        "intro": {
+          "title": "Excel gelir gider tablosu ya da online gelir gider takibi",
+          "paragraphs": [
+            "Ücretsiz bir gelir gider tablosu arıyorsanız, formülleri hazır boş Excel şablonunu indirip doğrudan Excel'de kullanabilir ya da MK Gelir Gider'i tarayıcıda açarak gelir ve giderlerinizi online takip edebilirsiniz. Uygulamadan aldığınız Excel çıktısı, kayıtlarınızla dolu aynı tablodur.",
+            "Kasa defteri gibi her işlemi tarihiyle kaydedin; her satırda kalan bakiye, üstte toplam gelir, toplam gider ve net görünür. Aylık Özet, seçtiğiniz yılın her ayını ve kategorilere göre harcamalarınızı gösterir. Esnaf, küçük işletmeler ve ev bütçesi için basit, ücretsiz bir gelir gider programıdır."
+          ]
+        },
+        "featuresTitle": "Gelir gider programında neler var?",
+        "features": [
+          {
+            "title": "Gelir ve gider kayıtları",
+            "text": "Her işlemi tarih, tutar, açıklama, kategori, ödeme şekli ve notla kaydedin; kayıtları düzenleyin ya da silin. Kategoriyi listeden seçebilir ya da kendiniz yazabilirsiniz."
+          },
+          {
+            "title": "Otomatik bakiye",
+            "text": "Her satırda o tarihe kadarki gelir − gider bakiyesi görünür. Eksiye düşen bakiye kırmızıyla gösterilir."
+          },
+          {
+            "title": "Dönem ve arama",
+            "text": "Bir ay seçerek o döneme ait kayıtları ve toplamları görün; gelir ya da gider filtresiyle ve aramayla aradığınız kaydı bulun."
+          },
+          {
+            "title": "Aylık ve kategori özeti",
+            "text": "Aylık Özet, seçtiğiniz yılın 12 ayı için gelir, gider, net ve işlem sayısını; ayrıca kategorilere göre toplamları gösterir."
+          },
+          {
+            "title": "Excel ve PDF",
+            "text": "Kayıtlar ve aylık özet, formülleri hazır iki sayfalı Excel dosyası olarak iner; Excel'de yeni satır ekleyerek devam edebilirsiniz. Yazdır / PDF ile A4 çıktı alın."
+          },
+          {
+            "title": "Gizlilik ve yedek",
+            "text": "Kayıtlar yalnızca tarayıcınızda saklanır, sunucuya gönderilmez. JSON yedeğiyle verilerinizi başka bir tarayıcıya taşıyabilirsiniz."
+          }
+        ],
+        "stepsTitle": "Gelir gider takibi nasıl yapılır?",
+        "steps": [
+          "MK Gelir Gider'i tarayıcıda açın ya da HTML dosyasını indirip bilgisayarınızda çalıştırın.",
+          "“+ Gelir ekle” ya da “+ Gider ekle” ile tarih, tutar ve açıklama girin; isterseniz kategori ve ödeme şekli seçin.",
+          "Kayıtlar ekranında bakiyeyi ve seçtiğiniz ayın toplamlarını izleyin.",
+          "Aylık Özet'ten yılın aylara ve kategorilere göre dağılımına bakın.",
+          "Excel indir ya da Yazdır / PDF ile çıktınızı alın."
+        ],
+        "usesTitle": "Kimler için uygun?",
+        "uses": [
+          "Esnaf ve küçük işletmeler",
+          "Kasa defteri tutanlar",
+          "Serbest çalışanlar",
+          "Ev ve aile bütçesi",
+          "Dernek ve site yönetimleri",
+          "Proje ve etkinlik bütçeleri"
+        ],
+        "faqTitle": "Sık sorulan sorular",
+        "faq": [
+          {
+            "q": "Gelir gider programı ücretsiz mi?",
+            "a": "Evet. MK Digital Systems tarafından ücretsiz sunulur; üyelik, abonelik ya da kurulum gerekmez."
+          },
+          {
+            "q": "Excel gelir gider tablosunu indirebilir miyim?",
+            "a": "Evet. “Excel Olarak İndir” ile formülleri hazır, boş gelir gider tablosunu indirebilirsiniz: bakiye, toplamlar ve 12 aylık özet hazırdır; yılı değiştirdiğinizde özet yeniden hesaplanır."
+          },
+          {
+            "q": "Muhasebe ya da vergi hesabı yapıyor mu?",
+            "a": "Hayır. MK Gelir Gider gelir ve giderlerinizi takip etmek içindir; resmî muhasebe kaydı, vergi ya da e-fatura işlemi yapmaz."
+          },
+          {
+            "q": "Telefonda kullanabilir miyim?",
+            "a": "Telefonda web sürümünü tarayıcıdan kullanabilirsiniz. İndirilen HTML dosyası masaüstü içindir; Android ve iOS'ta yerel HTML açma ve kayıt desteği tarayıcıya göre değişir."
+          },
+          {
+            "q": "Verilerim nerede saklanıyor?",
+            "a": "Yalnızca kullandığınız tarayıcıda; hiçbir sunucuya gönderilmez. Web ve indirilen HTML sürümleri ayrı kayıt tutar; verilerinizi Ayarlar'daki JSON yedeğiyle taşıyın ve düzenli yedek alın."
+          }
+        ]
+      },
+      "en": {
+        "meta": {
+          "title": "Free Income and Expense Tracker and Excel Sheet | MK Digital Systems",
+          "description": "Track income and expenses for free: running balance, monthly summary and category totals are calculated for you. Excel income and expense sheet and PDF; no sign-up."
+        },
+        "eyebrow": "Free resource · Income and expenses",
+        "title": "Free Income and Expense Tracker and Excel Sheet",
+        "lead": "With MK Gelir Gider you record income and expenses with date, category and payment method; the running balance, monthly summary and category breakdown are calculated for you. Export your records as a formula-ready Excel income and expense sheet or a PDF. No account, installation or fee.",
+        "highlights": [
+          "Income and expense records",
+          "Running balance",
+          "Monthly and category summary",
+          "Excel and PDF output"
+        ],
+        "intro": {
+          "title": "An Excel income and expense sheet, or online tracking",
+          "paragraphs": [
+            "Looking for a free income and expense spreadsheet? Download the blank, formula-ready Excel template and use it in Excel, or open MK Gelir Gider in your browser and track income and expenses online. The app's Excel export is the same sheet filled with your records.",
+            "Record each transaction with its date like a cash book; every row shows the balance, with total income, total expenses and net at the top. The monthly summary shows every month of the chosen year and your totals by category. A simple, free tool for small businesses, freelancers and household budgets."
+          ]
+        },
+        "featuresTitle": "What does the income and expense tracker include?",
+        "features": [
+          {
+            "title": "Income and expense records",
+            "text": "Record each transaction with date, amount, description, category, payment method and note; edit or delete records. Pick a category from the list or type your own."
+          },
+          {
+            "title": "Running balance",
+            "text": "Every row shows the income − expense balance up to that date. A negative balance is shown in red."
+          },
+          {
+            "title": "Periods and search",
+            "text": "Choose a month to see its records and totals; filter by income or expense and search to find a record."
+          },
+          {
+            "title": "Monthly and category summary",
+            "text": "The monthly summary shows income, expenses, net and the number of transactions for all 12 months of the chosen year, plus totals by category."
+          },
+          {
+            "title": "Excel and PDF",
+            "text": "Records and the monthly summary download as a two-sheet, formula-ready Excel file you can keep extending in Excel. Print or save an A4 PDF."
+          },
+          {
+            "title": "Privacy and backup",
+            "text": "Records stay in your browser and are never sent to a server. Move them to another browser with a JSON backup."
+          }
+        ],
+        "stepsTitle": "How to track income and expenses",
+        "steps": [
+          "Open MK Gelir Gider in your browser, or download the HTML file and run it on your computer.",
+          "Use “+ Gelir ekle” (income) or “+ Gider ekle” (expense) to enter date, amount and description; optionally a category and payment method.",
+          "Follow the balance and the selected month's totals in the records view.",
+          "See the year by month and by category in the monthly summary.",
+          "Export to Excel or print a PDF."
+        ],
+        "usesTitle": "Who is it for?",
+        "uses": [
+          "Shops and small businesses",
+          "Cash book keeping",
+          "Freelancers",
+          "Household budgets",
+          "Associations and building management",
+          "Project and event budgets"
+        ],
+        "faqTitle": "Frequently asked questions",
+        "faq": [
+          {
+            "q": "Is the income and expense tracker free?",
+            "a": "Yes. MK Digital Systems offers it free of charge; no account, subscription or installation is needed."
+          },
+          {
+            "q": "Can I download an Excel income and expense sheet?",
+            "a": "Yes. “Excel Olarak İndir” downloads a blank, formula-ready sheet with running balance, totals and a 12-month summary that recalculates when you change the year. The template is in Turkish."
+          },
+          {
+            "q": "Does it do accounting or tax?",
+            "a": "No. MK Gelir Gider is for tracking income and expenses; it does not produce official accounting records, tax calculations or e-invoices."
+          },
+          {
+            "q": "Can I use it on my phone?",
+            "a": "Use the web version in your phone's browser. The downloaded HTML file is meant for desktops; local HTML and storage support on Android and iOS depends on the browser."
+          },
+          {
+            "q": "Where is my data stored? Which language is the interface?",
+            "a": "Only in the browser you use; it is never sent to a server. Use the JSON backup to move it. The interface is in Turkish."
+          }
+        ]
+      }
     },
   },
 ];

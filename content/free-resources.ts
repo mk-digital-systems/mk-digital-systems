@@ -18,7 +18,7 @@ export type FreeResource = {
   openUrl?: string;
   downloads?: { url: string; filename: string; format: string }[];
   /** Internal route of the SEO page (content/free-resource-pages), written in Turkish and English. */
-  page?: "/free-resources/excel-template-maker" | "/free-resources/timesheet-app" | "/free-resources/video-editor";
+  page?: "/free-resources/excel-template-maker" | "/free-resources/timesheet-app" | "/free-resources/video-editor" | "/free-resources/stock-tracking-app" | "/free-resources/income-expense-tracker";
 };
 
 // Add a category here and a published resource below; no page changes are needed.
@@ -105,6 +105,60 @@ export const freeResources: FreeResource[] = [{
   openUrl: "/free-resources/MK-Excel-PDF-Sablon.html",
   downloads: [{ url: "/free-resources/MK-Excel-PDF-Sablon.html", filename: "MK-Excel-PDF-Sablon.html", format: "HTML" }],
   page: "/free-resources/excel-template-maker",
+}, {
+  id: "mk-stok-takip",
+  published: true,
+  name: "MK Stok Takip",
+  category: "applications",
+  description: {
+    tr: "Ücretsiz stok takip programı: ürünlerinizi ekleyin, giriş ve çıkışları kaydedin; mevcut stok, kritik stok uyarısı ve stok değeri kendiliğinden hesaplansın. Stok listesini ve hareketleri formülleri hazır Excel dosyası ya da PDF olarak alın.",
+    en: "Free stock tracking app: add your products and record stock in and out; current stock, critical-stock alerts and stock value are calculated for you. Export the stock list and movements as a formula-ready Excel file or PDF.",
+    de: "Kostenlose Lagerverwaltung: Artikel anlegen, Zu- und Abgänge erfassen; aktueller Bestand, Warnung bei kritischem Bestand und Lagerwert werden automatisch berechnet. Bestandsliste und Bewegungen als Excel mit Formeln oder PDF exportieren.",
+    fr: "Application gratuite de suivi de stock : ajoutez vos articles, enregistrez entrées et sorties ; stock actuel, alerte de stock critique et valeur du stock sont calculés automatiquement. Exportez la liste et les mouvements en Excel avec formules ou en PDF.",
+  },
+  image: { src: "/free-resources/mk-stok-takip-v1.webp", alt: {
+    tr: "MK Stok Takip stok listesinden örnek görünüm",
+    en: "Example view of the MK Stok Takip stock list",
+    de: "Beispielansicht der Bestandsliste von MK Stok Takip",
+    fr: "Exemple de la liste de stock de MK Stok Takip",
+  } },
+  version: "1.0.0",
+  updatedAt: "2026-12-01",
+  devices: ["desktop", "mobileWeb"],
+  offline: "desktopHtml",
+  free: true,
+  language: "tr",
+  openUrl: "/free-resources/MK-Stok-Takip.html",
+  // The Excel file is a blank, formula-ready template (scripts/lib/blank-templates.mjs).
+  downloads: [{ url: "/free-resources/MK-Stok-Takip.html", filename: "MK-Stok-Takip.html", format: "HTML" }, { url: "/free-resources/sablonlar/MK-Stok-Takip-Sablonu.xlsx", filename: "MK-Stok-Takip-Sablonu.xlsx", format: "Excel" }],
+  page: "/free-resources/stock-tracking-app",
+}, {
+  id: "mk-gelir-gider",
+  published: true,
+  name: "MK Gelir Gider",
+  category: "applications",
+  description: {
+    tr: "Ücretsiz gelir gider takip programı: gelir ve giderlerinizi tarih, kategori ve ödeme şekliyle kaydedin; bakiye, aylık özet ve kategori dağılımı kendiliğinden hesaplansın. Kayıtları formülleri hazır Excel dosyası ya da PDF olarak alın.",
+    en: "Free income and expense tracker: record income and expenses with date, category and payment method; running balance, monthly summary and category breakdown are calculated for you. Export to a formula-ready Excel file or PDF.",
+    de: "Kostenloser Einnahmen-Ausgaben-Rechner: Buchungen mit Datum, Kategorie und Zahlungsart erfassen; Saldo, Monatsübersicht und Kategorien werden automatisch berechnet. Export als Excel mit Formeln oder PDF.",
+    fr: "Suivi gratuit des recettes et dépenses : enregistrez vos opérations avec date, catégorie et mode de paiement ; solde, synthèse mensuelle et répartition par catégorie sont calculés automatiquement. Export Excel avec formules ou PDF.",
+  },
+  image: { src: "/free-resources/mk-gelir-gider-v1.webp", alt: {
+    tr: "MK Gelir Gider kayıtlar ekranından örnek görünüm",
+    en: "Example view of the MK Gelir Gider records screen",
+    de: "Beispielansicht der Buchungen in MK Gelir Gider",
+    fr: "Exemple de l’écran des opérations de MK Gelir Gider",
+  } },
+  version: "1.0.0",
+  updatedAt: "2026-12-01",
+  devices: ["desktop", "mobileWeb"],
+  offline: "desktopHtml",
+  free: true,
+  language: "tr",
+  openUrl: "/free-resources/MK-Gelir-Gider.html",
+  // The Excel file is a blank, formula-ready template (scripts/lib/blank-templates.mjs).
+  downloads: [{ url: "/free-resources/MK-Gelir-Gider.html", filename: "MK-Gelir-Gider.html", format: "HTML" }, { url: "/free-resources/sablonlar/MK-Gelir-Gider-Tablosu.xlsx", filename: "MK-Gelir-Gider-Tablosu.xlsx", format: "Excel" }],
+  page: "/free-resources/income-expense-tracker",
 }];
 
 type ResourceCopy = {
@@ -112,7 +166,7 @@ type ResourceCopy = {
   filter: string; empty: string; emptyText: string; free: string; open: string;
   download: string; version: string; updated: string; desktop: string; mobileWeb: string;
   offline: string; offlineNote: string; language: string; upcoming: string; upcomingText: string;
-  motto: string; example: string; details: string;
+  motto: string; example: string; details: string; templateLanguage: string;
 };
 export const resourcesCopy: Record<Locale, ResourceCopy> = {
   tr: {
@@ -123,7 +177,7 @@ export const resourcesCopy: Record<Locale, ResourceCopy> = {
     download: "{format} Olarak İndir", version: "Sürüm", updated: "Son güncelleme", desktop: "Bilgisayar", mobileWeb: "Mobil web",
     offline: "Çevrimdışı HTML", offlineNote: "İndirilen HTML, masaüstünde çevrimdışı kullanılabilir. Mobilde web sürümünü kullanın; Android ve iOS’ta yerel HTML açma ve veri saklama desteği tarayıcıya göre değişir. Web ve dosya sürümleri ayrı kayıt tutar; verilerinizi JSON yedeğiyle taşıyabilirsiniz.",
     language: "Uygulama dili: Türkçe", upcoming: "Yeni araçlar yolda", upcomingText: "Ücretsiz dijital kaynaklarımızı geliştirmeye devam ediyoruz.",
-    motto: "Bilgi ve teknoloji paylaştıkça değer kazanır.", example: "Örnek görünüm", details: "Ayrıntılar ve kullanım",
+    motto: "Bilgi ve teknoloji paylaştıkça değer kazanır.", example: "Örnek görünüm", details: "Ayrıntılar ve kullanım", templateLanguage: "Şablon dili: Türkçe",
   },
   en: {
     label: "Free Resources", title: "Technology for everyone.", accent: "We create. We share.",
@@ -132,7 +186,7 @@ export const resourcesCopy: Record<Locale, ResourceCopy> = {
     free: "Free", open: "Open Application", download: "Download {format}", version: "Version", updated: "Last updated", desktop: "Desktop", mobileWeb: "Mobile web",
     offline: "Offline HTML", offlineNote: "The downloaded HTML works offline on desktop. Use the web version on mobile; local HTML and storage support varies on Android and iOS. Web and file versions store data separately; transfer it with a JSON backup.",
     language: "Application language: Turkish", upcoming: "More tools on the way", upcomingText: "We are continuing to develop free digital resources.",
-    motto: "Knowledge and technology grow in value when shared.", example: "Example view", details: "Details and how to use",
+    motto: "Knowledge and technology grow in value when shared.", example: "Example view", details: "Details and how to use", templateLanguage: "Template language: Turkish",
   },
   de: {
     label: "Kostenlose Ressourcen", title: "Technologie für alle.", accent: "Wir entwickeln. Wir teilen.",
@@ -141,7 +195,7 @@ export const resourcesCopy: Record<Locale, ResourceCopy> = {
     free: "Kostenlos", open: "Anwendung öffnen", download: "{format} herunterladen", version: "Version", updated: "Letzte Aktualisierung", desktop: "Computer", mobileWeb: "Mobiles Web",
     offline: "Offline-HTML", offlineNote: "Die HTML-Datei funktioniert am Computer offline. Nutzen Sie auf Mobilgeräten die Webversion; lokale HTML-Dateien und Speicherung werden unter Android und iOS unterschiedlich unterstützt. Web- und Dateiversion speichern getrennt; Daten lassen sich mit einer JSON-Sicherung übertragen.",
     language: "Anwendungssprache: Türkisch", upcoming: "Weitere Werkzeuge folgen", upcomingText: "Wir entwickeln weiterhin kostenlose digitale Ressourcen.",
-    motto: "Wissen und Technologie gewinnen durch Teilen an Wert.", example: "Beispielansicht", details: "Details",
+    motto: "Wissen und Technologie gewinnen durch Teilen an Wert.", example: "Beispielansicht", details: "Details", templateLanguage: "Vorlagensprache: Türkisch",
   },
   fr: {
     label: "Ressources gratuites", title: "La technologie pour tous.", accent: "Nous créons. Nous partageons.",
@@ -150,6 +204,6 @@ export const resourcesCopy: Record<Locale, ResourceCopy> = {
     free: "Gratuit", open: "Ouvrir l’application", download: "Télécharger en {format}", version: "Version", updated: "Dernière mise à jour", desktop: "Ordinateur", mobileWeb: "Web mobile",
     offline: "HTML hors ligne", offlineNote: "Le fichier HTML fonctionne hors ligne sur ordinateur. Sur mobile, utilisez la version web ; la prise en charge des fichiers HTML locaux et du stockage varie sous Android et iOS. Les deux versions conservent des données séparées ; transférez-les avec une sauvegarde JSON.",
     language: "Langue de l’application : turc", upcoming: "D’autres outils arrivent", upcomingText: "Nous continuons à développer des ressources numériques gratuites.",
-    motto: "Le savoir et la technologie prennent de la valeur lorsqu’ils sont partagés.", example: "Exemple d’affichage", details: "Détails",
+    motto: "Le savoir et la technologie prennent de la valeur lorsqu’ils sont partagés.", example: "Exemple d’affichage", details: "Détails", templateLanguage: "Langue du modèle : turc",
   },
 };

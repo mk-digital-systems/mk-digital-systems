@@ -1,0 +1,38 @@
+/* Shared by MK Stok Takip and MK Gelir Gider, on top of the MK Puantaj base styles (tools/puantaj/app.css). */
+.data-table th,.data-table td{text-align:left;white-space:nowrap}
+.data-table thead th{text-align:left;height:48px}
+.data-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.data-table tbody th{font-weight:600;white-space:normal;min-width:170px;max-width:320px;overflow-wrap:anywhere}
+.data-table td.note{white-space:normal;min-width:160px;max-width:320px;overflow-wrap:anywhere;color:var(--muted)}
+.data-table tr.is-critical td,.data-table tr.is-critical th{background:#fff6f6}
+.data-table .negative,.money-out{color:#a62832}
+.money-in{color:#185734}
+.data-table tfoot td,.data-table tfoot th{font-weight:700;background:#f3f5f8}
+.badge.critical{background:#fde4e4;color:#9b1c1c;font-weight:700}
+.badge.in,.badge.income{background:#d8f0e3;color:#185734}
+.badge.out,.badge.expense{background:#fde8d6;color:#7a3b0c}
+.row-actions{display:flex;gap:6px}
+.row-actions button,.data-table td>button{min-height:36px;padding:6px 10px;font-size:13px}
+.link-danger{color:#a62832}
+.move-form{margin-bottom:24px}
+.move-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.move-grid .wide{grid-column:span 2}
+.move-form .actions{margin-top:4px}
+.form-error:empty{display:none}
+fieldset.segmented{border:0;padding:0;margin:0;min-width:0}
+fieldset.segmented legend{padding:0;margin-bottom:9px;font-size:14px;font-weight:600}
+.segmented .options{display:flex;gap:8px}
+.segmented label{flex-direction:row;align-items:center;gap:8px;border:1px solid #aeb8b0;border-radius:8px;padding:0 14px;min-height:44px;font-weight:400;flex:1;cursor:pointer;background:white}
+.segmented label:has(input:checked){border-color:var(--blue);background:#e8edfb;color:#193cc2;font-weight:700}
+.segmented input{min-height:0;width:18px;height:18px;margin:0;accent-color:var(--blue)}
+.toolbar label.search{max-width:none;flex:1 1 220px}
+.toolbar .filters{margin:0;align-self:end}
+.summary .positive{color:#185734}.summary .negative{color:#a62832}
+.view-heading .actions{justify-content:flex-end}
+@media(max-width:900px){.move-grid{grid-template-columns:1fr 1fr}.move-grid .wide{grid-column:1/-1}}
+@media(max-width:520px){.move-grid{grid-template-columns:1fr}}
+@media print{#print-area .data-table th:first-child{width:auto}#print-area .badge{padding:0;background:white;color:black}#print-area .data-table tbody th{min-width:0}}
+.section-title{margin-top:32px}
+.data-table th,.data-table td{padding:8px 9px}
+.data-table tbody th{min-width:150px}
+.data-table thead th{white-space:normal;line-height:1.25;vertical-align:bottom;min-width:58px}

@@ -71,6 +71,7 @@ export function ResourceDetail({ page, locale }: { page: ResourcePage; locale: R
         {copy.intro.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
       </section>
 
+
       <section className={styles.section} aria-labelledby="features">
         <h2 id="features">{copy.featuresTitle}</h2>
         <div className={styles.features}>

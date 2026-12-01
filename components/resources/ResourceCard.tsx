@@ -31,7 +31,7 @@ export function ResourceCard({ resource, locale }: { resource: FreeResource; loc
         {resource.downloads?.map((file) => <a key={file.url} className={styles.download} href={file.url} download={file.filename}><Download size={18} aria-hidden />{copy.download.replace("{format}", file.format)}</a>)}
       </div>
       {resource.page && (locale === "tr" || locale === "en") && <Link className={styles.more} href={resource.page}>{copy.details}</Link>}
-      {resource.language === "tr" && locale !== "tr" && <p className={styles.note}>{copy.language}</p>}
+      {resource.language === "tr" && locale !== "tr" && <p className={styles.note}>{resource.openUrl ? copy.language : copy.templateLanguage}</p>}
       {resource.offline && <p className={styles.note}>{copy.offlineNote}</p>}
     </div>
   </article>;
