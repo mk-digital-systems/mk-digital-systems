@@ -9,6 +9,7 @@ import * as solutions from "../content/solutions";
 import * as cities from "../content/cities";
 import * as productContent from "../content/products";
 import { demos } from "../content/demos";
+import * as resourcePageContent from "../content/free-resource-pages";
 import { getSolutionsCopy } from "../content/solutions";
 const widths = [360, 375, 390, 430, 768, 1024, 1440];
 const pages: Route[] = ["/", "/solutions", "/work", "/contact"];
@@ -363,7 +364,7 @@ test("configured production sitemap and preview exclusion", () => {
     absoluteProductUrl: (product: {id: string}) => `${config.SITE_URL}/tr/${product.id}`,
     absoluteTopicUrl: (product: {id: string}, topic: {slug: string}) => `${config.SITE_URL}/tr/${product.id}/${topic.slug}`,
   };
-  const dependencies = {"@/config/i18n": {locales, defaultLocale: "tr"}, "@/lib/site-config": config, "@/content/case-studies": caseStudies, "@/content/solutions": solutions, "@/content/cities": cities, "@/content/products": productContent, "@/content/demos": {demos}, "@/lib/product-seo": productSeo};
+  const dependencies = {"@/config/i18n": {locales, defaultLocale: "tr"}, "@/lib/site-config": config, "@/content/case-studies": caseStudies, "@/content/solutions": solutions, "@/content/cities": cities, "@/content/products": productContent, "@/content/demos": {demos}, "@/content/free-resource-pages": resourcePageContent, "@/lib/product-seo": productSeo};
   const sitemap = load("app/sitemap.ts", dependencies, env).default();
   const caseEntries = caseStudies.caseStudyIds.reduce((n, id) => n + caseStudies.caseStudyLocales(id).length, 0);
   // Solution pages exist only in written languages; each lists exactly those plus x-default.
@@ -375,20 +376,23 @@ test("configured production sitemap and preview exclusion", () => {
   const productEntries = productContent.products.reduce((count, product) => count + 1 + product.topics.length, 0);
   // Demo section: tr and en, an index plus one page per demo.
   const demoEntries = 2 * (1 + demos.length);
-  const expectedEntries = 24 + caseEntries + solutionEntries + productEntries + areaEntries + demoEntries + locales.length;
+  // Free resources: the catalogue in every locale plus the SEO pages in tr and en.
+  const resourceEntries = locales.length + resourcePageContent.resourcePages.length * resourcePageContent.resourcePageLocales.length;
+  const expectedEntries = 24 + caseEntries + solutionEntries + productEntries + areaEntries + demoEntries + resourceEntries;
   expect(sitemap).toHaveLength(expectedEntries);
   expect(new Set(sitemap.map((entry: {url:string}) => entry.url)).size).toBe(expectedEntries);
   const productUrls = productContent.products.flatMap((product) => [
     productSeo.absoluteProductUrl(product),
     ...product.topics.map((topic) => productSeo.absoluteTopicUrl(product, topic)),
   ]);
+  const resourcePageUrls = new Set(resourcePageContent.resourcePages.flatMap((entry) => resourcePageContent.resourcePageLocales.map((locale) => config.solutionUrl(locale, entry.route))));
   const demoUrls = new Set([config.demoUrl("tr"), config.demoUrl("en"), ...demos.flatMap((demo) => [config.demoUrl("tr", demo.slug), config.demoUrl("en", demo.slug)])]);
   const turkishOnly = new Set([config.serviceAreasUrl(), ...cities.readyCities().map((city) => config.cityUrl(cities.citySlug(city.id))), ...productUrls]);
   const solutionUrls = new Set(solutions.solutionIds.flatMap((id) => written.map((l) => config.solutionUrl(l, solutions.solutionRoutes[id]))));
   for (const entry of sitemap) {
     expect(entry.url).toMatch(/^https:\/\/agency\.example\/(tr|en|de|fr)(\/|$)/);
     expect(Object.keys(entry.alternates.languages)).toHaveLength(
-      turkishOnly.has(entry.url) ? 2 : demoUrls.has(entry.url) ? 3 : solutionUrls.has(entry.url) ? written.length + 1 : 5,
+      turkishOnly.has(entry.url) ? 2 : demoUrls.has(entry.url) || resourcePageUrls.has(entry.url) ? 3 : solutionUrls.has(entry.url) ? written.length + 1 : 5,
     );
     expect(entry.alternates.languages["x-default"]).toContain("/tr");
   }

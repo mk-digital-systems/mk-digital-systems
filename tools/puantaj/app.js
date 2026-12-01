@@ -4,7 +4,9 @@
   const STORAGE_KEY = "mk-puantaj:v1";
   const $ = (selector) => document.querySelector(selector);
   const Brand = globalThis.MkFreeAppBrand;
-  $("#app-brand").innerHTML = Brand.applicationHeader("MK Puantaj", "Personel & puantaj takibi");
+  // The version shown here must match content/free-resources.ts (catalogue).
+  $("#app-brand").innerHTML = Brand.applicationHeader("MK Puantaj", "Personel & puantaj takibi · Ücretsiz · v1.1.0");
+  $("#app-contact").outerHTML = Brand.contact();
   $("#app-brand-footer").innerHTML = Brand.applicationFooter();
   $(".workspace-watermark").innerHTML = Brand.watermark();
   const esc = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);

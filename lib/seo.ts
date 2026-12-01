@@ -14,8 +14,11 @@ import {
   solutionSlug,
   type SolutionId,
 } from "@/content/solutions";
+import { freeResources } from "@/content/free-resources";
+import { getResourcePage, resourcePageLocales, type ResourcePageId, type ResourcePageLocale } from "@/content/free-resource-pages";
 import {
   SITE_URL,
+  resourcesUrl,
   caseStudyAlternates,
   caseStudyUrl,
   isIndexable,
@@ -397,6 +400,97 @@ export function caseStudySchema(locale: Locale, id: ProjectId) {
         creator: { "@id": orgId },
         about: getProjectCopy(locale, id).industry,
         image: caseStudyScreens(id).map((screen) => `${SITE_URL}${screen.src}`),
+      },
+      organizationNode(locale),
+      { "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: "MK Digital Systems", url: SITE_URL, publisher: { "@id": orgId } },
+    ],
+  };
+}
+
+/* ---------- Free resource SEO pages (tr and en) ---------- */
+
+function resourceEntry(id: ResourcePageId) {
+  const page = getResourcePage(id);
+  return { page, resource: freeResources.find((entry) => entry.id === page.resourceId)! };
+}
+export function resourcePageUrl(locale: ResourcePageLocale, id: ResourcePageId) {
+  return solutionUrl(locale, getResourcePage(id).route);
+}
+export function resourcePageMetadata(locale: ResourcePageLocale, id: ResourcePageId): Metadata {
+  const { page, resource } = resourceEntry(id);
+  const copy = page.copy[locale];
+  const url = resourcePageUrl(locale, id);
+  const image = `${SITE_URL}${resource.image!.src}`;
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: copy.meta.title,
+    description: copy.meta.description,
+    alternates: { canonical: url, languages: solutionAlternates(page.route, resourcePageLocales) },
+    robots: { index: isIndexable, follow: isIndexable },
+    openGraph: {
+      title: copy.meta.title,
+      description: copy.meta.description,
+      siteName: "MK Digital Systems",
+      url,
+      type: "website",
+      locale: ogLocale[locale],
+      alternateLocale: resourcePageLocales.filter((l) => l !== locale).map((l) => ogLocale[l]),
+      images: [{ url: image, width: 1280, height: 760, alt: resource.image!.alt[locale] }],
+    },
+    twitter: { card: "summary_large_image", title: copy.meta.title, description: copy.meta.description, images: [image] },
+  };
+}
+export function resourcePageSchema(locale: ResourcePageLocale, id: ResourcePageId) {
+  const c = getContent(locale);
+  const { page, resource } = resourceEntry(id);
+  const copy = page.copy[locale];
+  const url = resourcePageUrl(locale, id);
+  const orgId = `${SITE_URL}/#organization`;
+  const catalogue = locale === "tr" ? "Ücretsiz Kaynaklar" : "Free Resources";
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${url}#page`,
+        url,
+        name: copy.meta.title,
+        description: copy.meta.description,
+        inLanguage: locale,
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        breadcrumb: { "@id": `${url}#breadcrumb` },
+        mainEntity: { "@id": `${url}#app` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${url}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: c.nav.home, item: pageUrl(locale, "home") },
+          { "@type": "ListItem", position: 2, name: catalogue, item: resourcesUrl(locale) },
+          { "@type": "ListItem", position: 3, name: resource.name, item: url },
+        ],
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": `${url}#app`,
+        name: resource.name,
+        description: copy.meta.description,
+        url: `${SITE_URL}${resource.openUrl}`,
+        applicationCategory: page.applicationCategory,
+        operatingSystem: page.operatingSystem,
+        softwareVersion: resource.version,
+        dateModified: resource.updatedAt,
+        inLanguage: resource.language,
+        isAccessibleForFree: true,
+        offers: { "@type": "Offer", price: "0", priceCurrency: "TRY" },
+        screenshot: `${SITE_URL}${resource.image!.src}`,
+        featureList: copy.features.map((feature) => feature.title),
+        publisher: { "@id": orgId },
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${url}#faq`,
+        mainEntity: copy.faq.map((item) => ({ "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a } })),
       },
       organizationNode(locale),
       { "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: "MK Digital Systems", url: SITE_URL, publisher: { "@id": orgId } },

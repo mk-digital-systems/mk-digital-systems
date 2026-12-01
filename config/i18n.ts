@@ -22,6 +22,10 @@ export const pathnames = {
   "/work/[slug]": { tr: "/calismalar/[slug]" },
   "/contact": { tr: "/iletisim" },
   "/free-resources": { tr: "/ucretsiz-kaynaklar" },
+  // SEO pages of the free resources (content/free-resource-pages): Turkish and English only; de/fr 404.
+  "/free-resources/excel-template-maker": { tr: "/ucretsiz-kaynaklar/ucretsiz-excel-sablonu" },
+  "/free-resources/timesheet-app": { tr: "/ucretsiz-kaynaklar/ucretsiz-puantaj-programi" },
+  "/free-resources/video-editor": { tr: "/ucretsiz-kaynaklar/ucretsiz-video-editoru" },
   // Demo and concept works (content/demos): Turkish and English only; de/fr 404.
   "/demos": { tr: "/demolar" },
   "/demos/[slug]": { tr: "/demolar/[slug]" },

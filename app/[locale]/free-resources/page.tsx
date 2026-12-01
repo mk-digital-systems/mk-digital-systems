@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title, description: copy.description,
     alternates: { canonical: resourcesUrl(locale), languages: resourcesAlternates() },
     robots: { index: isIndexable, follow: isIndexable },
-    openGraph: { title, description: copy.description, url: resourcesUrl(locale), type: "website", siteName: "MK Digital Systems", images: [{ url: `${SITE_URL}/free-resources/mk-puantaj-v1-1.webp`, width: 1280, height: 760, alt: "MK Puantaj" }] },
+    openGraph: { title, description: copy.description, url: resourcesUrl(locale), type: "website", siteName: "MK Digital Systems", images: [{ url: `${SITE_URL}/free-resources/mk-puantaj-v2.webp`, width: 1280, height: 760, alt: "MK Puantaj" }] },
   };
 }
 export default async function ResourcesPage({ params }: Props) {

@@ -8,3 +8,10 @@
 .mk-document-brand a{color:#244de0;font-size:12px;text-decoration:underline}
 @media(max-width:420px){.mk-brand-logo{width:44px;height:44px}}
 @media print{#print-area .mk-document-brand{margin-top:8mm;padding-top:4mm;gap:3mm}#print-area .mk-document-brand p,#print-area .mk-document-brand a{font-size:8pt;line-height:1.5}#print-area .mk-document-logo{width:10mm;height:10mm}}
+.mk-whatsapp{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:6px 14px 6px 10px;border:1px solid #9fdbb4;border-radius:999px;background:#ecf9f1;color:#0b5e2c;text-decoration:none;font-size:14px;font-weight:700;line-height:1.15;white-space:nowrap;flex:none}
+.mk-whatsapp:hover{background:#dcf4e6;border-color:#25d366}
+.mk-whatsapp svg{color:#1a9e4b;flex:none}
+.mk-whatsapp small{display:block;font-size:12px;font-weight:400;color:#245c3a}
+@media(max-width:560px){.mk-whatsapp small{display:none}}
+@media(max-width:400px){.mk-whatsapp{padding:6px 10px}.mk-whatsapp>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+@media print{.mk-whatsapp{display:none!important}}

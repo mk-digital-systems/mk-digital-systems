@@ -7,6 +7,7 @@ import { freeResources, resourceCategories, resourcesCopy } from "../content/fre
 import { locales } from "../config/i18n";
 import { localPath } from "./paths";
 import branding from "../content/free-app-branding.json";
+import { contactConfig } from "../lib/contact-config";
 
 const appUrl = "/free-resources/MK-Puantaj.html";
 const key = "mk-puantaj:v1";
@@ -506,6 +507,11 @@ test("shared original branding and fixed watermark work in every section without
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", source);
   await expect(page.locator("#app-brand-footer")).toContainText(branding.applicationNotice);
   await expect(page.locator("#app-brand-footer a")).toHaveAttribute("href", branding.websiteUrl);
+  // The header shows a WhatsApp contact (the site's number) instead of the old version badge; the version moved under the name.
+  await expect(page.locator(".app-header .mk-whatsapp")).toHaveAttribute("href", contactConfig.whatsappHref);
+  await expect(page.locator(".app-header .mk-whatsapp")).toContainText("Bilgi ve iletişim");
+  await expect(page.locator(".free-badge")).toHaveCount(0);
+  await expect(page.locator("#app-brand")).toContainText("v1.1.0");
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 844 });
     for (const section of ["Personeller", "Puantaj", "Ayarlar"]) {
@@ -538,6 +544,9 @@ test("Video Atölyesi opens from the catalogue, works without outside requests a
   await card.getByRole("link", { name: "Uygulamayı Aç" }).click();
   await expect(page).toHaveTitle("Mavi Kadraj · Video Atölyesi");
   await expect(page.getByRole("button", { name: "↓ Videoyu İndir" })).toBeVisible();
+  // The published copy carries the site's WhatsApp contact next to the brand (hard-coded there: keep in sync).
+  await expect(page.locator(".topbar .wa-contact")).toHaveAttribute("href", contactConfig.whatsappHref);
+  await expect(page.locator(".topbar .wa-contact")).toHaveAttribute("aria-label", `WhatsApp ile bilgi ve iletişim: ${contactConfig.phoneDisplay}`);
   await page.locator("#mediaPicker").setInputFiles("public/brand/icon-192.png");
   await expect(page.locator("#sceneTrack .scene-card")).toHaveCount(1);
   for (const asset of ["editor.js", "exporter.js", "vendor/mediabunny-mp4.min.js", "fonts/caveat.woff2"]) {
@@ -559,6 +568,8 @@ test("MK Excel & PDF Şablon Oluşturucu starts completely blank and exports Exc
   await expect(page.locator(".mk-brand-logo")).toHaveAttribute("src", `data:image/png;base64,${readFileSync("public/brand/icon-192.png").toString("base64")}`);
   await expect(page.locator("#app-brand-footer")).toContainText(branding.applicationNotice);
   await expect(page.locator("#print-brand")).toContainText(branding.documentNotice);
+  await expect(page.locator(".mk-app-header .mk-whatsapp")).toHaveAttribute("href", contactConfig.whatsappHref);
+  await expect(page.locator(".mk-free-badge")).toHaveCount(0);
   expect(readFileSync("tools/excel-pdf/sablon.html", "utf8")).not.toContain("MkFreeAppBrand");
   await expect(page.locator("#title")).toHaveText("");
   await expect(page.locator("#title")).toHaveAttribute("data-placeholder", "Liste başlığı");

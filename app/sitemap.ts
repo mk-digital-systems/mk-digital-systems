@@ -24,6 +24,7 @@ import { solutionIds, solutionLocales, solutionRoutes } from "@/content/solution
 import { citySlug, hasServiceAreas, readyCities } from "@/content/cities";
 import { products } from "@/content/products";
 import { demos } from "@/content/demos";
+import { resourcePageLocales, resourcePages } from "@/content/free-resource-pages";
 import { absoluteProductUrl, absoluteTopicUrl } from "@/lib/product-seo";
 export default function sitemap(): MetadataRoute.Sitemap {
   if (!isIndexable) return [];
@@ -111,5 +112,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
   ]);
   const resources = locales.map((locale) => ({ url: resourcesUrl(locale), changeFrequency: "monthly" as const, priority: 0.7, alternates: { languages: resourcesAlternates() } }));
-  return [...pages, ...solutions, ...cases, ...productPages, ...areas, ...demoPages, ...resources];
+  // Free resource SEO pages: Turkish and English only.
+  const resourcePageEntries = resourcePageLocales.flatMap((locale) =>
+    resourcePages.map((page) => ({
+      url: solutionUrl(locale, page.route),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+      alternates: { languages: solutionAlternates(page.route, resourcePageLocales) },
+    })),
+  );
+  return [...pages, ...solutions, ...cases, ...productPages, ...areas, ...demoPages, ...resources, ...resourcePageEntries];
 }

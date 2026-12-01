@@ -29,3 +29,4 @@
 .upcoming { margin-top:24px; }.motto { border-top:1px solid var(--line); text-align:center; margin-top:40px; padding:28px 0 36px; color:var(--muted); line-height:1.6; }
 @media(max-width:900px) { .card { grid-template-columns:1fr; }.image { margin:16px; padding:20px; }.details { padding:8px 24px 28px; } }
 @media(max-width:480px) { .page { padding-top:24px; }.hero { padding:26px 22px; }.eyebrow { font-size:.8rem; }.hero h1 { font-size:2.5rem; }.accent { font-size:1.9rem; }.filters { gap:8px 18px; }.filters button { font-size:.95rem; }.image { margin:12px; padding:16px 8px; }.details { padding:8px 20px 24px; } }
+.more { display:inline-block; margin-top:16px; color:var(--blue); font-weight:600; text-underline-offset:4px; }
