@@ -44,7 +44,7 @@ export const freeResources: FreeResource[] = [{
     de: "Beispielansicht der monatlichen Anwesenheitstabelle von MK Puantaj",
     fr: "Exemple du tableau de présence mensuel de MK Puantaj",
   } },
-  version: "1.0.0",
+  version: "1.1.0",
   updatedAt: "2026-12-01",
   devices: ["desktop", "mobileWeb"],
   offline: "desktopHtml",
