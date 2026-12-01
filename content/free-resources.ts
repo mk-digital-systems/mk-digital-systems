@@ -38,7 +38,7 @@ export const freeResources: FreeResource[] = [{
     de: "Personal erfassen, die tägliche Anwesenheit dokumentieren und monatliche Stundenzettel erstellen.",
     fr: "Gérez votre personnel, suivez les présences quotidiennes et préparez vos feuilles de présence mensuelles.",
   },
-  image: { src: "/free-resources/mk-puantaj-v1.webp", alt: {
+  image: { src: "/free-resources/mk-puantaj-v1-1.webp", alt: {
     tr: "MK Puantaj aylık takip tablosundan örnek görünüm",
     en: "Example view of the MK Puantaj monthly attendance table",
     de: "Beispielansicht der monatlichen Anwesenheitstabelle von MK Puantaj",
@@ -52,6 +52,29 @@ export const freeResources: FreeResource[] = [{
   language: "tr",
   openUrl: "/free-resources/MK-Puantaj.html",
   downloads: [{ url: "/free-resources/MK-Puantaj.html", filename: "MK-Puantaj.html", format: "HTML" }],
+}, {
+  id: "video-atolyesi",
+  published: true,
+  name: "Mavi Kadraj · Video Atölyesi",
+  category: "applications",
+  description: {
+    tr: "Fotoğraf ve videolarınızdan dikey (9:16) video hazırlayın: sahne sıralama, yazı ve akan şiir, sinema ve eski film görünümleri, mikrofonla anlatım kaydı. Sonucu MP4 olarak indirin. Dosyalarınız cihazınızdan çıkmaz. Güncel Chrome veya Edge önerilir.",
+    en: "Create vertical (9:16) videos from your photos and clips: arrange scenes, add text and scrolling poems, cinema and vintage film looks, and record voice-over. Download the result as MP4. Your files never leave your device. Latest Chrome or Edge recommended.",
+    de: "Erstellen Sie Hochformat-Videos (9:16) aus Fotos und Clips: Szenen anordnen, Texte und Lauftext, Kino- und Retro-Film-Looks, Sprachaufnahme per Mikrofon. Ergebnis als MP4 herunterladen. Ihre Dateien verlassen Ihr Gerät nicht. Aktuelles Chrome oder Edge empfohlen.",
+    fr: "Créez des vidéos verticales (9:16) à partir de vos photos et clips : ordre des scènes, textes et poèmes défilants, looks cinéma et film ancien, voix off au micro. Téléchargez le résultat en MP4. Vos fichiers ne quittent jamais votre appareil. Chrome ou Edge récent recommandé.",
+  },
+  image: { src: "/free-resources/video-atolyesi-v2.webp", alt: {
+    tr: "Mavi Kadraj Video Atölyesi düzenleme ekranından örnek görünüm",
+    en: "Example view of the Mavi Kadraj Video Workshop editor",
+    de: "Beispielansicht des Editors von Mavi Kadraj Video Atölyesi",
+    fr: "Exemple de l’éditeur Mavi Kadraj Video Atölyesi",
+  } },
+  version: "2.0.0",
+  updatedAt: "2026-12-01",
+  devices: ["desktop"],
+  free: true,
+  language: "tr",
+  openUrl: "/free-resources/video-atolyesi/index.html",
 }];
 
 type ResourceCopy = {
