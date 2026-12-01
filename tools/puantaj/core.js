@@ -1,7 +1,7 @@
 /* Shared, dependency-free domain logic. Included verbatim in the downloadable HTML. */
 (function (root) {
   "use strict";
-  const statuses = { T: "Tam gün", Y: "Yarım gün", HT: "Hafta tatili", "İ": "İzinli", R: "Raporlu", D: "Devamsız", RT: "Resmî tatil" };
+  const statuses = { T: "Tam gün", Y: "Yarım gün", X: "Çalışmadı", HT: "Hafta tatili", "İ": "İzinli", R: "Raporlu", D: "Devamsız", RT: "Resmî tatil" };
   const codes = Object.keys(statuses);
   const empty = () => ({ schemaVersion: 1, business: { name: "", logo: "" }, employees: [], attendance: {} });
   const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -54,5 +54,18 @@
     const first = dateKey(year, month, 1), last = dateKey(year, month, daysInMonth(year, month));
     return data.employees.filter((person) => person.startDate <= last && (!person.endDate || person.endDate >= first));
   }
-  root.MkPuantajCore = { statuses, codes, empty, validate, dateValid, dateKey, daysInMonth, eligible, totals, monthEmployees };
+  /** True for days after the exit date up to the end of the exit month; they are shown as "X" and locked. */
+  function afterExit(person, date) {
+    return !!person.endDate && date > person.endDate && date.slice(0, 7) === person.endDate.slice(0, 7);
+  }
+  /** Stored records plus the derived "X" (did not work) days after an exit within the exit month. Never stored. */
+  function effective(person, records = {}, year, month) {
+    const result = { ...records };
+    for (let day = 1; day <= daysInMonth(year, month); day++) {
+      const date = dateKey(year, month, day);
+      if (afterExit(person, date)) result[date] = "X";
+    }
+    return result;
+  }
+  root.MkPuantajCore = { statuses, codes, empty, validate, dateValid, dateKey, daysInMonth, eligible, totals, monthEmployees, afterExit, effective };
 })(globalThis);

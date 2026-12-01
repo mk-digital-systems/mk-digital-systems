@@ -23,7 +23,17 @@ async function attendance(page: Page, year = "2026", month = "12") {
   await page.getByLabel("Yıl", { exact: true }).dispatchEvent("change");
   await page.getByLabel("Ay", { exact: true }).selectOption(month);
 }
-const cell = (page: Page, date: string) => page.locator(`select[data-date="${date}"]`);
+const cell = (page: Page, date: string) => page.locator(`button[data-date="${date}"]`);
+// Opens a day cell and picks a status from its menu; "" clears the record.
+async function mark(page: Page, date: string, code: string) {
+  await cell(page, date).click();
+  await page.locator(`#status-menu .menu-item[data-code="${code}"]`).click();
+  await expect(page.locator("#status-menu")).toBeHidden();
+}
+const save = (page: Page) => page.getByRole("button", { name: "Değişiklikleri kaydet", exact: true }).click();
+const stored = (page: Page) => page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).attendance, key);
+// Future days are locked in the app, so tests run on a fixed date after every fixture date.
+test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(new Date("2029-01-15T10:00:00")); });
 
 test("resource data is extensible and all published files are real", async ({ request }) => {
   expect(new Set(resourceCategories.map((category) => category.id)).size).toBe(resourceCategories.length);
@@ -40,7 +50,7 @@ test("resource data is extensible and all published files are real", async ({ re
   expect(html).not.toMatch(/<(?:script|link)[^>]+(?:src|href)=["']https?:/);
   expect(html).toContain("connect-src 'none'");
   expect(html).not.toContain("/* APP_JS */");
-  expect(html).toContain("v1.0.0");
+  expect(html).toContain("v1.1.0");
 });
 
 test("catalogue filters, navigation, translations, SEO and responsive layout", async ({ page }) => {
@@ -96,36 +106,166 @@ test("person creation, editing, exit and reload retain data", async ({ page }) =
   await page.getByRole("button", { name: "Tümü", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Deniz Yılmaz" })).toBeVisible();
   await attendance(page);
+  await expect(page.locator("#active-count")).toHaveText("0");
+  await expect(page.locator("#passive-count")).toHaveText("1");
+  await expect(page.getByText("Fiilî çalışma günü")).toHaveCount(0);
   await expect(cell(page, "2026-12-01")).toHaveCount(0);
   await expect(cell(page, "2026-12-02")).toHaveCount(1);
   await expect(cell(page, "2026-12-05")).toHaveCount(1);
   await expect(cell(page, "2026-12-06")).toHaveCount(0);
+  // After the exit date the rest of the month is automatically "did not work" and locked.
+  await expect(page.locator("td.exited")).toHaveCount(26);
+  await expect(page.locator("td.exited").first()).toHaveText(/✕/);
+  await expect(page.locator('[data-total="X"]')).toHaveText("26");
+  await expect(page.locator(".exit-note")).toHaveText("Pasif · çıkış 05.12.2026");
+  await mark(page, "2026-12-05", "T"); await save(page);
+  await expect(page.locator('[data-total="worked"]')).toHaveText("1");
+  expect(Object.values(await stored(page))).toEqual([{ "2026-12-05": "T" }]);
+  const event = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Excel indir (.xlsx)" }).click();
+  const xlsx = readFileSync((await (await event).path())!).toString();
+  expect(xlsx).toMatch(/COUNTIF\(B\d+:AF\d+,&quot;X&quot;\)<\/f><v>26<\/v>/);
+  await page.getByLabel("Ay", { exact: true }).selectOption("1");
+  await page.getByLabel("Yıl", { exact: true }).fill("2027");
+  await page.getByLabel("Yıl", { exact: true }).dispatchEvent("change");
+  await expect(page.getByRole("heading", { name: "Bu ay için personel bulunamadı." })).toBeVisible();
 });
 
 test("manual statuses, totals, clear, historical months and leap years", async ({ page }) => {
   await seed(page);
   await attendance(page);
-  await expect(page.locator("select[data-date]")).toHaveCount(30);
-  expect(await page.locator("select[data-date]").evaluateAll((nodes) => nodes.every((node) => (node as HTMLSelectElement).value === ""))).toBe(true);
-  const codes = ["T", "Y", "HT", "İ", "R", "D", "RT"];
-  for (let index = 0; index < codes.length; index++) await cell(page, `2026-12-0${index + 2}`).selectOption(codes[index]);
+  await expect(page.locator("button[data-date]")).toHaveCount(30);
+  expect(await page.locator("button[data-date]").evaluateAll((nodes) => nodes.every((node) => (node as HTMLElement).dataset.code === ""))).toBe(true);
+  const codes = ["T", "Y", "X", "HT", "İ", "R", "D", "RT"];
+  for (let index = 0; index < codes.length; index++) await mark(page, `2026-12-0${index + 2}`, codes[index]);
   for (const code of codes) await expect(page.locator(`[data-total="${code}"]`)).toHaveText("1");
   await expect(page.locator('[data-total="worked"]')).toHaveText("1,5");
-  await cell(page, "2026-12-02").selectOption("");
+  await mark(page, "2026-12-02", "");
   await expect(page.locator('[data-total="worked"]')).toHaveText("0,5");
-  await cell(page, "2026-12-02").selectOption("T");
+  await mark(page, "2026-12-02", "T");
+  await save(page);
   await page.getByLabel("Ay", { exact: true }).selectOption("11");
   await expect(page.getByRole("heading", { name: "Bu ay için personel bulunamadı." })).toBeVisible();
   await page.getByLabel("Ay", { exact: true }).selectOption("12");
-  await expect(cell(page, "2026-12-03")).toHaveValue("Y");
+  await expect(cell(page, "2026-12-03")).toHaveAttribute("data-code", "Y");
   await page.reload();
   await attendance(page, "2028", "2");
-  await expect(page.locator("select[data-date]")).toHaveCount(29);
-  await cell(page, "2028-02-29").selectOption("T");
+  await expect(page.locator("button[data-date]")).toHaveCount(29);
+  await mark(page, "2028-02-29", "T");
+  await save(page);
   await attendance(page, "2027", "2");
-  await expect(page.locator("select[data-date]")).toHaveCount(28);
+  await expect(page.locator("button[data-date]")).toHaveCount(28);
   await attendance(page, "2026", "12");
   await expect(page.locator('[data-total="worked"]')).toHaveText("1,5");
+});
+
+test("attendance waits for an explicit save, can be corrected or undone, and future days are locked", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-05T10:00:00"));
+  await seed(page); await attendance(page);
+  const saveButton = page.getByRole("button", { name: "Değişiklikleri kaydet", exact: true });
+  // Today can be entered; every later day of the month is locked.
+  await expect(cell(page, "2026-12-05")).toHaveCount(1);
+  await expect(cell(page, "2026-12-06")).toHaveCount(0);
+  await expect(page.locator("tbody td.future")).toHaveCount(26);
+  await expect(saveButton).toBeDisabled();
+  // The day menu lists every status with its full name; Escape closes it and returns focus.
+  await cell(page, "2026-12-04").click();
+  const menu = page.locator("#status-menu");
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole("menuitemradio")).toHaveText(["✓Tam gün", "YYarım gün", "✕Çalışmadı", "HTHafta tatili", "İİzinli", "RRaporlu", "DDevamsız", "RTResmî tatil"]);
+  await expect(menu.getByRole("menuitem", { name: "Kaydı temizle" })).toBeHidden();
+  await page.keyboard.press("ArrowDown");
+  await expect(menu.locator('[data-code="Y"]')).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(cell(page, "2026-12-04")).toBeFocused();
+  // In a short window, a cell at the bottom of the screen still opens a menu that fits entirely on screen.
+  for (const height of [450, 330]) {
+    await page.setViewportSize({ width: 860, height });
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await cell(page, "2026-12-04").click();
+    const box = (await menu.boundingBox())!;
+    expect(box.y, `menu top at ${height}`).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height, `menu bottom at ${height}`).toBeLessThanOrEqual(height);
+    // Every status, including Raporlu and Resmî tatil, is visible without scrolling the menu.
+    for (const code of ["R", "RT"]) await expect(menu.locator(`[data-code="${code}"]`)).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press("Escape");
+  }
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await mark(page, "2026-12-04", "T");
+  await expect(page.locator("td.changed")).toHaveCount(1);
+  await expect(page.locator('[data-total="worked"]')).toHaveText("1");
+  expect(await stored(page)).toEqual({});
+  await saveButton.click();
+  expect(await stored(page)).toEqual({ "person-1": { "2026-12-04": "T" } });
+  await expect(page.locator("td.changed")).toHaveCount(0);
+  await expect(saveButton).toBeDisabled();
+  // A wrong "worked" entry is corrected to "did not work" and only stored after saving.
+  await mark(page, "2026-12-04", "X");
+  await mark(page, "2026-12-05", "T");
+  await expect(page.locator("#pending-count")).toContainText("Kaydedilmemiş 2 değişiklik");
+  await page.getByLabel("Ay", { exact: true }).selectOption("11");
+  await expect(page.locator("#confirm-message")).toContainText("Kaydedilmemiş 2 puantaj değişikliği");
+  await page.locator("#confirm-dialog").getByRole("button", { name: "Vazgeç" }).click();
+  await expect(page.getByLabel("Ay", { exact: true })).toHaveValue("12");
+  await expect(cell(page, "2026-12-04")).toHaveAttribute("data-code", "X");
+  expect(await stored(page)).toEqual({ "person-1": { "2026-12-04": "T" } });
+  await saveButton.click();
+  expect(await stored(page)).toEqual({ "person-1": { "2026-12-04": "X", "2026-12-05": "T" } });
+  await expect(page.locator('[data-total="X"]')).toHaveText("1");
+  await expect(page.locator('[data-total="worked"]')).toHaveText("1");
+  // Undo discards unsaved edits and restores the saved values.
+  await mark(page, "2026-12-04", "");
+  await page.getByRole("button", { name: "Değişiklikleri geri al" }).click();
+  await expect(cell(page, "2026-12-04")).toHaveAttribute("data-code", "X");
+  await expect(saveButton).toBeDisabled();
+  // Leaving the section with unsaved edits asks first; confirming discards them.
+  await mark(page, "2026-12-03", "Y");
+  await page.getByRole("button", { name: "Personeller", exact: true }).click();
+  await page.getByRole("button", { name: "Kaydetmeden devam et" }).click();
+  await expect(page.getByRole("heading", { name: "Personeller", exact: true })).toBeVisible();
+  expect(await stored(page)).toEqual({ "person-1": { "2026-12-04": "X", "2026-12-05": "T" } });
+  // A future record left by an older version is shown and can only be cleared.
+  const data = fixture(); data.attendance = { "person-1": { "2026-12-20": "T" } };
+  await seed(page, data); await attendance(page);
+  await cell(page, "2026-12-20").click();
+  await expect(page.locator("#status-menu .menu-item:visible")).toHaveText(["Kaydı temizle"]);
+  await page.locator('#status-menu .menu-item[data-code=""]').click();
+  await saveButton.click();
+  expect(await stored(page)).toEqual({});
+});
+
+test("mark all active as worked fills only empty days and waits for save", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-05T10:00:00"));
+  const data = fixture();
+  data.employees = [
+    { ...employee, id: "on-leave", firstName: "İzinli", lastName: "Kişi" },
+    { ...employee, id: "empty", firstName: "Boş", lastName: "Kişi" },
+    { ...employee, id: "left", firstName: "Ayrılan", lastName: "Kişi", endDate: "2026-12-03" },
+  ];
+  data.attendance = { "on-leave": { "2026-12-05": "İ" } };
+  await seed(page, data); await attendance(page);
+  await expect(page.locator("#bulk-day")).toHaveValue("5");
+  await expect(page.locator("#bulk-day option")).toHaveCount(5);
+  await page.getByRole("button", { name: "Tüm aktifleri Çalıştı (T) işaretle" }).click();
+  await expect(page.locator("#save-status")).toContainText("1 aktif personel");
+  const row = (id: string) => page.locator(`button[data-person="${id}"][data-date="2026-12-05"]`);
+  await expect(row("on-leave")).toHaveAttribute("data-code", "İ");
+  await expect(row("empty")).toHaveAttribute("data-code", "T");
+  await expect(page.locator('td.exited:has-text("✕")').first()).toBeVisible();
+  expect(await stored(page)).toEqual({ "on-leave": { "2026-12-05": "İ" } });
+  // An earlier day can be chosen too; then a correction is made before saving.
+  await page.locator("#bulk-day").selectOption("2");
+  await page.getByRole("button", { name: "Tüm aktifleri Çalıştı (T) işaretle" }).click();
+  await expect(page.locator("#pending-count")).toContainText("Kaydedilmemiş 4 değişiklik");
+  await page.locator('button[data-person="empty"][data-date="2026-12-02"]').click();
+  await page.locator('#status-menu .menu-item[data-code="İ"]').click();
+  await page.getByRole("button", { name: "Değişiklikleri kaydet", exact: true }).click();
+  expect(await stored(page)).toEqual({
+    "on-leave": { "2026-12-02": "T", "2026-12-05": "İ" },
+    empty: { "2026-12-02": "İ", "2026-12-05": "T" },
+    left: { "2026-12-02": "T" },
+  });
 });
 
 test("exit preserves historical rows and rejects dates conflicting with records", async ({ page }) => {
@@ -141,13 +281,13 @@ test("exit preserves historical rows and rejects dates conflicting with records"
   await page.getByRole("button", { name: "Ayrılmış personeller" }).click();
   await expect(page.getByRole("heading", { name: "Deniz Yılmaz" })).toBeVisible();
   await attendance(page, "2020", "1");
-  await expect(cell(page, "2020-01-05")).toHaveValue("T");
+  await expect(cell(page, "2020-01-05")).toHaveAttribute("data-code", "T");
   await expect(cell(page, "2020-01-06")).toHaveCount(0);
 });
 
 test("backup round trip, invalid restore, logo, reset confirmation and business settings", async ({ page }) => {
   await seed(page);
-  await attendance(page); await cell(page, "2026-12-02").selectOption("T");
+  await attendance(page); await mark(page, "2026-12-02", "T"); await save(page);
   await page.getByRole("button", { name: "Ayarlar", exact: true }).click();
   await page.getByLabel("İşletme adı", { exact: true }).fill("Test & İşletme");
   await page.getByLabel("İşletme logosu", { exact: true }).setInputFiles("public/brand/icon-192.png");
@@ -173,15 +313,20 @@ test("backup round trip, invalid restore, logo, reset confirmation and business 
   await page.reload();
   await expect(page.getByRole("heading", { name: "Deniz Yılmaz" })).toBeVisible();
   await attendance(page);
-  await expect(cell(page, "2026-12-02")).toHaveValue("T");
+  await expect(cell(page, "2026-12-02")).toHaveAttribute("data-code", "T");
 });
 
 test("storage failure, damaged data and concurrent edits never silently overwrite records", async ({ page }) => {
   await seed(page);
   await page.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException("full", "QuotaExceededError"); }; });
-  await attendance(page); await cell(page, "2026-12-02").selectOption("T");
+  await attendance(page); await mark(page, "2026-12-02", "T"); await save(page);
   await expect(page.locator("#error")).toContainText("Kayıt başarısız");
-  await expect(cell(page, "2026-12-02")).toHaveValue("");
+  // The unsaved edit stays visible so it can be retried, but nothing was written.
+  await expect(cell(page, "2026-12-02")).toHaveAttribute("data-code", "T");
+  await expect(page.locator("#pending-count")).toContainText("Kaydedilmemiş 1 değişiklik");
+  expect(await stored(page)).toEqual({});
+  await page.getByRole("button", { name: "Değişiklikleri geri al" }).click();
+  await expect(cell(page, "2026-12-02")).toHaveAttribute("data-code", "");
   await page.reload();
   await page.evaluate((key) => localStorage.setItem(key, "broken data"), key);
   await page.reload();
@@ -191,15 +336,18 @@ test("storage failure, damaged data and concurrent edits never silently overwrit
   expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBe("broken data");
   await seed(page);
   await page.evaluate((key) => localStorage.setItem(key, localStorage.getItem(key)! + " "), key);
-  await attendance(page); await cell(page, "2026-12-02").selectOption("T");
+  await attendance(page); await mark(page, "2026-12-02", "T"); await save(page);
   await expect(page.locator("#error")).toContainText("başka bir sekmede değişti");
-  await expect(cell(page, "2026-12-02")).toHaveValue("");
+  expect(await stored(page)).toEqual({});
 });
 
 test("Excel is a real OOXML ZIP with typed totals and safe text; print includes records", async ({ page }, testInfo) => {
   const data = fixture(); data.employees[0].firstName = "=2+2";
   await seed(page, data); await attendance(page);
-  await cell(page, "2026-12-02").selectOption("T"); await cell(page, "2026-12-03").selectOption("Y");
+  await mark(page, "2026-12-02", "T"); await mark(page, "2026-12-03", "Y");
+  await page.getByRole("button", { name: "Excel indir (.xlsx)" }).click();
+  await expect(page.locator("#error")).toContainText("Önce kaydedin");
+  await save(page);
   const event = page.waitForEvent("download");
   await page.getByRole("button", { name: "Excel indir (.xlsx)" }).click();
   const file = await event; await file.saveAs(testInfo.outputPath("puantaj.xlsx"));
@@ -221,7 +369,7 @@ test("Excel is a real OOXML ZIP with typed totals and safe text; print includes 
   expect(xml).toContain('t="inlineStr"><is><t xml:space="preserve">=2+2 Yılmaz</t>');
   expect(xml).not.toContain("<f>=2+2");
   expect(xml).toContain('COUNTIF(B6:AF6,&quot;T&quot;)');
-  expect(xml).toContain('<c r="AN6" s="7"><f>AG6+AH6*0.5</f><v>1.5</v></c>');
+  expect(xml).toContain('<c r="AO6" s="7"><f>AG6+AH6*0.5</f><v>1.5</v></c>');
   expect(xml).toContain("AYLIK PERSONEL PUANTAJ CETVELİ");
   expect(xml).toContain('showGridLines="0"');
   expect(xml).toContain('width="3.6"');

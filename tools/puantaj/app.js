@@ -12,6 +12,25 @@
   let state = C.empty(), storedRaw = null, damagedRaw = null, unreadable = false;
   let section = "employees", filter = "active", year = now.getFullYear(), month = now.getMonth() + 1;
   let confirmation = null;
+  // Attendance edits wait here until the user presses "Değişiklikleri kaydet".
+  // Key: `${personId}|${date}`, value: status code, or "" to clear a saved record.
+  let pending = {};
+  const pendingCount = () => Object.keys(pending).length;
+  function records(id) {
+    const merged = { ...(state.attendance[id] || {}) };
+    for (const [key, code] of Object.entries(pending)) {
+      const [person, date] = key.split("|");
+      if (person !== id) continue;
+      if (code) merged[date] = code; else delete merged[date];
+    }
+    return merged;
+  }
+  /** Runs `action` at once, or after confirming that unsaved attendance edits will be discarded. */
+  function guard(action) {
+    if (!pendingCount()) { action(); return; }
+    ask(`Kaydedilmemiş ${pendingCount()} puantaj değişikliği var. Kaydetmeden devam ederseniz bu değişiklikler kaybolacak.`, () => { pending = {}; action(); }, "Kaydetmeden devam et");
+  }
+  window.addEventListener("beforeunload", (event) => { if (pendingCount()) { event.preventDefault(); event.returnValue = ""; } });
   const months = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
   const fullName = (person) => `${person.firstName} ${person.lastName}`;
   const displayDate = (date) => date ? date.split("-").reverse().join(".") : "—";
@@ -73,11 +92,14 @@
     if (event.key === STORAGE_KEY || event.key === null) error("Veriler başka bir sekmede değişti. Güncel kayıtlarla çalışmak için sayfayı yenileyin.");
   });
   document.querySelectorAll("[data-section]").forEach((button) => button.addEventListener("click", () => {
-    section = button.dataset.section;
-    document.querySelectorAll("[data-section]").forEach((tab) => {
-      if (tab === button) tab.setAttribute("aria-current", "page"); else tab.removeAttribute("aria-current");
+    if (button.dataset.section === section) return;
+    guard(() => {
+      section = button.dataset.section;
+      document.querySelectorAll("[data-section]").forEach((tab) => {
+        if (tab === button) tab.setAttribute("aria-current", "page"); else tab.removeAttribute("aria-current");
+      });
+      render();
     });
-    render();
   }));
   function render() {
     if (section === "employees") renderEmployees();
@@ -116,53 +138,190 @@
     if (commit(next)) { $("#person-dialog").close(); render(); }
     else { $("#person-error").textContent = $("#error").textContent; $("#person-error").hidden = false; }
   });
-  function legend() { return `<div class="legend">${C.codes.map((code) => `<span class="status-${code}"><b>${code}</b> ${C.statuses[code]}</span>`).join("")}</div>`; }
+  // On screen, full day and "did not work" use check and cross marks; print and Excel keep the letter codes.
+  const glyph = (code) => ({ T: "✓", X: "✕" })[code] || code;
+  function legend(printing = false) { return `<div class="legend">${C.codes.map((code) => `<span class="status-${code}"><b>${printing ? code : glyph(code)}</b> ${C.statuses[code]}${!printing && glyph(code) !== code ? ` (${code})` : ""}</span>`).join("")}</div>`; }
   function tableHtml(people, printing = false) {
-    const days = C.daysInMonth(year, month);
+    const days = C.daysInMonth(year, month), todayKey = today();
     const header = Array.from({ length: days }, (_, index) => {
       const day = index + 1, weekday = new Date(Date.UTC(year, month - 1, day)).toLocaleDateString("tr-TR", { weekday: "short", timeZone: "UTC" });
-      return `<th scope="col">${day}<small>${weekday}</small></th>`;
+      const future = !printing && C.dateKey(year, month, day) > todayKey;
+      return `<th scope="col"${future ? ' class="future"' : ""}>${day}<small>${weekday}</small></th>`;
     }).join("");
     return `<table><caption>${months[month - 1]} ${year} · Aylık puantaj</caption><thead><tr><th class="person-name" scope="col">Personel</th>${header}${C.codes.map((code) => `<th scope="col" title="${C.statuses[code]}">${code}</th>`).join("")}<th scope="col">Fiilî<small>gün</small></th></tr></thead><tbody>${people.map((person) => {
-      const records = state.attendance[person.id] || {}, totals = C.totals(records, year, month);
-      return `<tr><th scope="row" class="person-name">${esc(fullName(person))}</th>${Array.from({ length: days }, (_, index) => {
-        const date = C.dateKey(year, month, index + 1), code = records[date] || "";
+      const current = C.effective(person, printing ? state.attendance[person.id] || {} : records(person.id), year, month), totals = C.totals(current, year, month);
+      const exitNote = person.endDate && person.endDate.slice(0, 7) === C.dateKey(year, month, 1).slice(0, 7) ? `<small class="exit-note">Pasif · çıkış ${displayDate(person.endDate)}</small>` : "";
+      return `<tr${exitNote ? ' class="exited-row"' : ""}><th scope="row" class="person-name">${esc(fullName(person))}${exitNote}</th>${Array.from({ length: days }, (_, index) => {
+        const date = C.dateKey(year, month, index + 1), code = current[date] || "";
+        // Days after an exit are automatically "X" (did not work) until the end of that month and cannot be edited.
+        if (C.afterExit(person, date)) return printing ? "<td>X</td>" : `<td class="exited status-X" title="İşten çıkış sonrası: otomatik çalışmadı"><span class="visually-hidden">${esc(fullName(person))}, ${displayDate(date)}: işten çıkış sonrası, çalışmadı</span><span aria-hidden="true">✕</span></td>`;
         if (!C.eligible(person, date)) return '<td class="unavailable" title="Çalışma dönemi dışında">—</td>';
         if (printing) return `<td>${esc(code)}</td>`;
-        return `<td><select class="${code ? `status-${code}` : ""}" data-person="${person.id}" data-date="${date}" aria-label="${esc(fullName(person))}, ${displayDate(date)}"><option value="">—</option>${C.codes.map((status) => `<option value="${status}" ${status === code ? "selected" : ""}>${status}</option>`).join("")}</select></td>`;
+        const label = `${esc(fullName(person))}, ${displayDate(date)}`;
+        // Days that have not come yet cannot receive a record. An older record on such a day can only be cleared.
+        if (date > todayKey && !code) return `<td class="future" title="Henüz gelmeyen gün, kayıt girilemez"><span class="visually-hidden">${label}: henüz gelmeyen gün</span><span aria-hidden="true">·</span></td>`;
+        const changed = `${person.id}|${date}` in pending;
+        return `<td class="${date > todayKey ? "future" : ""}${changed ? " changed" : ""}">${cellButton(person, date, code)}</td>`;
       }).join("")}${C.codes.map((code) => `<td class="total" data-total="${code}">${totals[code]}</td>`).join("")}<td class="total" data-total="worked">${totals.worked.toLocaleString("tr-TR")}</td></tr>`;
     }).join("")}</tbody></table>`;
   }
+  function cellButton(person, date, code) {
+    const label = `${fullName(person)}, ${displayDate(date)}: ${code ? C.statuses[code] : "kayıt yok"}`;
+    return `<button type="button" class="cell-btn${code ? ` status-${code}` : ""}" data-person="${person.id}" data-date="${date}" data-code="${code}" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(label)}">${code ? esc(glyph(code)) : "·"}</button>`;
+  }
+  // One shared status menu opens next to the clicked day cell.
+  const menu = document.createElement("div");
+  menu.id = "status-menu"; menu.className = "status-menu"; menu.hidden = true;
+  menu.setAttribute("role", "menu"); menu.setAttribute("aria-label", "Günlük durum");
+  menu.innerHTML = `${C.codes.map((code) => `<button type="button" role="menuitemradio" aria-checked="false" class="menu-item" data-code="${code}" tabindex="-1"><span class="code status-${code}" aria-hidden="true">${glyph(code)}</span>${C.statuses[code]}</button>`).join("")}<hr><button type="button" role="menuitem" class="menu-item clear" data-code="" tabindex="-1">Kaydı temizle</button>`;
+  document.body.append(menu);
+  let menuTarget = null;
+  const menuItems = () => [...menu.querySelectorAll(".menu-item")].filter((item) => !item.hidden);
+  function closeMenu(focus = true) {
+    if (menu.hidden) return;
+    menu.hidden = true;
+    const target = menuTarget; menuTarget = null;
+    if (target) { target.setAttribute("aria-expanded", "false"); if (focus && target.isConnected) target.focus({ preventScroll: true }); }
+  }
+  function openMenu(button) {
+    if (menuTarget === button) { closeMenu(); return; }
+    closeMenu(false);
+    const code = button.dataset.code, future = button.dataset.date > today();
+    // A day that has not come yet only offers clearing an old record.
+    menu.querySelectorAll(".menu-item").forEach((item) => {
+      item.hidden = future && item.dataset.code !== "";
+      if (item.getAttribute("role") === "menuitemradio") item.setAttribute("aria-checked", String(item.dataset.code === code));
+    });
+    menu.querySelector(".clear").hidden = !code;
+    menu.querySelector("hr").hidden = future || !code;
+    menuTarget = button; button.setAttribute("aria-expanded", "true");
+    menu.hidden = false;
+    positionMenu();
+    (menuItems().find((item) => item.dataset.code === code) || menuItems()[0]).focus({ preventScroll: true });
+  }
+  /** Keeps the menu next to its cell while the page or table scrolls; closes it once the cell leaves the screen. */
+  function positionMenu() {
+    if (menu.hidden || !menuTarget) return;
+    const rect = menuTarget.getBoundingClientRect();
+    if (!menuTarget.isConnected || rect.bottom < 0 || rect.top > innerHeight || rect.right < 0 || rect.left > innerWidth) { closeMenu(false); return; }
+    // Always keep the whole menu on screen: below the cell, else above it, else pinned to the
+    // bottom edge (overlapping the cell). A menu taller than the window scrolls inside itself.
+    menu.style.maxHeight = `${innerHeight - 16}px`;
+    const width = menu.offsetWidth, height = menu.offsetHeight;
+    let top = rect.bottom + 6;
+    if (top + height > innerHeight - 8) top = rect.top - 6 - height >= 8 ? rect.top - 6 - height : innerHeight - 8 - height;
+    menu.style.top = `${Math.max(8, top)}px`;
+    menu.style.left = `${Math.min(Math.max(8, rect.left + rect.width / 2 - width / 2), innerWidth - width - 8)}px`;
+  }
+  menu.addEventListener("click", (event) => {
+    const item = event.target.closest(".menu-item");
+    if (!item || !menuTarget) return;
+    const target = menuTarget;
+    closeMenu();
+    applyStatus(target, item.dataset.code);
+  });
+  menu.addEventListener("keydown", (event) => {
+    const items = menuItems(), index = items.indexOf(document.activeElement);
+    const move = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: items.length - 1 }[event.key];
+    if (move !== undefined) { event.preventDefault(); items[(move + items.length) % items.length].focus({ preventScroll: true }); }
+    else if (event.key === "Escape") { event.preventDefault(); closeMenu(); }
+    else if (event.key === "Tab") closeMenu();
+  });
+  document.addEventListener("pointerdown", (event) => { if (!menu.hidden && !menu.contains(event.target) && event.target !== menuTarget) closeMenu(false); });
+  window.addEventListener("resize", positionMenu);
+  document.addEventListener("scroll", positionMenu, true);
+  function applyStatus(button, code) {
+    const id = button.dataset.person, date = button.dataset.date, key = `${id}|${date}`;
+    if (code && date > today()) { error(`${displayDate(date)} henüz gelmedi. İleri tarihli puantaj girilemez.`); return; }
+    if (code === (state.attendance[id]?.[date] || "")) delete pending[key]; else pending[key] = code;
+    const person = state.employees.find((entry) => entry.id === id), td = button.closest("td");
+    td.innerHTML = cellButton(person, date, code);
+    td.classList.toggle("changed", key in pending);
+    const fresh = td.querySelector(".cell-btn");
+    fresh.addEventListener("click", () => openMenu(fresh));
+    fresh.focus({ preventScroll: true });
+    const totals = C.totals(C.effective(person, records(id), year, month), year, month), row = td.closest("tr");
+    for (const name of [...C.codes, "worked"]) row.querySelector(`[data-total="${name}"]`).textContent = totals[name].toLocaleString("tr-TR");
+    updateSaveBar();
+  }
+  let bulkDay = null;
+  /** Days of the viewed month that may receive records (today and earlier). */
+  function bulkDays() {
+    const todayKey = today();
+    return Array.from({ length: C.daysInMonth(year, month) }, (_, index) => index + 1).filter((day) => C.dateKey(year, month, day) <= todayKey);
+  }
+  function bulkWorked(people) {
+    const date = C.dateKey(year, month, bulkDay);
+    if (date > today()) { error(`${displayDate(date)} henüz gelmedi. İleri tarihli puantaj girilemez.`); return; }
+    let count = 0;
+    for (const person of people) {
+      // Only empty days of employees active on that date; existing records (e.g. İzinli) are kept.
+      if (!C.eligible(person, date) || records(person.id)[date]) continue;
+      const key = `${person.id}|${date}`;
+      if ((state.attendance[person.id]?.[date] || "") === "T") delete pending[key]; else pending[key] = "T";
+      count++;
+    }
+    renderAttendance();
+    notice(count ? `${displayDate(date)} için ${count} aktif personel Çalıştı (T) olarak işaretlendi. İzinli veya çalışmayanları değiştirip “Değişiklikleri kaydet” ile kaydedin.` : `${displayDate(date)} için boş kayıtlı aktif personel yok; değişiklik yapılmadı.`);
+  }
+  function updateSaveBar() {
+    const count = pendingCount();
+    $("#pending-count").textContent = count ? `Kaydedilmemiş ${count} değişiklik var.` : "Tüm puantaj değişiklikleri kaydedildi.";
+    $("#save-bar").classList.toggle("dirty", count > 0);
+    $("#save-attendance").disabled = !count;
+    $("#discard-attendance").disabled = !count;
+  }
+  function saveAttendance() {
+    const todayKey = today(), next = clone();
+    for (const [key, code] of Object.entries(pending)) {
+      const [id, date] = key.split("|");
+      if (code && date > todayKey) { error(`${displayDate(date)} henüz gelmedi. İleri tarihli puantaj kaydedilemez; değişiklik kaydedilmedi.`); return; }
+      next.attendance[id] ||= {};
+      if (code) next.attendance[id][date] = code; else delete next.attendance[id][date];
+      if (!Object.keys(next.attendance[id]).length) delete next.attendance[id];
+    }
+    const count = pendingCount();
+    if (!commit(next)) return;
+    pending = {};
+    renderAttendance();
+    notice(`${count} puantaj değişikliği bu tarayıcıya kaydedildi.`);
+  }
   function renderAttendance() {
-    const people = C.monthEmployees(state, year, month);
-    const worked = people.reduce((sum, person) => sum + C.totals(state.attendance[person.id], year, month).worked, 0);
-    const entries = people.reduce((sum, person) => sum + C.codes.reduce((count, code) => count + C.totals(state.attendance[person.id], year, month)[code], 0), 0);
+    closeMenu(false);
+    const people = C.monthEmployees(state, year, month), passive = state.employees.filter(hasLeft).length;
+    const days = bulkDays(), todayKey = today();
+    if (!days.includes(bulkDay)) bulkDay = days.includes(Number(todayKey.slice(8))) && todayKey.startsWith(C.dateKey(year, month, 1).slice(0, 8)) ? Number(todayKey.slice(8)) : days[days.length - 1] ?? null;
+    const weekday = (day) => new Date(Date.UTC(year, month - 1, day)).toLocaleDateString("tr-TR", { weekday: "short", timeZone: "UTC" });
     $("#view").innerHTML = `<div class="view-heading"><div><h1>Puantaj</h1><p>Her günün kaydı sizin kontrolünüzde.</p></div></div>
+      <div class="summary"><div><span>Aktif personel</span><strong id="active-count">${state.employees.length - passive}</strong></div><div><span>Pasif personel</span><strong id="passive-count">${passive}</strong></div></div>
+      <div class="save-bar" id="save-bar"><p id="pending-count" role="status"></p><div class="actions"><button id="discard-attendance" type="button">Değişiklikleri geri al</button><button class="primary" id="save-attendance" type="button">Değişiklikleri kaydet</button></div></div>
       <div class="toolbar"><label>Ay<select id="month" aria-label="Ay">${months.map((label, index) => `<option value="${index + 1}" ${month === index + 1 ? "selected" : ""}>${label}</option>`).join("")}</select></label><label>Yıl<input type="number" id="year" value="${year}" min="1000" max="9999" step="1"></label><div class="actions"><button id="export-xlsx" ${people.length ? "" : "disabled"}>Excel indir (.xlsx)</button><button id="print-month" ${people.length ? "" : "disabled"}>Yazdır / PDF</button></div></div>
-      <div class="summary"><div><span>Bu ayki personel</span><strong>${people.length}</strong></div><div><span>Girilen günlük kayıt</span><strong id="entry-count">${entries}</strong></div><div><span>Fiilî çalışma günü</span><strong id="worked-count">${worked.toLocaleString("tr-TR")}</strong></div></div>
-      ${legend()}<p class="hint">Günlük durumu seçmek, değiştirmek veya temizlemek için hücreyi açın. Boş seçim kaydı temizler. Tam gün = 1, yarım gün = 0,5 fiilî gün. Tatil ve izinler otomatik atanmaz.</p>
+      ${people.length ? `<div class="bulk-bar"><label>Gün<select id="bulk-day" ${days.length ? "" : "disabled"}>${days.map((day) => `<option value="${day}" ${day === bulkDay ? "selected" : ""}>${String(day).padStart(2, "0")} ${weekday(day)}</option>`).join("") || "<option>Gelmedi</option>"}</select></label><button type="button" id="bulk-worked" ${days.length ? "" : "disabled"}>Tüm aktifleri Çalıştı (T) işaretle</button><p class="hint">Seçili günde kaydı boş olan aktif personeli T yapar; girilmiş kayıtlar değişmez. Kaydetmeden önce izinli veya çalışmayanları düzeltin.</p></div>` : ""}
+      ${legend()}<p class="hint">Günlük durumu seçmek veya değiştirmek için güne tıklayın; açılan listeden durumu seçin. “Kaydı temizle” günü boşaltır. Değişiklikler siz “Değişiklikleri kaydet” düğmesine basana kadar kaydedilmez; değişen hücreler işaretlenir. Henüz gelmeyen günlere kayıt girilemez. Çıkış verilen personelin çıkış tarihinden sonraki günleri, o ayın sonuna kadar otomatik olarak X (Çalışmadı) gösterilir ve değiştirilemez; personel sonraki aylarda listelenmez. Tam gün = 1, yarım gün = 0,5 fiilî gün. Tatil ve izinler otomatik atanmaz.</p>
       ${people.length ? `<div class="table-wrap" tabindex="0" role="region" aria-label="Yatay kaydırılabilir aylık puantaj tablosu">${tableHtml(people)}</div>` : '<div class="empty"><h2>Bu ay için personel bulunamadı.</h2><p>Personel ekleyin veya işe giriş ve çıkış tarihlerine uygun bir ay seçin.</p></div>'}
       <p class="hint">Tabloyu yatay kaydırabilirsiniz; personel adları sabit kalır. PDF için yazdırma penceresinde “PDF olarak kaydet” seçeneğini kullanın. A4 yatay düzen hazırlanır.</p>`;
-    $("#month").addEventListener("change", (event) => { month = Number(event.target.value); renderAttendance(); });
+    updateSaveBar();
+    $("#save-attendance").addEventListener("click", saveAttendance);
+    $("#discard-attendance").addEventListener("click", () => { pending = {}; renderAttendance(); notice("Kaydedilmemiş puantaj değişiklikleri geri alındı."); });
+    $("#month").addEventListener("change", (event) => {
+      const value = Number(event.target.value);
+      event.target.value = String(month);
+      guard(() => { month = value; renderAttendance(); });
+    });
     $("#year").addEventListener("change", (event) => {
       const value = Number(event.target.value);
-      if (Number.isInteger(value) && value >= 1000 && value <= 9999) { year = value; renderAttendance(); }
-      else { event.target.value = String(year); error("1000 ile 9999 arasında geçerli bir yıl girin."); }
+      event.target.value = String(year);
+      if (Number.isInteger(value) && value >= 1000 && value <= 9999) guard(() => { year = value; renderAttendance(); });
+      else error("1000 ile 9999 arasında geçerli bir yıl girin.");
     });
-    $("#view").querySelectorAll("select[data-person]").forEach((select) => select.addEventListener("change", () => {
-      const next = clone(), id = select.dataset.person, date = select.dataset.date;
-      next.attendance[id] ||= {};
-      if (select.value) next.attendance[id][date] = select.value; else delete next.attendance[id][date];
-      if (!commit(next)) { select.value = state.attendance[id]?.[date] || ""; return; }
-      select.className = select.value ? `status-${select.value}` : "";
-      const totals = C.totals(state.attendance[id], year, month), row = select.closest("tr");
-      for (const key of [...C.codes, "worked"]) row.querySelector(`[data-total="${key}"]`).textContent = totals[key].toLocaleString("tr-TR");
-      $("#entry-count").textContent = String(people.reduce((sum, person) => sum + C.codes.reduce((n, code) => n + C.totals(state.attendance[person.id], year, month)[code], 0), 0));
-      $("#worked-count").textContent = people.reduce((sum, person) => sum + C.totals(state.attendance[person.id], year, month).worked, 0).toLocaleString("tr-TR");
-    }));
-    $("#export-xlsx").addEventListener("click", () => exportExcel(people));
+    $("#view").querySelectorAll(".cell-btn").forEach((button) => button.addEventListener("click", () => openMenu(button)));
+    $("#bulk-day")?.addEventListener("change", (event) => { bulkDay = Number(event.target.value); });
+    $("#bulk-worked")?.addEventListener("click", () => bulkWorked(people));
+    const unsaved = () => { if (!pendingCount()) return false; error("Kaydedilmemiş puantaj değişiklikleri var. Önce kaydedin veya geri alın."); return true; };
+    $("#export-xlsx").addEventListener("click", () => { if (!unsaved()) exportExcel(people); });
     $("#print-month").addEventListener("click", () => {
-      $("#print-area").innerHTML = `${printBrand()}<h1>Aylık puantaj</h1>${tableHtml(people, true)}${legend()}<p>Fiilî gün = Tam gün + Yarım gün × 0,5. Boş hücreler kayıt girilmediğini, — çalışma dönemi dışını gösterir.</p>${Brand.documentFooter()}`;
+      if (unsaved()) return;
+      $("#print-area").innerHTML = `${printBrand()}<h1>Aylık puantaj</h1>${tableHtml(people, true)}${legend(true)}<p>Fiilî gün = Tam gün + Yarım gün × 0,5. Boş hücreler kayıt girilmediğini, — çalışma dönemi dışını gösterir. Çıkış sonrası günler otomatik X (Çalışmadı) olarak yazılır.</p>${Brand.documentFooter()}`;
       window.print();
     });
   }
@@ -174,7 +333,7 @@
     }), ...C.codes, "Fiilî\ngün"];
     const rows = [];
     for (const person of people) {
-      const records = state.attendance[person.id] || {}, total = C.totals(records, year, month);
+      const records = C.effective(person, state.attendance[person.id] || {}, year, month), total = C.totals(records, year, month);
       rows.push([fullName(person), ...Array.from({ length: days }, (_, index) => {
         const date = C.dateKey(year, month, index + 1);
         return records[date] || "";
