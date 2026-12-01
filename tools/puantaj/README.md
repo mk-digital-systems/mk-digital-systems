@@ -29,7 +29,7 @@ Dağıtılacak dosyayı `public/free-resources/` altına koyun. `downloads` list
 - `scripts/build-puantaj.mjs`: kaynakları tek HTML dosyasına gömer.
 - `scripts/capture-puantaj.mjs`: gerçek uygulamayı açıkça örnek olarak adlandırılmış verilerle görüntüler ve katalog görselini üretir. Örnek kayıtlar dağıtılan HTML'ye eklenmez.
 
-`npm run build:puantaj` ile dosyayı yeniden üretin. Bu adım `npm run dev` ve `npm run build` öncesinde de otomatik çalışır. Üretilen HTML'yi doğrudan düzenlemeyin. Web ve indirme bağlantıları aynı dosyayı kullandığı için işlevleri aynıdır. Uygulama sürümünü değiştirirken `shell.html` ve katalogdaki sürüm/tarih bilgisini birlikte güncelleyin.
+`npm run build:puantaj` ile dosyayı yeniden üretin. Bu adım `npm run dev` ve `npm run build` öncesinde de otomatik çalışır. Üretilen HTML'yi doğrudan düzenlemeyin. Web ve indirme bağlantıları aynı dosyayı kullandığı için işlevleri aynıdır. Uygulama sürümünü değiştirirken `app.js` başlığındaki sürümü ve katalogdaki sürüm/tarih bilgisini birlikte güncelleyin. Başlığın sağındaki WhatsApp düğmesi numarayı `lib/contact-config.ts`'ten alır.
 
 ## Veri davranışı
 

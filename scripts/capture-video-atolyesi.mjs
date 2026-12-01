@@ -21,6 +21,6 @@ try {
   await page.locator("#mediaPicker").setInputFiles(sample);
   await page.locator("#sceneTrack .scene-card").first().waitFor({ timeout: 15000 });
   await page.waitForTimeout(800);
-  await sharp(await page.screenshot()).webp({ quality: 88 }).toFile("public/free-resources/video-atolyesi-v2.webp");
+  await sharp(await page.screenshot()).webp({ quality: 88 }).toFile("public/free-resources/video-atolyesi-v3.webp");
   console.log("Captured real Video Atölyesi UI with a generated sample photo.");
 } finally { await browser.close(); }

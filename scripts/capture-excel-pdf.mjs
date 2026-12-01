@@ -9,6 +9,6 @@ try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 760 } });
   await page.goto(pathToFileURL(path.resolve("public/free-resources/MK-Excel-PDF-Sablon.html")).href);
   await page.locator("table").first().waitFor();
-  await sharp(await page.screenshot()).webp({ quality: 90 }).toFile("public/free-resources/mk-excel-pdf-v1.webp");
+  await sharp(await page.screenshot()).webp({ quality: 90 }).toFile("public/free-resources/mk-excel-pdf-v2.webp");
   console.log("Captured blank MK Excel & PDF Şablon Oluşturucu.");
 } finally { await browser.close(); }

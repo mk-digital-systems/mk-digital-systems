@@ -17,6 +17,8 @@ export type FreeResource = {
   language?: string;
   openUrl?: string;
   downloads?: { url: string; filename: string; format: string }[];
+  /** Internal route of the SEO page (content/free-resource-pages), written in Turkish and English. */
+  page?: "/free-resources/excel-template-maker" | "/free-resources/timesheet-app" | "/free-resources/video-editor";
 };
 
 // Add a category here and a published resource below; no page changes are needed.
@@ -38,7 +40,7 @@ export const freeResources: FreeResource[] = [{
     de: "Personal erfassen, die tägliche Anwesenheit dokumentieren und monatliche Stundenzettel erstellen.",
     fr: "Gérez votre personnel, suivez les présences quotidiennes et préparez vos feuilles de présence mensuelles.",
   },
-  image: { src: "/free-resources/mk-puantaj-v1-1.webp", alt: {
+  image: { src: "/free-resources/mk-puantaj-v2.webp", alt: {
     tr: "MK Puantaj aylık takip tablosundan örnek görünüm",
     en: "Example view of the MK Puantaj monthly attendance table",
     de: "Beispielansicht der monatlichen Anwesenheitstabelle von MK Puantaj",
@@ -52,6 +54,7 @@ export const freeResources: FreeResource[] = [{
   language: "tr",
   openUrl: "/free-resources/MK-Puantaj.html",
   downloads: [{ url: "/free-resources/MK-Puantaj.html", filename: "MK-Puantaj.html", format: "HTML" }],
+  page: "/free-resources/timesheet-app",
 }, {
   id: "video-atolyesi",
   published: true,
@@ -63,7 +66,7 @@ export const freeResources: FreeResource[] = [{
     de: "Erstellen Sie Hochformat-Videos (9:16) aus Fotos und Clips: Szenen anordnen, Texte und Lauftext, Kino- und Retro-Film-Looks, Sprachaufnahme per Mikrofon. Ergebnis als MP4 herunterladen. Ihre Dateien verlassen Ihr Gerät nicht. Aktuelles Chrome oder Edge empfohlen.",
     fr: "Créez des vidéos verticales (9:16) à partir de vos photos et clips : ordre des scènes, textes et poèmes défilants, looks cinéma et film ancien, voix off au micro. Téléchargez le résultat en MP4. Vos fichiers ne quittent jamais votre appareil. Chrome ou Edge récent recommandé.",
   },
-  image: { src: "/free-resources/video-atolyesi-v2.webp", alt: {
+  image: { src: "/free-resources/video-atolyesi-v3.webp", alt: {
     tr: "Mavi Kadraj Video Atölyesi düzenleme ekranından örnek görünüm",
     en: "Example view of the Mavi Kadraj Video Workshop editor",
     de: "Beispielansicht des Editors von Mavi Kadraj Video Atölyesi",
@@ -75,6 +78,7 @@ export const freeResources: FreeResource[] = [{
   free: true,
   language: "tr",
   openUrl: "/free-resources/video-atolyesi/index.html",
+  page: "/free-resources/video-editor",
 }, {
   id: "mk-excel-pdf",
   published: true,
@@ -86,7 +90,7 @@ export const freeResources: FreeResource[] = [{
     de: "Kostenlose Excel-Vorlage und PDF-Ersteller: Mit einer leeren Tabelle beginnen, Titel und Spalten selbst eintragen, Formeln und eine Summenzeile hinzufügen, Schrift und Ausrichtung pro Zeile, Spalte oder Zelle festlegen. Als Excel (.xlsx) oder PDF herunterladen.",
     fr: "Modèle Excel et créateur de PDF gratuits : partez d’un tableau vierge, saisissez votre titre et vos colonnes, ajoutez des formules et une ligne de total, réglez police et alignement par ligne, colonne ou cellule. Téléchargez en Excel (.xlsx) ou PDF.",
   },
-  image: { src: "/free-resources/mk-excel-pdf-v1.webp", alt: {
+  image: { src: "/free-resources/mk-excel-pdf-v2.webp", alt: {
     tr: "Boş tabloyla açılan MK Excel & PDF Şablon Oluşturucu",
     en: "MK Excel & PDF template maker opened with a blank table",
     de: "MK Excel & PDF Şablon Oluşturucu mit leerer Tabelle",
@@ -100,6 +104,7 @@ export const freeResources: FreeResource[] = [{
   language: "tr",
   openUrl: "/free-resources/MK-Excel-PDF-Sablon.html",
   downloads: [{ url: "/free-resources/MK-Excel-PDF-Sablon.html", filename: "MK-Excel-PDF-Sablon.html", format: "HTML" }],
+  page: "/free-resources/excel-template-maker",
 }];
 
 type ResourceCopy = {
@@ -107,7 +112,7 @@ type ResourceCopy = {
   filter: string; empty: string; emptyText: string; free: string; open: string;
   download: string; version: string; updated: string; desktop: string; mobileWeb: string;
   offline: string; offlineNote: string; language: string; upcoming: string; upcomingText: string;
-  motto: string; example: string;
+  motto: string; example: string; details: string;
 };
 export const resourcesCopy: Record<Locale, ResourceCopy> = {
   tr: {
@@ -118,7 +123,7 @@ export const resourcesCopy: Record<Locale, ResourceCopy> = {
     download: "{format} Olarak İndir", version: "Sürüm", updated: "Son güncelleme", desktop: "Bilgisayar", mobileWeb: "Mobil web",
     offline: "Çevrimdışı HTML", offlineNote: "İndirilen HTML, masaüstünde çevrimdışı kullanılabilir. Mobilde web sürümünü kullanın; Android ve iOS’ta yerel HTML açma ve veri saklama desteği tarayıcıya göre değişir. Web ve dosya sürümleri ayrı kayıt tutar; verilerinizi JSON yedeğiyle taşıyabilirsiniz.",
     language: "Uygulama dili: Türkçe", upcoming: "Yeni araçlar yolda", upcomingText: "Ücretsiz dijital kaynaklarımızı geliştirmeye devam ediyoruz.",
-    motto: "Bilgi ve teknoloji paylaştıkça değer kazanır.", example: "Örnek görünüm",
+    motto: "Bilgi ve teknoloji paylaştıkça değer kazanır.", example: "Örnek görünüm", details: "Ayrıntılar ve kullanım",
   },
   en: {
     label: "Free Resources", title: "Technology for everyone.", accent: "We create. We share.",
@@ -127,7 +132,7 @@ export const resourcesCopy: Record<Locale, ResourceCopy> = {
     free: "Free", open: "Open Application", download: "Download {format}", version: "Version", updated: "Last updated", desktop: "Desktop", mobileWeb: "Mobile web",
     offline: "Offline HTML", offlineNote: "The downloaded HTML works offline on desktop. Use the web version on mobile; local HTML and storage support varies on Android and iOS. Web and file versions store data separately; transfer it with a JSON backup.",
     language: "Application language: Turkish", upcoming: "More tools on the way", upcomingText: "We are continuing to develop free digital resources.",
-    motto: "Knowledge and technology grow in value when shared.", example: "Example view",
+    motto: "Knowledge and technology grow in value when shared.", example: "Example view", details: "Details and how to use",
   },
   de: {
     label: "Kostenlose Ressourcen", title: "Technologie für alle.", accent: "Wir entwickeln. Wir teilen.",
@@ -136,7 +141,7 @@ export const resourcesCopy: Record<Locale, ResourceCopy> = {
     free: "Kostenlos", open: "Anwendung öffnen", download: "{format} herunterladen", version: "Version", updated: "Letzte Aktualisierung", desktop: "Computer", mobileWeb: "Mobiles Web",
     offline: "Offline-HTML", offlineNote: "Die HTML-Datei funktioniert am Computer offline. Nutzen Sie auf Mobilgeräten die Webversion; lokale HTML-Dateien und Speicherung werden unter Android und iOS unterschiedlich unterstützt. Web- und Dateiversion speichern getrennt; Daten lassen sich mit einer JSON-Sicherung übertragen.",
     language: "Anwendungssprache: Türkisch", upcoming: "Weitere Werkzeuge folgen", upcomingText: "Wir entwickeln weiterhin kostenlose digitale Ressourcen.",
-    motto: "Wissen und Technologie gewinnen durch Teilen an Wert.", example: "Beispielansicht",
+    motto: "Wissen und Technologie gewinnen durch Teilen an Wert.", example: "Beispielansicht", details: "Details",
   },
   fr: {
     label: "Ressources gratuites", title: "La technologie pour tous.", accent: "Nous créons. Nous partageons.",
@@ -145,6 +150,6 @@ export const resourcesCopy: Record<Locale, ResourceCopy> = {
     free: "Gratuit", open: "Ouvrir l’application", download: "Télécharger en {format}", version: "Version", updated: "Dernière mise à jour", desktop: "Ordinateur", mobileWeb: "Web mobile",
     offline: "HTML hors ligne", offlineNote: "Le fichier HTML fonctionne hors ligne sur ordinateur. Sur mobile, utilisez la version web ; la prise en charge des fichiers HTML locaux et du stockage varie sous Android et iOS. Les deux versions conservent des données séparées ; transférez-les avec une sauvegarde JSON.",
     language: "Langue de l’application : turc", upcoming: "D’autres outils arrivent", upcomingText: "Nous continuons à développer des ressources numériques gratuites.",
-    motto: "Le savoir et la technologie prennent de la valeur lorsqu’ils sont partagés.", example: "Exemple d’affichage",
+    motto: "Le savoir et la technologie prennent de la valeur lorsqu’ils sont partagés.", example: "Exemple d’affichage", details: "Détails",
   },
 };

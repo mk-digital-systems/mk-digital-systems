@@ -20,13 +20,14 @@ const css = `${branding.css}
 const steps = [
   ["<title>MK Liste Hazırlayıcı</title>", `<title>Ücretsiz Excel Şablonu ve PDF Oluşturucu | MK Digital Systems</title><meta name="description" content="Ücretsiz Excel şablonu oluşturun: başlığı ve sütunları kendiniz yazın, formül ve toplam ekleyin, Excel (.xlsx) ve PDF olarak indirin. Üyelik yok; verileriniz tarayıcınızda kalır."><link rel="icon" href="${branding.logoDataUrl}">`],
   ["</style>", `\n${css}\n</style>`],
-  ['<div class="toolbar no-print">', `<header class="mk-app-header no-print"><div id="app-brand"></div><span class="mk-free-badge">Ücretsiz · v${VERSION}</span></header>
+  ['<div class="toolbar no-print">', `<header class="mk-app-header no-print"><div id="app-brand"></div><span id="app-contact"></span></header>
 <div class="toolbar no-print">`],
   ['<div id="lists"></div></main>', '<div id="lists"></div><div class="mk-print-brand" id="print-brand"></div></main>'],
   // The embedded Excel library also contains "</body></html>"; the page's own closing tags end the file.
   ["</body></html>", `<footer id="app-brand-footer" class="no-print"></footer>
 <script>${branding.script}
-document.getElementById('app-brand').innerHTML=MkFreeAppBrand.applicationHeader('MK Excel & PDF Şablon Oluşturucu','Ücretsiz Excel şablonu ve PDF oluşturucu');
+document.getElementById('app-brand').innerHTML=MkFreeAppBrand.applicationHeader('MK Excel & PDF Şablon Oluşturucu','Ücretsiz Excel şablonu ve PDF oluşturucu · v${VERSION}');
+document.getElementById('app-contact').outerHTML=MkFreeAppBrand.contact();
 document.getElementById('app-brand-footer').innerHTML=MkFreeAppBrand.applicationFooter()+'<p>Verileriniz yalnızca bu tarayıcıda saklanır.</p>';
 document.getElementById('print-brand').innerHTML=MkFreeAppBrand.documentFooter();</script></body></html>`],
 ];

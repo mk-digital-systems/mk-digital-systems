@@ -2,9 +2,23 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 
+/**
+ * WhatsApp contact of the site, read from lib/contact-config.ts (the single source; env override as there)
+ * without importing TypeScript, so the build works on any Node version. Fails loudly if the source changes.
+ */
+export async function loadWhatsappContact(root) {
+  const source = await readFile(path.join(root, "lib/contact-config.ts"), "utf8");
+  const fallback = /process\.env\.NEXT_PUBLIC_WHATSAPP_NUMBER\s*\|\|\s*"(\d+)"/.exec(source)?.[1];
+  if (!fallback) throw new Error("free-app branding: WhatsApp number not found in lib/contact-config.ts");
+  const digits = String(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || fallback).replace(/\D/g, "").replace(/^00/, "");
+  const number = /^0\d{10}$/.test(digits) ? `90${digits.slice(1)}` : /^5\d{9}$/.test(digits) ? `90${digits}` : digits;
+  const display = /^905\d{9}$/.test(number) ? `0${number.slice(2, 5)} ${number.slice(5, 8)} ${number.slice(8, 10)} ${number.slice(10)}` : `+${number}`;
+  return { whatsappUrl: `https://wa.me/${number}`, whatsappDisplay: display };
+}
+
 /** Reusable packaging for free apps: embed the original logo and shared brand renderers. */
 export async function loadFreeAppBranding(root) {
-  const config = JSON.parse(await readFile(path.join(root, "content/free-app-branding.json"), "utf8"));
+  const config = { ...JSON.parse(await readFile(path.join(root, "content/free-app-branding.json"), "utf8")), ...(await loadWhatsappContact(root)) };
   const [logo, runtime, css] = await Promise.all([
     readFile(path.join(root, config.logoPath)),
     readFile(path.join(root, "tools/free-apps/branding.js"), "utf8"),
