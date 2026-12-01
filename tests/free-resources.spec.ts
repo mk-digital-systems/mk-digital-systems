@@ -37,7 +37,7 @@ test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(new Date("20
 
 test("resource data is extensible and all published files are real", async ({ request }) => {
   expect(new Set(resourceCategories.map((category) => category.id)).size).toBe(resourceCategories.length);
-  expect(freeResources.filter((resource) => resource.published).map((resource) => resource.id)).toEqual(["mk-puantaj", "video-atolyesi"]);
+  expect(freeResources.filter((resource) => resource.published).map((resource) => resource.id)).toEqual(["mk-puantaj", "video-atolyesi", "mk-excel-pdf"]);
   for (const resource of freeResources.filter((entry) => entry.published)) {
     expect(resourceCategories.map((entry) => entry.id)).toContain(resource.category);
     for (const url of [resource.openUrl, resource.image?.src, ...resource.downloads?.map((file) => file.url) || []].filter(Boolean) as string[]) {
@@ -64,12 +64,12 @@ test("catalogue filters, navigation, translations, SEO and responsive layout", a
     for (const target of locales) await expect(page.locator(`.language-options a[hreflang="${target}"]`)).toHaveAttribute("href", localPath(target, "/free-resources"));
     const filters = page.getByRole("group", { name: copy.filter });
     await filters.getByRole("button", { name: resourceCategories[1].label[locale], exact: true }).click();
-    await expect(page.getByRole("heading", { name: copy.empty })).toBeVisible();
-    await expect(page.locator("#resource-results article")).toHaveCount(0);
+    await expect(page.locator("#resource-results article")).toHaveCount(1);
+    await expect(page.locator("#resource-results article h2")).toHaveText("MK Excel & PDF Şablon Oluşturucu");
     await filters.getByRole("button", { name: resourceCategories[2].label[locale], exact: true }).click();
     await expect(page.getByRole("heading", { name: copy.empty })).toBeVisible();
     await filters.getByRole("button", { name: copy.all, exact: true }).click();
-    await expect(page.locator("#resource-results article")).toHaveCount(2);
+    await expect(page.locator("#resource-results article")).toHaveCount(3);
     for (const width of [360, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${locale}: ${width}`).toBe(true);
@@ -433,7 +433,7 @@ test("Excel layout exports 28, 29, 30 and 31 day months with different staff cou
 test("downloaded HTML opens offline and preserves local records after reload", async ({ page, context }, testInfo) => {
   await page.goto("/tr/ucretsiz-kaynaklar");
   const event = page.waitForEvent("download");
-  await page.getByRole("link", { name: "HTML Olarak İndir" }).click();
+  await page.locator("#resource-results article", { has: page.getByRole("heading", { name: "MK Puantaj" }) }).getByRole("link", { name: "HTML Olarak İndir" }).click();
   const download = await event, target = testInfo.outputPath("MK-Puantaj.html");
   expect(download.suggestedFilename()).toBe("MK-Puantaj.html");
   await download.saveAs(target);
@@ -547,4 +547,108 @@ test("Video Atölyesi opens from the catalogue, works without outside requests a
   await expect(page).toHaveTitle("Mavi Kadraj · Video Atölyesi");
   expect(errors).toEqual([]);
   expect(outside).toEqual([]);
+});
+
+test("MK Excel & PDF Şablon Oluşturucu starts completely blank and exports Excel without outside requests", async ({ page }) => {
+  const outside: string[] = [], errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("request", (request) => { if (!request.url().startsWith("http://127.0.0.1:3015/") && !request.url().startsWith("blob:")) outside.push(request.url()); });
+  await page.goto("/free-resources/MK-Excel-PDF-Sablon.html");
+  // The published copy carries MK Digital Systems branding; the shared source stays unbranded.
+  await expect(page.locator(".mk-app-header")).toContainText("MK Excel & PDF Şablon Oluşturucu");
+  await expect(page.locator(".mk-brand-logo")).toHaveAttribute("src", `data:image/png;base64,${readFileSync("public/brand/icon-192.png").toString("base64")}`);
+  await expect(page.locator("#app-brand-footer")).toContainText(branding.applicationNotice);
+  await expect(page.locator("#print-brand")).toContainText(branding.documentNotice);
+  expect(readFileSync("tools/excel-pdf/sablon.html", "utf8")).not.toContain("MkFreeAppBrand");
+  await expect(page.locator("#title")).toHaveText("");
+  await expect(page.locator("#title")).toHaveAttribute("data-placeholder", "Liste başlığı");
+  await expect(page.locator(".list")).toHaveCount(1);
+  await expect(page.locator("thead th")).toHaveCount(5);
+  await expect(page.locator("tbody tr")).toHaveCount(8);
+  expect(await page.locator("th, td").evaluateAll((cells) => cells.map((cell) => (cell as HTMLElement).innerText.trim()).filter(Boolean))).toEqual([]);
+  expect(await page.content()).not.toMatch(/KABLO|Metraj|Başlangıç/);
+  await page.getByRole("button", { name: "+ Satır" }).click();
+  await expect(page.locator("tbody tr")).toHaveCount(9);
+  await expect(page.locator("tbody tr").last().locator("td").first()).toHaveText("");
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Yeni Dosya" }).click();
+  await expect(page.locator("thead th")).toHaveCount(5);
+  expect(await page.locator("th, td").evaluateAll((cells) => cells.map((cell) => (cell as HTMLElement).innerText.trim()).filter(Boolean))).toEqual([]);
+  await page.locator("#title").fill("Örnek Liste");
+  await page.locator("thead th").first().click();
+  await page.keyboard.type("Malzeme");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Excel İndir" }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe("Örnek_Liste.xlsx");
+  expect(readFileSync((await file.path())!).subarray(0, 2).toString()).toBe("PK");
+  expect(errors).toEqual([]);
+  expect(outside).toEqual([]);
+});
+
+test("MK Excel & PDF Şablon Oluşturucu formulas, total row, scoped styles and live Excel formulas", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("/free-resources/MK-Excel-PDF-Sablon.html");
+  const td = (row: number, col: number) => page.locator("tbody tr").nth(row).locator("td").nth(col);
+  const write = async (target: ReturnType<typeof td>, text: string) => { await target.click(); await page.keyboard.type(text); };
+  for (const [index, name] of ["Malzeme", "Adet", "Fiyat", "Tutar"].entries()) await write(page.locator("thead th").nth(index), name);
+  await write(td(0, 0), "Kablo"); await write(td(0, 1), "2"); await write(td(0, 2), "10,5"); await write(td(0, 3), "=B1*C1");
+  await write(td(1, 0), "Boru"); await write(td(1, 1), "3"); await write(td(1, 2), "4"); await write(td(1, 3), "=b2*c2");
+  await td(2, 0).click();
+  await expect(td(0, 3)).toHaveText("21");
+  await expect(td(1, 3)).toHaveText("12");
+  // A formula shows while editing and its result afterwards; changing an input updates it.
+  await td(0, 3).click();
+  await expect(td(0, 3)).toHaveText("=B1*C1");
+  await expect(page.locator("#cellRef")).toHaveText("D1");
+  await td(0, 1).click(); await page.keyboard.press("Control+A"); await page.keyboard.type("4");
+  await td(2, 0).click();
+  await expect(td(0, 3)).toHaveText("42");
+  await page.getByRole("button", { name: "Σ Toplam Satırı" }).click();
+  await expect(page.locator("tbody tr")).toHaveCount(9);
+  await expect(td(8, 0)).toHaveText("TOPLAM");
+  await expect(td(8, 1)).toHaveText("7");
+  await expect(td(8, 2)).toHaveText("14,5");
+  await expect(td(8, 3)).toHaveText("54");
+  await expect(td(8, 4)).toHaveText("");
+  await write(td(0, 4), "=E1+1"); await td(2, 0).click();
+  await expect(td(0, 4)).toHaveText("#DÖNGÜ");
+  await write(td(1, 4), "=ORTALAMA(B1:B2;C1:C2)"); await td(2, 0).click();
+  await expect(td(1, 4)).toHaveText("5,38");
+  // Style scope: one cell, a whole column (alignment) and a whole row.
+  await td(1, 2).click();
+  await page.locator("#scope").selectOption("cell");
+  await page.locator("#weight").selectOption("700");
+  await page.getByRole("button", { name: "Yazı Ayarlarını Uygula" }).click();
+  await expect(td(1, 2)).toHaveCSS("font-weight", "700");
+  await expect(td(0, 2)).toHaveCSS("font-weight", "400");
+  await page.locator("#scope").selectOption("col");
+  await page.getByRole("button", { name: "Sağ" }).click();
+  for (const row of [0, 1, 8]) await expect(td(row, 2)).toHaveCSS("text-align", "right");
+  await expect(page.locator("thead th").nth(2)).toHaveCSS("text-align", "right");
+  await expect(td(0, 1)).not.toHaveCSS("text-align", "right");
+  await td(0, 0).click();
+  await page.locator("#scope").selectOption("row");
+  await page.locator("#italic").selectOption("italic");
+  await page.locator("#weight").selectOption("400");
+  await page.getByRole("button", { name: "Yazı Ayarlarını Uygula" }).click();
+  for (const col of [0, 1, 2, 3]) await expect(td(0, col)).toHaveCSS("font-style", "italic");
+  await expect(td(1, 0)).toHaveCSS("font-style", "normal");
+  // Formulas survive a reload and are exported as real Excel formulas with their results.
+  await page.reload();
+  await expect(td(8, 3)).toHaveText("54");
+  await expect(td(0, 0)).toHaveCSS("font-style", "italic");
+  const sheet = await page.evaluate(() => {
+    const w = window as unknown as { XLSX: { read: (data: unknown, options: object) => { Sheets: Record<string, Record<string, { t: string; v: unknown; f?: string }>> }; }; excelBuffer: () => unknown };
+    const book = w.XLSX.read(w.excelBuffer(), { type: "array", cellFormula: true });
+    const first = book.Sheets["Liste 1"];
+    return Object.fromEntries(["A2", "B2", "D2", "D10", "B10"].map((ref) => [ref, { t: first[ref]?.t, v: first[ref]?.v, f: first[ref]?.f }]));
+  });
+  expect(sheet.A2).toMatchObject({ t: "s", v: "Kablo" });
+  expect(sheet.B2).toMatchObject({ t: "n", v: 4 });
+  expect(sheet.D2).toMatchObject({ t: "n", v: 42, f: "B2*C2" });
+  expect(sheet.D10).toMatchObject({ t: "n", v: 54, f: "SUM(D2:D9)" });
+  expect(sheet.B10).toMatchObject({ f: "SUM(B2:B9)", v: 7 });
+  expect(errors).toEqual([]);
 });
