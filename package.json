@@ -4,8 +4,10 @@
   "private": true,
   "scripts": {
     "build:puantaj": "node scripts/build-puantaj.mjs",
-    "predev": "npm run build:puantaj",
-    "prebuild": "npm run build:puantaj",
+    "build:excel-pdf": "node scripts/build-excel-pdf.mjs",
+    "build:free-apps": "npm run build:puantaj && npm run build:excel-pdf",
+    "predev": "npm run build:free-apps",
+    "prebuild": "npm run build:free-apps",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

@@ -75,6 +75,31 @@ export const freeResources: FreeResource[] = [{
   free: true,
   language: "tr",
   openUrl: "/free-resources/video-atolyesi/index.html",
+}, {
+  id: "mk-excel-pdf",
+  published: true,
+  name: "MK Excel & PDF Şablon Oluşturucu",
+  category: "templates",
+  description: {
+    tr: "Ücretsiz Excel şablonu ve PDF oluşturucu: boş tablodan başlayın, başlığı ve sütunları kendiniz yazın; formül ve toplam satırı ekleyin, yazı ve hizalamayı satır, sütun ya da hücre bazında ayarlayın. Excel (.xlsx) veya PDF olarak indirin. Malzeme, stok, demirbaş, fiyat ya da her türlü tablo için.",
+    en: "Free Excel template and PDF maker: start from a blank table, write your own title and columns, add formulas and a total row, and style text and alignment per row, column or cell. Download as Excel (.xlsx) or PDF. For materials, stock, inventory, prices or any table.",
+    de: "Kostenlose Excel-Vorlage und PDF-Ersteller: Mit einer leeren Tabelle beginnen, Titel und Spalten selbst eintragen, Formeln und eine Summenzeile hinzufügen, Schrift und Ausrichtung pro Zeile, Spalte oder Zelle festlegen. Als Excel (.xlsx) oder PDF herunterladen.",
+    fr: "Modèle Excel et créateur de PDF gratuits : partez d’un tableau vierge, saisissez votre titre et vos colonnes, ajoutez des formules et une ligne de total, réglez police et alignement par ligne, colonne ou cellule. Téléchargez en Excel (.xlsx) ou PDF.",
+  },
+  image: { src: "/free-resources/mk-excel-pdf-v1.webp", alt: {
+    tr: "Boş tabloyla açılan MK Excel & PDF Şablon Oluşturucu",
+    en: "MK Excel & PDF template maker opened with a blank table",
+    de: "MK Excel & PDF Şablon Oluşturucu mit leerer Tabelle",
+    fr: "MK Excel & PDF Şablon Oluşturucu avec un tableau vierge",
+  } },
+  version: "1.0.0",
+  updatedAt: "2026-12-01",
+  devices: ["desktop"],
+  offline: "desktopHtml",
+  free: true,
+  language: "tr",
+  openUrl: "/free-resources/MK-Excel-PDF-Sablon.html",
+  downloads: [{ url: "/free-resources/MK-Excel-PDF-Sablon.html", filename: "MK-Excel-PDF-Sablon.html", format: "HTML" }],
 }];
 
 type ResourceCopy = {
