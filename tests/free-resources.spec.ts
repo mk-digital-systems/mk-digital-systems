@@ -38,7 +38,7 @@ test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(new Date("20
 
 test("resource data is extensible and all published files are real", async ({ request }) => {
   expect(new Set(resourceCategories.map((category) => category.id)).size).toBe(resourceCategories.length);
-  expect(freeResources.filter((resource) => resource.published).map((resource) => resource.id)).toEqual(["mk-puantaj", "video-atolyesi", "mk-excel-pdf"]);
+  expect(freeResources.filter((resource) => resource.published).map((resource) => resource.id)).toEqual(["mk-puantaj", "video-atolyesi", "mk-excel-pdf", "mk-stok-takip", "mk-gelir-gider"]);
   for (const resource of freeResources.filter((entry) => entry.published)) {
     expect(resourceCategories.map((entry) => entry.id)).toContain(resource.category);
     for (const url of [resource.openUrl, resource.image?.src, ...resource.downloads?.map((file) => file.url) || []].filter(Boolean) as string[]) {
@@ -70,7 +70,7 @@ test("catalogue filters, navigation, translations, SEO and responsive layout", a
     await filters.getByRole("button", { name: resourceCategories[2].label[locale], exact: true }).click();
     await expect(page.getByRole("heading", { name: copy.empty })).toBeVisible();
     await filters.getByRole("button", { name: copy.all, exact: true }).click();
-    await expect(page.locator("#resource-results article")).toHaveCount(3);
+    await expect(page.locator("#resource-results article")).toHaveCount(5);
     for (const width of [360, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${locale}: ${width}`).toBe(true);
@@ -663,3 +663,4 @@ test("MK Excel & PDF Şablon Oluşturucu formulas, total row, scoped styles and 
   expect(sheet.B10).toMatchObject({ f: "SUM(B2:B9)", v: 7 });
   expect(errors).toEqual([]);
 });
+

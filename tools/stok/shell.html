@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ücretsiz, üyelik gerektirmeyen stok takip programı. Ürün, giriş-çıkış ve kritik stok takibi; Excel ve PDF çıktısı. Verileriniz bu tarayıcıda saklanır.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>MK Stok Takip — Ücretsiz Stok Takip Programı</title>
+  <link rel="icon" href="__MK_BRAND_FAVICON__">
+  <style>/* APP_CSS */</style>
+</head>
+<body>
+  <a class="skip" href="#main">İçeriğe geç</a>
+  <header class="app-header"><div class="brand" id="app-brand"></div><span id="app-contact"></span></header>
+  <div class="app-layout">
+    <nav class="app-nav" aria-label="Uygulama bölümleri">
+      <button type="button" data-section="products" aria-current="page">Stok Listesi</button>
+      <button type="button" data-section="movements">Hareketler</button>
+      <button type="button" data-section="settings">Ayarlar</button>
+      <p>Üyelik yok.<br>Verileriniz cihazınızda.</p>
+    </nav>
+    <main id="main" tabindex="-1">
+      <div class="workspace-watermark" aria-hidden="true"></div>
+      <div id="error" role="alert" hidden></div>
+      <p id="save-status" role="status">Kayıtlar yalnızca bu tarayıcıda saklanır.</p>
+      <div id="view"></div>
+    </main>
+  </div>
+  <footer id="app-brand-footer"></footer>
+  <dialog id="product-dialog" aria-labelledby="product-title">
+    <form id="product-form">
+      <div class="dialog-top"><h2 id="product-title">Ürün ekle</h2><button type="button" data-close aria-label="Pencereyi kapat">×</button></div>
+      <input type="hidden" name="id">
+      <div class="form-grid">
+        <label>Stok kodu <span aria-hidden="true">*</span><input name="code" required maxlength="40" autocomplete="off"></label>
+        <label>Birim<input name="unit" maxlength="20" list="units" placeholder="adet, m, kg…"></label>
+        <label class="full">Ürün / malzeme adı <span aria-hidden="true">*</span><input name="name" required maxlength="160" autocomplete="off"></label>
+        <label>Açılış stoğu<input name="opening" inputmode="decimal" placeholder="0"></label>
+        <label>Kritik stok<input name="critical" inputmode="decimal" placeholder="Boş bırakılabilir"></label>
+        <label>Birim fiyat (TL)<input name="price" inputmode="decimal" placeholder="Boş bırakılabilir"></label>
+      </div>
+      <datalist id="units"><option value="adet"><option value="m"><option value="kg"><option value="lt"><option value="paket"><option value="kutu"><option value="top"><option value="m²"><option value="m³"></datalist>
+      <p class="hint">* Zorunlu alanlar. Stok kodu benzersiz olmalıdır. Mevcut stok, kritik stoğa eşit ya da altına inince ürün “Kritik” olarak işaretlenir. Ondalık için virgül kullanabilirsiniz (2,5).</p>
+      <p id="product-error" class="form-error" role="alert" hidden></p>
+      <div class="actions"><button type="button" data-close>Vazgeç</button><button class="primary" type="submit">Kaydet</button></div>
+    </form>
+  </dialog>
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <form id="confirm-form"><h2 id="confirm-title">İşlemi onaylayın</h2><p id="confirm-message"></p><div class="actions"><button type="button" data-close>Vazgeç</button><button id="confirm-submit" type="submit" class="danger">Onayla</button></div></form>
+  </dialog>
+  <div id="print-area"></div>
+  <noscript>MK Stok Takip için tarayıcınızda JavaScript etkin olmalıdır.</noscript>
+  <script>/* APP_JS */</script>
+</body>
+</html>

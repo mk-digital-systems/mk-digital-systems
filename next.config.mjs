@@ -27,6 +27,8 @@ const nextConfig = withNextIntl({
       "/tr/free-resources/excel-template-maker": "/tr/ucretsiz-kaynaklar/ucretsiz-excel-sablonu",
       "/tr/free-resources/timesheet-app": "/tr/ucretsiz-kaynaklar/ucretsiz-puantaj-programi",
       "/tr/free-resources/video-editor": "/tr/ucretsiz-kaynaklar/ucretsiz-video-editoru",
+      "/tr/free-resources/stock-tracking-app": "/tr/ucretsiz-kaynaklar/ucretsiz-stok-takip-programi",
+      "/tr/free-resources/income-expense-tracker": "/tr/ucretsiz-kaynaklar/gelir-gider-tablosu",
       "/tr/legal/privacy": "/tr/yasal/gizlilik",
       "/tr/legal/terms": "/tr/yasal/kosullar",
       "/tr/solutions/web-design": "/tr/cozumler/web-tasarim",

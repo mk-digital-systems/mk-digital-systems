@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ücretsiz, üyelik gerektirmeyen gelir gider takip programı. Gelir ve giderlerinizi kaydedin, bakiye ve aylık özet otomatik hesaplansın; Excel ve PDF çıktısı alın.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>MK Gelir Gider — Ücretsiz Gelir Gider Takip Programı</title>
+  <link rel="icon" href="__MK_BRAND_FAVICON__">
+  <style>/* APP_CSS */</style>
+</head>
+<body>
+  <a class="skip" href="#main">İçeriğe geç</a>
+  <header class="app-header"><div class="brand" id="app-brand"></div><span id="app-contact"></span></header>
+  <div class="app-layout">
+    <nav class="app-nav" aria-label="Uygulama bölümleri">
+      <button type="button" data-section="entries" aria-current="page">Kayıtlar</button>
+      <button type="button" data-section="summary">Aylık Özet</button>
+      <button type="button" data-section="settings">Ayarlar</button>
+      <p>Üyelik yok.<br>Verileriniz cihazınızda.</p>
+    </nav>
+    <main id="main" tabindex="-1">
+      <div class="workspace-watermark" aria-hidden="true"></div>
+      <div id="error" role="alert" hidden></div>
+      <p id="save-status" role="status">Kayıtlar yalnızca bu tarayıcıda saklanır.</p>
+      <div id="view"></div>
+    </main>
+  </div>
+  <footer id="app-brand-footer"></footer>
+  <dialog id="entry-dialog" aria-labelledby="entry-title">
+    <form id="entry-form" novalidate>
+      <div class="dialog-top"><h2 id="entry-title">Kayıt ekle</h2><button type="button" data-close aria-label="Pencereyi kapat">×</button></div>
+      <input type="hidden" name="id">
+      <div class="form-grid">
+        <fieldset class="segmented full"><legend>Tür</legend><div class="options"><label><input type="radio" name="type" value="income">Gelir</label><label><input type="radio" name="type" value="expense">Gider</label></div></fieldset>
+        <label>Tarih <span aria-hidden="true">*</span><input name="date" type="date" required></label>
+        <label>Tutar (TL) <span aria-hidden="true">*</span><input name="amount" required inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
+        <label class="full">Açıklama <span aria-hidden="true">*</span><input name="description" required maxlength="200" autocomplete="off"></label>
+        <label>Kategori<input name="category" maxlength="60" list="categories" autocomplete="off"></label>
+        <label>Ödeme şekli<select name="method"><option value="">Seçilmedi</option></select></label>
+        <label class="full">Not<input name="note" maxlength="300" autocomplete="off"></label>
+      </div>
+      <datalist id="categories"></datalist>
+      <p class="hint">* Zorunlu alanlar. Kategoriyi listeden seçebilir ya da kendiniz yazabilirsiniz. Ondalık için virgül kullanın (1.250,50).</p>
+      <p id="entry-error" class="form-error" role="alert" hidden></p>
+      <div class="actions"><button type="button" data-close>Vazgeç</button><button class="primary" type="submit">Kaydet</button></div>
+    </form>
+  </dialog>
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <form id="confirm-form"><h2 id="confirm-title">İşlemi onaylayın</h2><p id="confirm-message"></p><div class="actions"><button type="button" data-close>Vazgeç</button><button id="confirm-submit" type="submit" class="danger">Onayla</button></div></form>
+  </dialog>
+  <div id="print-area"></div>
+  <noscript>MK Gelir Gider için tarayıcınızda JavaScript etkin olmalıdır.</noscript>
+  <script>/* APP_JS */</script>
+</body>
+</html>

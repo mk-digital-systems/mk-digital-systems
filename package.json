@@ -5,7 +5,8 @@
   "scripts": {
     "build:puantaj": "node scripts/build-puantaj.mjs",
     "build:excel-pdf": "node scripts/build-excel-pdf.mjs",
-    "build:free-apps": "npm run build:puantaj && npm run build:excel-pdf",
+    "build:table-apps": "node scripts/build-table-apps.mjs",
+    "build:free-apps": "npm run build:puantaj && npm run build:excel-pdf && npm run build:table-apps",
     "predev": "npm run build:free-apps",
     "prebuild": "npm run build:free-apps",
     "dev": "next dev",
