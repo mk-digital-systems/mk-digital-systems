@@ -16,6 +16,8 @@ import {
   demoLocales,
   demoUrl,
   type PageKey,
+  resourcesUrl,
+  resourcesAlternates,
 } from "@/lib/site-config";
 import { caseStudyIds, caseStudyLocales } from "@/content/case-studies";
 import { solutionIds, solutionLocales, solutionRoutes } from "@/content/solutions";
@@ -108,5 +110,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       alternates: { languages: demoAlternates(demo.slug) },
     })),
   ]);
-  return [...pages, ...solutions, ...cases, ...productPages, ...areas, ...demoPages];
+  const resources = locales.map((locale) => ({ url: resourcesUrl(locale), changeFrequency: "monthly" as const, priority: 0.7, alternates: { languages: resourcesAlternates() } }));
+  return [...pages, ...solutions, ...cases, ...productPages, ...areas, ...demoPages, ...resources];
 }

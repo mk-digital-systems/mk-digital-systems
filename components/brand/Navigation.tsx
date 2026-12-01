@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useSelectedLayoutSegment } from "next/navigation";
 import { Link, usePathname } from "@/config/navigation";
 import { useLocaleHref } from "./useLocaleHref";
 import { locales, type Locale } from "@/config/i18n";
@@ -7,6 +8,7 @@ import type { SiteContent } from "@/content/site";
 import { Brand } from "./Brand";
 import { Arrow } from "./Arrow";
 import { contactConfig } from "@/lib/contact-config";
+import { resourcesCopy } from "@/content/free-resources";
 const languageNames: Record<Locale, string> = {
   tr: "Türkçe",
   en: "English",
@@ -21,6 +23,7 @@ export function Navigation({
   copy: SiteContent["nav"];
 }) {
   const path = usePathname();
+  const isResources = useSelectedLayoutSegment() === "free-resources";
   const localeHref = useLocaleHref();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -102,14 +105,14 @@ export function Navigation({
       document.removeEventListener("keydown", escape);
     };
   }, []);
-  const links = (["solutions", "work", "contact"] as const).map((page) => (
+  const links = (["solutions", "work", "free-resources", "contact"] as const).map((page) => (
     <Link
       key={page}
       href={`/${page}`}
-      aria-current={path === `/${page}` ? "page" : undefined}
+      aria-current={(page === "free-resources" ? isResources : path === `/${page}`) ? "page" : undefined}
       onClick={() => setOpen(false)}
     >
-      {copy[page]}
+      {page === "free-resources" ? resourcesCopy[locale].label : copy[page]}
     </Link>
   ));
   return (

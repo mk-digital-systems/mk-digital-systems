@@ -23,6 +23,7 @@ const nextConfig = withNextIntl({
       "/tr/work": "/tr/calismalar",
       "/tr/projects": "/tr/calismalar",
       "/tr/contact": "/tr/iletisim",
+      "/tr/free-resources": "/tr/ucretsiz-kaynaklar",
       "/tr/legal/privacy": "/tr/yasal/gizlilik",
       "/tr/legal/terms": "/tr/yasal/kosullar",
       "/tr/solutions/web-design": "/tr/cozumler/web-tasarim",

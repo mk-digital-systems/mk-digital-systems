@@ -80,6 +80,12 @@ export function languageAlternates(page: PageKey) {
     "x-default": pageUrl(defaultLocale, page),
   };
 }
+export function resourcesUrl(locale: Locale) {
+  return solutionUrl(locale, "/free-resources");
+}
+export function resourcesAlternates() {
+  return solutionAlternates("/free-resources", locales);
+}
 /** Demo and concept works: tr and en only. The index when slug is omitted. */
 export const demoLocales = ["tr", "en"] as const satisfies readonly Locale[];
 export function demoUrl(locale: Locale, slug?: string) {

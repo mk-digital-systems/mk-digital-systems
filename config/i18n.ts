@@ -21,6 +21,7 @@ export const pathnames = {
   "/work": { tr: "/calismalar" },
   "/work/[slug]": { tr: "/calismalar/[slug]" },
   "/contact": { tr: "/iletisim" },
+  "/free-resources": { tr: "/ucretsiz-kaynaklar" },
   // Demo and concept works (content/demos): Turkish and English only; de/fr 404.
   "/demos": { tr: "/demolar" },
   "/demos/[slug]": { tr: "/demolar/[slug]" },
