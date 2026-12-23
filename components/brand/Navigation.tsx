@@ -8,7 +8,7 @@ import type { SiteContent } from "@/content/site";
 import { Brand } from "./Brand";
 import { Arrow } from "./Arrow";
 import { contactConfig } from "@/lib/contact-config";
-import { designPreview } from "@/lib/design-preview";
+import { DESIGN_EVENT } from "@/components/design/useDesign";
 import { DesignSwitch } from "@/components/design/DesignSwitch";
 import { resourcesCopy } from "@/content/free-resources";
 const languageNames: Record<Locale, string> = {
@@ -82,7 +82,7 @@ export function Navigation({
     document.addEventListener("keydown", trap);
     window.addEventListener("resize", resize);
     const closeOnDesign = () => setOpen(false);
-    window.addEventListener("mk-design-change", closeOnDesign);
+    window.addEventListener(DESIGN_EVENT, closeOnDesign);
     return () => {
       document.body.style.overflow = previous;
       background.forEach((element, index) => {
@@ -90,7 +90,7 @@ export function Navigation({
       });
       document.removeEventListener("keydown", trap);
       window.removeEventListener("resize", resize);
-      window.removeEventListener("mk-design-change", closeOnDesign);
+      window.removeEventListener(DESIGN_EVENT, closeOnDesign);
     };
   }, [open]);
   useEffect(() => {
@@ -138,7 +138,7 @@ export function Navigation({
           {links}
         </nav>
         <div className="header-actions">
-          {designPreview && <DesignSwitch />}
+          <DesignSwitch />
           <details ref={selector} className="language-menu">
             <summary aria-label={copy.language}>
               <svg

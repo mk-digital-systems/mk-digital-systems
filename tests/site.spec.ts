@@ -179,7 +179,7 @@ test("form validation and reduced motion are available", async ({ page }) => {
   // The active hero artwork stays still for reduced motion, independent of its layout.
   expect(
     await page
-      .locator(".stage-slide.is-active .phone-frame")
+      .locator(".as-object")
       .first()
       .evaluate((el) => getComputedStyle(el).animationName),
   ).toBe("none");

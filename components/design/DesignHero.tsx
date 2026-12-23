@@ -8,8 +8,6 @@ import { heroNeedSlides, heroRotation, heroSlides } from "@/content/hero";
 import { stageVisuals } from "@/content/design-stage";
 import { Arrow } from "@/components/brand/Arrow";
 import { DesignStage, type DesignSlide } from "./DesignStage";
-import { PaletteSwitch } from "./DesignSwitch";
-import "./design.css";
 
 /** One heading, one set of copy and links; only the stage and the CSS differ per design. */
 export function DesignHero({
@@ -64,7 +62,6 @@ export function DesignHero({
           copy={{ visual: copy.visual, needsLabel: copy.needsLabel, needs: copy.needs, stage: copy.stage }}
         />
       </div>
-      <PaletteSwitch />
     </section>
   );
 }

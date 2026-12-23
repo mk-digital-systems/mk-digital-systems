@@ -1,5 +1,4 @@
-/* Two-design redesign. Everything here is scoped to html[data-design], which only exists
-   when NEXT_PUBLIC_DESIGN_PREVIEW=1, so the current site is not affected. */
+/* Two designs on one markup, chosen by html[data-design]: Architecture and Obsidian. */
 @font-face { font-family: "MK Newsreader"; font-weight: 300 600; font-display: swap; src: url("/fonts/newsreader-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "MK Newsreader"; font-weight: 300 600; font-display: swap; src: url("/fonts/newsreader-latin-ext.woff2") format("woff2"); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4; }
 @font-face { font-family: "MK Onest"; font-weight: 400 700; font-display: swap; src: url("/fonts/onest-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -16,11 +15,6 @@ html[data-design="architecture"] {
   --d-header: 68px;
   /* The sections below the hero are redesigned in stage 2; until then they share the new ground. */
   --paper: var(--d-bg); --ink: var(--d-ink); --muted: var(--d-muted); --blue: var(--d-accent); --line: var(--d-line);
-}
-html[data-design="architecture"][data-palette="b"] {
-  --d-bg: #f6f4ef; --d-surface: #e8e3d8; --d-line: #d3ccbd; --d-accent: #b45309; --d-signal: #b45309;
-  --d-edge: #ddd6c7; --d-edge-deep: #b9b09d;
-  --blue-dark: #92400e; --pale: #e8e3d8;
 }
 html[data-design="obsidian"] {
   --d-bg: #0b0d10; --d-surface: #13171d; --d-ink: #edf0f5; --d-muted: #a2acbb; --d-line: #2a323e;
@@ -196,13 +190,6 @@ html[data-design="obsidian"] .ds-products button[aria-current] { color: var(--d-
   .os-devices { position: absolute; z-index: 3; left: 50%; bottom: 28px; translate: -50% 0; }
   html[data-design="obsidian"] .ds-needs { position: absolute; z-index: 3; left: 32px; bottom: 22px; flex-direction: column; align-items: flex-start; opacity: calc(1 - var(--p) * 2.6); }
 }
-
-/* ---------- Prototype-only palette switch ---------- */
-.palette-switch { position: fixed; z-index: 70; left: 50%; bottom: 16px; translate: -50% 0; white-space: nowrap; display: flex; gap: 4px; padding: 5px; background: #18181b; color: #fff; font: 500 11px/1 var(--d-mono); }
-.palette-switch button { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 12px; background: none; border: 0; color: #c9cbd1; }
-.palette-switch button[aria-pressed="true"] { background: #fff; color: #18181b; }
-.palette-switch i { width: 11px; height: 11px; }
-html[data-design="obsidian"] .palette-switch { display: none; }
 
 /* ---------- Small screens ---------- */
 @media (max-width: 1240px) and (min-width: 1000px) {

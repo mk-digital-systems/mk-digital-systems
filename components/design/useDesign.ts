@@ -1,33 +1,27 @@
 "use client";
 import { useSyncExternalStore } from "react";
-import { defaultDesign, type DesignId } from "@/lib/design-preview";
+import { defaultDesign, type DesignId } from "@/lib/design";
 
-type Key = "design" | "palette";
-const EVENT = "mk-design-change";
+/** Fired on window after the design changes. */
+export const DESIGN_EVENT = "mk-design-change";
 
 function subscribe(notify: () => void) {
-  window.addEventListener(EVENT, notify);
-  return () => window.removeEventListener(EVENT, notify);
+  window.addEventListener(DESIGN_EVENT, notify);
+  return () => window.removeEventListener(DESIGN_EVENT, notify);
 }
-/** <html data-design / data-palette> is the single source; CSS reads the same attribute. */
-function useRootValue(key: Key, fallback: string) {
-  return useSyncExternalStore(
+/** <html data-design> is the single source; CSS reads the same attribute. */
+export const useDesign = () =>
+  useSyncExternalStore(
     subscribe,
-    () => document.documentElement.dataset[key] ?? fallback,
-    () => fallback,
+    () => (document.documentElement.dataset.design ?? defaultDesign) as DesignId,
+    () => defaultDesign,
   );
-}
-function setRootValue(key: Key, value: string) {
-  document.documentElement.dataset[key] = value;
+export function setDesign(value: DesignId) {
+  document.documentElement.dataset.design = value;
   try {
-    window.localStorage.setItem(`mk-${key}`, value);
+    window.localStorage.setItem("mk-design", value);
   } catch {
     /* Storage can be blocked; the switch still works for this visit. */
   }
-  window.dispatchEvent(new Event(EVENT));
+  window.dispatchEvent(new Event(DESIGN_EVENT));
 }
-
-export const useDesign = () => useRootValue("design", defaultDesign) as DesignId;
-export const setDesign = (value: DesignId) => setRootValue("design", value);
-export const usePalette = () => useRootValue("palette", "a");
-export const setPalette = (value: "a" | "b") => setRootValue("palette", value);

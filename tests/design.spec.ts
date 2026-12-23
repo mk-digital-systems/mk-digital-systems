@@ -1,12 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-/** Needs a build with NEXT_PUBLIC_DESIGN_PREVIEW=1; skipped for the normal site. */
 const designOf = (page: Page) => page.evaluate(() => document.documentElement.dataset.design);
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/tr");
-  test.skip(!(await designOf(page)), "design preview is off");
 });
 
 test("Architecture is the default; switching keeps the URL and copy, and is remembered", async ({ page }) => {
@@ -45,14 +43,11 @@ test("Obsidian menu holds every navigation link and closes when the design chang
   await expect(page.locator("#mobile-menu")).toHaveCount(0);
 });
 
-for (const design of ["architecture", "architecture-b", "obsidian"])
+for (const design of ["architecture", "obsidian"])
   for (const width of [390, 1440])
     test(`${design} at ${width}px: accessible, no sideways scroll`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.evaluate((d) => {
-        localStorage.setItem("mk-design", d.split("-")[0]);
-        localStorage.setItem("mk-palette", d.endsWith("-b") ? "b" : "a");
-      }, design);
+      await page.evaluate((d) => localStorage.setItem("mk-design", d), design);
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.reload();
       await page.waitForTimeout(800);
