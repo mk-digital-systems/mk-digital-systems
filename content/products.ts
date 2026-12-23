@@ -346,7 +346,7 @@ export const products: Product[] = [
     audience: "Okul öncesi çocuklar, ilkokula hazırlananlar ve aileleri",
     verifiedFeatures: ["Renkleri tanıma", "Sayıları öğrenme ve tekrar", "Çocuklara uygun sade arayüz", "Eğlenceli görsel içerik", "Kişisel bilgi toplamama beyanı"],
     links: [{ label: "Google Play'de Gör", url: "https://play.google.com/store/apps/details?id=com.mavikadaj.learn", kind: "play" }],
-    images: [], topics: twoPageTopics["mavi-kadraj-ile-ogreniyorum"],
+    images: [{ src: "/work/ogreniyorum-renkler.webp", alt: "Mavi Kadrajla Öğreniyorum renkleri öğrenme ekranı", width: 712, height: 1438 }, { src: "/work/ogreniyorum-sayilar.webp", alt: "Mavi Kadrajla Öğreniyorum sayıları öğrenme ekranı", width: 712, height: 1438 }, { src: "/work/ogreniyorum-yesil.webp", alt: "Mavi Kadrajla Öğreniyorum yeşil renk ekranı", width: 712, height: 1438 }], topics: twoPageTopics["mavi-kadraj-ile-ogreniyorum"],
   },
   {
     id: "bebegimin-ilk-yili", name: "Bebeğimin İlk Yılı", category: "Mobil uygulama · Dijital hatıra", status: "Yayında",
@@ -395,7 +395,7 @@ export const products: Product[] = [
     verifiedFeatures: ["Hasta ve hayvan sahibi kayıtları", "Muayene, tedavi ve işlem geçmişi", "Aşı takibi ve hatırlatmalar", "Randevu takvimi ve çakışma kontrolü", "Klinik dashboard'u", "Hasta geçmişi ve muayene özetleri (AI)", "Veteriner notu düzenleme (AI)", "Sesli konuşma ve sesli yanıt", "Hayvan sahibi portalı", "AI ile randevu ve ilaç talebi", "Acil durumda kliniğe yönlendirme", "Klinikler arası tam veri izolasyonu (RLS)", "Rol bazlı erişim", "Abonelik, kullanıcı limiti ve AI kotası yönetimi", "Kullanım istatistikleri ve denetim kayıtları"],
     limitations: "Yapay zekâ teşhis koymaz, ilaç veya doz önermez; klinik kararı veteriner hekime aittir.",
     links: [{ label: "MK Pati'yi İncele", url: "https://mavi-pati.vercel.app", kind: "demo" }],
-    images: [], topics: [],
+    images: [{ src: "/work/mk-pati.webp", alt: "MK Pati web sitesinin masaüstü açılış ekranı", width: 1600, height: 1000 }, { src: "/work/mk-pati-mobile.webp", alt: "MK Pati web sitesinin telefon görünümü", width: 780, height: 1688 }], topics: [],
   },
   {
     id: "mk-traceops", name: "MK TraceOps", category: "Üretim yönetimi · İzlenebilirlik", status: "Geliştirme aşamasında",
@@ -405,7 +405,7 @@ export const products: Product[] = [
     verifiedFeatures: ["Ürün / parça yönetimi", "Excel veri aktarımı", "Operasyon takibi", "Depolar arası hareket", "Stok takibi", "Sevkiyat yönetimi", "Üretim rotaları", "Rol bazlı kullanıcı yetkilendirme", "Raporlama", "Üretim izlenebilirliği"],
     limitations: "Ürün geliştirme aşamasındadır; herkese açık canlı bir demo bağlantısı bulunmamaktadır.",
     links: [],
-    images: [], topics: [],
+    images: [{ src: "/work/mk-traceops.webp", alt: "MK TraceOps ana parça listesi, örnek verilerle", width: 1600, height: 1000 }, { src: "/work/mk-traceops-mobile.webp", alt: "MK TraceOps kokpit ekranının telefon görünümü, örnek verilerle", width: 780, height: 1688 }], topics: [],
   },
 ];
 

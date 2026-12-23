@@ -193,7 +193,7 @@ html[data-design] .kd-process-head h2 { font-size: min(6vw, 11vh); line-height: 
   .kd-script li { font-size: 27px; }
   .kd-loupe { left: 18px; right: 18px; width: auto; top: 64px; bottom: auto; }
   .kd-loupe-glass { width: 100%; max-height: 19svh; }
-  html[data-design] .kd-loupe h2 { margin-top: 12px; font-size: 38px; }
+  html[data-design] .kd-loupe h2 { margin-top: 12px; font-size: min(38px, calc(200vw / var(--len))); }
   .kd-loupe p { font-size: 14.5px; line-height: 1.4; }
   .kd-loupe .kd-actions { margin-top: 8px; gap: 6px 14px; }
   .kd-loupe .kd-button { min-height: 46px; padding: 0 14px; font-size: 14.5px; }

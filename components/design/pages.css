@@ -65,6 +65,7 @@ html[data-design] .product-hero.is-type .product-hero-copy { margin-top: clamp(4
 
 /* Plates on subpages reuse the home page plate. */
 html[data-design="architecture"] .product-hero .hs-plates { --ph: clamp(290px, 43vw, 800px); height: var(--ph); margin-top: clamp(-70px, -4.2vw, -20px); }
+html[data-design="architecture"] .product-hero .hs-plates.is-phones { margin-top: 12px; }
 html[data-design="architecture"] .product-hero .hs-plate:first-child { left: 16%; width: min(66%, var(--ph) * .84 * var(--r)); }
 html[data-design="architecture"] .product-hero .hs-plate + .hs-plate { right: 7%; width: 34%; }
 html[data-design="architecture"] .product-hero .hs-plate.is-tall + .hs-plate.is-tall, html[data-design="architecture"] .product-hero .hs-plate + .hs-plate.is-tall { width: auto; }
