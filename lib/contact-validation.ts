@@ -48,7 +48,7 @@ export function validateBrief(
     result.message.length < 20 ||
     source.consent !== true ||
     !isKnownBriefType(result.projectType) ||
-    !["tr", "en", "de", "fr"].includes(result.lang)
+    !["tr", "en"].includes(result.lang)
   )
     return { ok: false, error: "INVALID_BRIEF" };
   // A retired id (e.g. from a cached form) is delivered as its current type.

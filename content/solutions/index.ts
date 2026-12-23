@@ -4,8 +4,6 @@ import { getPricing, marketForLocale, type PricingCategory } from "@/content/pri
 import { briefTypeForService, type BriefType } from "@/content/brief";
 import tr from "./tr";
 import en from "./en";
-import de from "./de";
-import fr from "./fr";
 
 /* ==========================================================================
  * Solutions: the four commercial axes (Faz 4). One source for the hub, the
@@ -120,7 +118,7 @@ export type SolutionsCopy = {
 };
 
 /** Every language writes every solution: a missing one is a type error. */
-const books: Record<Locale, SolutionsCopy> = { tr, en, de, fr };
+const books: Record<Locale, SolutionsCopy> = { tr, en };
 
 export function getSolutionsCopy(locale: Locale): SolutionsCopy {
   return books[locale];

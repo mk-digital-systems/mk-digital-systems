@@ -3,7 +3,7 @@ import { getContent } from "@/content/site";
 import { getHomeCopy } from "@/content/home";
 import { validLocale, pageMetadata, pageSchema } from "@/lib/seo";
 import { Link } from "@/config/navigation";
-import { Hero } from "@/components/brand/Hero";
+import { DesignHero } from "@/components/design/DesignHero";
 import { Process } from "@/components/brand/Process";
 import { Arrow } from "@/components/brand/Arrow";
 import { JsonLd } from "@/components/brand/JsonLd";
@@ -28,7 +28,7 @@ export default async function HomePage({ params }: Props) {
   return (
     <>
       <JsonLd data={pageSchema(locale, "home")} />
-      <Hero copy={c.hero} statuses={c.work.statuses} locale={locale} />
+      <DesignHero copy={c.hero} statuses={c.work.statuses} locale={locale} />
       <SelectedWorks copy={home.selectedWorks} c={c} locale={locale} />
       {locale === "tr" && <ProductPortfolioIntro />}
       {locale === "tr" && <ApplicationsShowcase />}

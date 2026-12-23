@@ -139,7 +139,7 @@ test("every ready city is published, and city pages carry no image", () => {
 test("service areas index: Turkish only, one footer link, no city list in the footer", async ({ page, request }) => {
   const index = await request.get("/tr/hizmet-bolgeleri");
   expect(index.status()).toBe(200);
-  for (const path of ["/en/service-areas", "/de/service-areas", "/fr/service-areas", "/en/hizmet-bolgeleri"])
+  for (const path of ["/en/service-areas", "/en/hizmet-bolgeleri"])
     expect((await request.get(path)).status(), path).toBe(404);
   const moved = await request.get("/tr/service-areas", { maxRedirects: 0 });
   expect(moved.status()).toBe(301);
@@ -163,7 +163,7 @@ test("published city pages: SEO, schema, no image, Turkish only", async ({ page,
   expect(published.length).toBe(18);
   for (const city of published) {
     const slug = citySlug(city.id);
-    for (const locale of ["en", "de", "fr"]) expect((await request.get(`/${locale}/${slug}`)).status(), `${locale}/${slug}`).toBe(404);
+    expect((await request.get(`/en/${slug}`)).status(), slug).toBe(404);
     await page.goto(`/tr/${slug}`);
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page.locator("h1")).toHaveText(city.title);

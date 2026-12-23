@@ -2,11 +2,13 @@
 import { NextIntlClientProvider } from "next-intl";
 import type { Metadata, Viewport } from "next";
 import "../globals.css";
+import "@/components/design/design.css";
 import { locales } from "@/config/i18n";
 import { getContent } from "@/content/site";
 import { validLocale } from "@/lib/seo";
 import { Navigation } from "@/components/brand/Navigation";
 import { SiteFooter } from "@/components/brand/SiteFooter";
+import { defaultDesign, designBootScript } from "@/lib/design";
 import { OzelGunEkrani } from "@/components/brand/OzelGunEkrani";
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -18,7 +20,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f5f4ef",
+  themeColor: "#f3f5f7",
 };
 export default async function LocaleLayout({
   children,
@@ -31,7 +33,11 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
   const copy = getContent(locale);
   return (
-    <html lang={locale}>
+    // The boot script may change data-design before hydration (remembered design choice).
+    <html lang={locale} data-design={defaultDesign} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: designBootScript }} />
+      </head>
       <body>
         <NextIntlClientProvider locale={locale} messages={{}}>
           <a href="#main" className="skip-link">

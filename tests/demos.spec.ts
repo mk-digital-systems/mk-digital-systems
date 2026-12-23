@@ -24,8 +24,6 @@ test("demo pages exist in tr and en with canonical, hreflang and the not-a-refer
       const path = `/${locale}/${base}/${demo.slug}`;
       expect((await request.get(path)).status(), path).toBe(200);
     }
-    expect((await request.get(`/de/demos/${demo.slug}`)).status()).toBe(404);
-    expect((await request.get(`/fr/demos/${demo.slug}`)).status()).toBe(404);
   }
   await page.goto("/tr/demolar/musty-music");
   await expect(page.locator("h1")).toHaveCount(1);

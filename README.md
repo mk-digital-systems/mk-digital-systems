@@ -1,6 +1,6 @@
 ﻿# MK Digital Systems
 
-Modern agency website: Next.js App Router, TypeScript, next-intl; Turkish, English, German and French.
+Modern agency website: Next.js App Router, TypeScript, next-intl; Turkish and English.
 
 ## Development
 
@@ -14,7 +14,7 @@ npm.cmd run typecheck
 npm.cmd run test:e2e
 ```
 
-Primary routes: `/{tr,en,de,fr}`, `/solutions`, `/work`, `/contact`. Existing `/services`, `/projects`, `/about` bookmarks redirect permanently. Legal pages remain available.
+Primary routes: `/{tr,en}`, `/solutions`, `/work`, `/contact`. Existing `/services`, `/projects`, `/about` bookmarks redirect permanently. Legal pages remain available.
 
 ## Content and design
 

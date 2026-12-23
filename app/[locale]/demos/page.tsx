@@ -8,7 +8,6 @@ import type { Locale } from "@/config/i18n";
 
 type Props = { params: Promise<{ locale: string }> };
 
-// Only Turkish and English exist for demos; /de and /fr are 404.
 export const dynamicParams = false;
 export function generateStaticParams() {
   return demoLocales.map((locale) => ({ locale }));

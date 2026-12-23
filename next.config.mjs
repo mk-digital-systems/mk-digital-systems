@@ -45,6 +45,13 @@ const nextConfig = withNextIntl({
         destination: "https://www.mk-digitalsystems.com/:path*",
         statusCode: 301,
       },
+      // German and French were retired: every old address moves to its English page in one 301.
+      { source: "/:locale(de|fr)/services", destination: "/en/solutions", statusCode: 301 },
+      { source: "/:locale(de|fr)/projects", destination: "/en/work", statusCode: 301 },
+      { source: "/:locale(de|fr)/about", destination: "/en", statusCode: 301 },
+      { source: "/:locale(de|fr)", destination: "/en", statusCode: 301 },
+      { source: "/:locale(de|fr)/:path+", destination: "/en/:path+", statusCode: 301 },
+      { source: "/og/:locale(de|fr)/:path+", destination: "/og/en/:path+", statusCode: 301 },
       // Retired portfolio pages with a genuinely equivalent current MK OPS destination.
       { source: "/tr/calismalar/santiye-yonetim", destination: "/tr/mk-ops", statusCode: 301 },
       { source: "/tr/calismalar/proje-asama-takip", destination: "/tr/mk-ops/proje-yonetim-yazilimi", statusCode: 301 },
@@ -54,9 +61,9 @@ const nextConfig = withNextIntl({
       { source: "/tr/work/onayli-proje-takip", destination: "/tr/mk-ops/proje-yonetim-yazilimi", statusCode: 301 },
       ...Object.entries(turkish).map(([source, destination]) => ({ source, destination, statusCode: 301 })),
       { source: "/tr/work/:slug", destination: "/tr/calismalar/:slug", statusCode: 301 },
-      { source: "/:locale(tr|en|de|fr)/services", destination: "/:locale/solutions", permanent: true },
-      { source: "/:locale(tr|en|de|fr)/projects", destination: "/:locale/work", permanent: true },
-      { source: "/:locale(tr|en|de|fr)/about", destination: "/:locale", permanent: true },
+      { source: "/:locale(tr|en)/services", destination: "/:locale/solutions", permanent: true },
+      { source: "/:locale(tr|en)/projects", destination: "/:locale/work", permanent: true },
+      { source: "/:locale(tr|en)/about", destination: "/:locale", permanent: true },
     ];
   },
   // Next.js 16 uses top-level turbopack (not experimental.turbo). The next-intl plugin

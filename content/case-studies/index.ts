@@ -3,8 +3,6 @@ import { projects, type ProjectId } from "@/content/projects";
 import { caseStudyMedia } from "./media";
 import tr from "./tr";
 import en from "./en";
-import de from "./de";
-import fr from "./fr";
 
 /**
  * Case studies: the story of a solved problem, told as
@@ -33,7 +31,7 @@ export type CaseStudyCopy = {
   modules: { heading: string; items: { title: string; text: string }[] };
 };
 
-const books: Record<Locale, Partial<Record<ProjectId, CaseStudyCopy>>> = { tr, en, de, fr };
+const books: Record<Locale, Partial<Record<ProjectId, CaseStudyCopy>>> = { tr, en };
 
 /** Projects that have a case study, in portfolio order. */
 export const caseStudyIds: ProjectId[] = projects.filter((p) => p.caseStudy).map((p) => p.id);

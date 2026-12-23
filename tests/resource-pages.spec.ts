@@ -37,23 +37,16 @@ test("every free resource SEO page renders its copy, CTA, canonical, hreflang an
         await expect(page.locator(`a[href="${localPath(locale, other.route)}"]`).first()).toBeVisible();
       }
     }
-    for (const locale of ["de", "fr"] as const) {
-      const response = await page.goto(`/${locale}${entry.route}`);
-      expect(response?.status(), `${locale} ${entry.route}`).toBe(404);
-    }
   }
 });
 
 test("catalogue cards link to the SEO pages and the language switcher keeps the page", async ({ page }) => {
   await page.goto("/tr/ucretsiz-kaynaklar");
   for (const entry of resourcePages) await expect(page.locator(`#resource-results a[href="${localPath("tr", entry.route)}"]`)).toHaveText("Ayrıntılar ve kullanım");
-  await page.goto("/de/free-resources");
-  await expect(page.getByRole("link", { name: "Details", exact: true })).toHaveCount(0);
   const excel = resourcePages.find((entry) => entry.id === "excel-pdf")!;
   await page.goto(localPath("tr", excel.route));
   await expect(page.locator('.desktop-nav a[aria-current="page"]')).toHaveText("Ücretsiz Kaynaklar");
   await expect(page.locator('.language-options a[hreflang="en"]')).toHaveAttribute("href", localPath("en", excel.route));
-  await expect(page.locator('.language-options a[hreflang="de"]')).toHaveAttribute("href", localPath("de", "/free-resources"));
   // The old English-slug Turkish URL is permanently redirected.
   const old = await page.request.get(`/tr${excel.route}`, { maxRedirects: 0 });
   expect(old.status()).toBe(301);
