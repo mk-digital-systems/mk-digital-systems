@@ -48,7 +48,7 @@ html[data-design="architecture"] .dh ~ * h3 { font-weight: 400; letter-spacing: 
   background: #fff;
   box-shadow: 1px 1px 0 var(--d-edge), 2px 2px 0 var(--d-edge), 3px 3px 0 var(--d-edge), 4px 4px 0 var(--d-edge), 5px 5px 0 var(--d-edge-deep), 6px 6px 0 var(--d-edge-deep), 34px 50px 60px -14px #1a223340;
 }
-html[data-design="architecture"] .stories-list { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(80px, 9vw, 150px) 32px; }
+html[data-design="architecture"] .dh ~ .selected-work .stories-list { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(80px, 9vw, 150px) 32px; }
 html[data-design="architecture"] .hs { grid-column: span 7; display: grid; grid-template-columns: 1fr 1fr; gap: 26px 32px; align-content: start; }
 html[data-design="architecture"] .hs:nth-child(3n + 1) { grid-column: 1 / -1; grid-template-columns: 2fr 1fr 1fr; }
 html[data-design="architecture"] .hs:nth-child(3n) { grid-column: span 5; margin-top: clamp(60px, 11vw, 190px); }
@@ -181,7 +181,7 @@ html[data-design="obsidian"] .dh ~ * h2 { font-weight: 600; letter-spacing: -.05
 html[data-design="obsidian"] .dh ~ * h3 { font-weight: 600; letter-spacing: -.035em; line-height: 1.08; }
 html[data-design="obsidian"] .dh ~ * .eyebrow { color: var(--d-accent); }
 html[data-design="obsidian"] .selected-work { overflow: clip; }
-html[data-design="obsidian"] .stories-list { display: grid; gap: clamp(90px, 10vw, 170px); }
+html[data-design="obsidian"] .dh ~ .selected-work .stories-list { display: grid; gap: clamp(90px, 10vw, 170px); }
 /* A story is a full-width scene with one joined panel under it. */
 html[data-design="obsidian"] .hs { display: grid; grid-template-columns: 1fr 1fr minmax(220px, .6fr); }
 html[data-design="obsidian"] .hs-title { grid-column: 1 / -1; grid-row: 1; display: grid; grid-template-columns: 1fr auto; gap: 14px 32px; align-items: end; position: relative; z-index: 1; }
@@ -255,7 +255,7 @@ html[data-design="obsidian"] .pricing-preview .pricing-entry { background: var(-
 html[data-design="obsidian"] .pricing-preview .pricing-amount { margin: 0; }
 html[data-design="obsidian"] .pricing-preview .pricing-amount strong { font-size: clamp(32px, 3.5vw, 60px); font-weight: 600; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
 html[data-design="obsidian"] .pricing-preview .pricing-bottom { border: 0; }
-html[data-design="obsidian"] .pricing-quote { color: var(--d-ink); }
+html[data-design="obsidian"] .dh ~ * .pricing-quote { color: var(--d-ink); }
 
 html[data-design="obsidian"] .home-faq .faq-list { gap: 1px; padding: 1px; border: 0; background: var(--d-line); }
 html[data-design="obsidian"] .home-faq .faq-item { border: 0; background: var(--d-surface); padding-inline: 22px; }
@@ -310,7 +310,7 @@ html[data-design] .footer-solutions > p { font: 500 11px/1.5 var(--d-mono); lett
 }
 @media (max-width: 767px) {
   .dh ~ * .section-head { grid-template-columns: minmax(0, 1fr); }
-  html[data-design="architecture"] .stories-list { grid-template-columns: minmax(0, 1fr); gap: 72px; }
+  html[data-design="architecture"] .dh ~ .selected-work .stories-list { grid-template-columns: minmax(0, 1fr); gap: 72px; }
   html[data-design="architecture"] .hs:nth-child(n) { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); margin-top: 0; gap: 20px; }
   html[data-design="architecture"] .hs:nth-child(n) :is(.hs-title, .hs-links) { grid-column: 1; grid-row: auto; }
   html[data-design="architecture"] .hs:nth-child(n) .hs-plates { height: 66vw; perspective: 900px; }

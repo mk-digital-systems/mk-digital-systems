@@ -207,3 +207,14 @@ test("/work card text fits at every width, in both languages", async ({ page }) 
       ).toBe(true);
     }
 });
+
+test("/work stories keep their columns in both designs", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/tr/calismalar");
+  for (const design of ["Architecture", "Obsidian"]) {
+    await page.getByRole("button", { name: design, exact: true }).click();
+    const widths = await page.locator(".project-story").evaluateAll((all) => all.map((story) => story.getBoundingClientRect().width));
+    expect(widths.length).toBeGreaterThan(0);
+    for (const width of widths) expect(width, design).toBeGreaterThan(1000);
+  }
+});
