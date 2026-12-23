@@ -6,7 +6,7 @@ import { getHomeCopy } from "@/content/home";
 import { applicationsCopy, portfolioCopy } from "@/content/portfolio-copy";
 import { briefTypes } from "@/content/brief";
 import { serviceAreasCopy } from "@/content/cities";
-import { resourcesCopy } from "@/content/free-resources";
+import { freeResources, resourcesCopy } from "@/content/free-resources";
 import { formatStartingPrice, getPricing, marketForLocale } from "@/content/pricing";
 import { GOOGLE_PLAY_DEVELOPER_URL, products, type ProductId } from "@/content/products";
 import { getProject, type ProjectId } from "@/content/projects";
@@ -103,6 +103,10 @@ export function getWorldData(locale: Locale) {
       portfolio: turkish ? { title: portfolioCopy.title, text: portfolioCopy.description } : null,
       apps: turkish ? { title: applicationsCopy.title, text: applicationsCopy.description, link: applicationsCopy.all, url: GOOGLE_PLAY_DEVELOPER_URL } : null,
       demos: turkish ? portfolioCopy.demos : null,
+    },
+    resources: {
+      label: resourcesCopy[locale].label, title: `${resourcesCopy[locale].title}\n${resourcesCopy[locale].accent}`, description: resourcesCopy[locale].description, details: resourcesCopy[locale].details,
+      items: freeResources.filter((r) => r.published && r.image && r.page).map((r) => ({ id: r.id, name: r.name, image: r.image!.src, href: r.page! as Href, category: r.category })),
     },
     founder: { ...home.founder, href: { pathname: "/work/[slug]", params: { slug: "saha-santiye" } } as Href },
     process: c.process,

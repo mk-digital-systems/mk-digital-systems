@@ -90,6 +90,18 @@ html[data-design] .kd-price h2 { font: 500 21px/1.3 "MK Geist", sans-serif; text
 .kd-turn button:disabled { opacity: .35; cursor: default; }
 .kd-note { margin-top: 18px !important; max-width: 470px; font-size: 13px; line-height: 1.5; color: #a9c3da; }
 
+/* Free tools: a strip of frames that runs past the lens */
+.kd-tools { background: radial-gradient(70% 90% at 88% 100%, #6b2015, #1a1420 50%, #06111e 82%); }
+.kd-tools-head { position: absolute; left: 32px; right: 32px; top: 112px; display: grid; grid-template-columns: 1fr 340px; gap: 14px 40px; align-items: end; justify-items: start; }
+html[data-design] .kd-tools-head h2 { grid-row: 1 / 3; font-size: min(6vw, 11vh); line-height: .96; white-space: pre-line; }
+.kd-tools-head p { font-size: 16px; line-height: 1.45; }
+.kd-frames { display: flex; width: max-content; gap: 16px; padding: 22px 32px !important; background: repeating-linear-gradient(90deg, #6b2015 0 12px, transparent 12px 28px) 0 6px/100% 9px no-repeat, repeating-linear-gradient(90deg, #6b2015 0 12px, transparent 12px 28px) 0 calc(100% - 6px)/100% 9px no-repeat, #02060b; }
+.kd-frames a { display: block; width: min(40vw, 62vh); }
+.kd-frames a > span { position: relative; display: block; aspect-ratio: 1280/760; overflow: hidden; }
+.kd-frames img { object-fit: cover; transition: transform .5s; }
+.kd-frames a:hover img { transform: scale(1.06); }
+.kd-frames b { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 48px; font-size: 16px; font-weight: 600; }
+
 /* A text window: what does not fit rolls with the film */
 .kd-window { position: absolute; right: 28px; top: 104px; bottom: 126px; width: 44vw; overflow: clip; overflow-clip-margin: 6px; display: flex; flex-direction: column; justify-content: safe center; }
 .kd-roll { font-size: 18px; line-height: 1.55; }
@@ -226,6 +238,10 @@ html[data-design] .kd-process-head h2 { font-size: min(6vw, 11vh); line-height: 
   .kd-process-head { left: 18px; right: 18px; top: 84px; }
   html[data-design] .kd-process-head h2 { font-size: min(12.5vw, 7.6svh); line-height: 1; }
   .kd-track { padding: 0 18px !important; }
+  .kd-tools-head { left: 18px; right: 18px; top: 78px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+  html[data-design] .kd-tools-head h2 { font-size: min(12.5vw, 7.6svh); line-height: 1; }
+  .kd-frames { padding: 18px !important; }
+  .kd-frames a { width: min(74vw, 44svh); }
   .kd-track h3 { font-size: 23vw; }
   .kd-frame { inset: 58px 8px 88px; }
   .kd-reel { left: 8px; right: 112px; bottom: 12px; height: 44px; padding: 3px; gap: 2px; }

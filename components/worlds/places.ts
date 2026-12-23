@@ -24,6 +24,7 @@ export const islands: Island[] = [
   place("cozumler", -1330, 340, 1180, 880, 70, "#0fb5a6", "#0a7d73", "#00231f"),
   place("surec", -640, 2120, 2160, 560, 40, "#effaf4", "#a5cdb9", "#0c2340"),
   place("fiyatlar", 1640, 2010, 1980, 560, 40, "#ffffff", "#a9c7d3", "#0c2340"),
+  place("kaynaklar", 3240, 1690, 1000, 640, 80, "#d6452f", "#9c2a18"),
   place("kurucu", 3060, 2620, 1080, 600, 80, "#7b2d8b", "#561c63"),
   place("sorular", 1900, 2830, 900, 600, 70, "#ffc928", "#cf9500", "#2e2000"),
   place("iletisim", 700, 2830, 1080, 520, 60, "#0c2340", "#051427"),
@@ -32,7 +33,7 @@ export const islandOf = new Map(islands.map((i) => [i.id, i]));
 /** Every stop of the tour. "start" is the opening view and has no island. */
 export const tour = ["start", ...islands.map((i) => i.id)];
 /** Islands that are not products. */
-export const sections = new Set(["calismalar", "cozumler", "surec", "fiyatlar", "kurucu", "sorular", "iletisim"]);
+export const sections = new Set(["calismalar", "cozumler", "surec", "fiyatlar", "kaynaklar", "kurucu", "sorular", "iletisim"]);
 /** The piece of world the small map shows. */
 export const mapArea = { x: -2050, y: -1780, w: 5900, h: 5080 };
 

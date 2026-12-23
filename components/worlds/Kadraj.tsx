@@ -22,7 +22,7 @@ const featureIds = Object.keys(features) as FeatureId[];
 
 type Scene = { id: string; at: number; len: number };
 /** Lengths in screens of scrolling. Scenes overlap by one lens opening. */
-const lengths: [string, number][] = [["start", 1.1], ["mk-ops", 2.8], ["mk-adisyon", 2.8], ["mk-farm", 2.8], ["seckin", 1], ["calismalar", 1.2], ["cozumler", 2.2], ["kurucu", 0.9], ["surec", 1.8], ["fiyatlar", 2.4], ["sorular", 1], ["iletisim", 0.8]];
+const lengths: [string, number][] = [["start", 1.1], ["mk-ops", 2.8], ["mk-adisyon", 2.8], ["mk-farm", 2.8], ["seckin", 1], ["calismalar", 1.2], ["cozumler", 2.2], ["surec", 1.8], ["fiyatlar", 2.4], ["kaynaklar", 1.6], ["kurucu", 0.9], ["sorular", 1], ["iletisim", 0.8]];
 const OPEN = 0.75;
 const scenes: Scene[] = lengths.map(([id, len], i) => ({ id, len, at: lengths.slice(0, i).reduce((sum, [, l]) => sum + l + OPEN, 0) }));
 const indexOf = (id: string) => scenes.findIndex((s) => s.id === id);
@@ -173,8 +173,8 @@ export function Kadraj({ data, start, onTravel, onStop }: WorldProps) {
     const width = small ? w * 0.5 : 300, height = small ? h * 0.18 : 190;
     onTravel(place, { left: small ? w * 0.25 : (w - 460) / 2 - width / 2, top: (small ? h * 0.28 : h / 2) - height / 2, width, height });
   };
-  const names: Record<string, string> = { start: "MK Kadraj", seckin: ui.others, calismalar: ui.works, cozumler: data.nav.solutions, kurucu: ui.founder, surec: ui.process, fiyatlar: ui.prices, sorular: ui.questions, iletisim: data.nav.contact };
-  const thumbs: Record<string, string | undefined> = { start: "/hero/mavi-kadraj-photo.webp", seckin: byProduct.get("aura-gunluk")?.still?.src, calismalar: byProduct.get("mavi-kadraj")?.still?.src, cozumler: byProduct.get("namehub")?.still?.src };
+  const names: Record<string, string> = { start: "MK Kadraj", seckin: ui.others, calismalar: ui.works, cozumler: data.nav.solutions, kurucu: ui.founder, surec: ui.process, fiyatlar: ui.prices, kaynaklar: data.resources.label, sorular: ui.questions, iletisim: data.nav.contact };
+  const thumbs: Record<string, string | undefined> = { start: "/hero/mavi-kadraj-photo.webp", seckin: byProduct.get("aura-gunluk")?.still?.src, calismalar: byProduct.get("mavi-kadraj")?.still?.src, cozumler: byProduct.get("namehub")?.still?.src, kaynaklar: data.resources.items[0].image };
   const isOn = (id: string) => scenes[scene].id === id;
   /** Shared attributes of a scene. */
   const shot = (id: string, look: string) => ({
@@ -299,11 +299,6 @@ export function Kadraj({ data, start, onTravel, onStop }: WorldProps) {
           </div>
         </section>
 
-        <section {...shot("kurucu", "kd-founder")} aria-labelledby="kd-founder">
-          <h2 id="kd-founder">{data.founder.title}</h2>
-          <div className="kd-window"><div className="kd-roll" data-roll="y"><FounderText data={data} /></div></div>
-        </section>
-
         <section {...shot("surec", "kd-process")} aria-labelledby="kd-process">
           <div className="kd-process-head"><h2 id="kd-process">{data.process.title}</h2><p>{data.process.description}</p></div>
           <div className="kd-lane">
@@ -345,6 +340,28 @@ export function Kadraj({ data, start, onTravel, onStop }: WorldProps) {
             <p className="kd-note">{data.pricing.disclaimer}</p>
             <Link className="ws-link" href={{ pathname: "/solutions", hash: "pricing" }}>{data.pricing.all}<Arrow /></Link>
           </div>
+        </section>
+
+        <section {...shot("kaynaklar", "kd-tools")} aria-labelledby="kd-tools">
+          <div className="kd-tools-head">
+            <h2 id="kd-tools">{data.resources.title}</h2>
+            <p>{data.resources.description}</p>
+            <Link className="kd-button" href="/free-resources">{data.resources.label}<Arrow /></Link>
+          </div>
+          <div className="kd-lane">
+            <ul className="kd-frames" data-roll="x">
+              {data.resources.items.map((item) => (
+                <li key={item.id}>
+                  <Link href={item.href}><span><Image src={item.image} alt="" fill sizes="(max-width: 899px) 78vw, 40vw" /></span><b>{item.name}<Arrow /></b></Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section {...shot("kurucu", "kd-founder")} aria-labelledby="kd-founder">
+          <h2 id="kd-founder">{data.founder.title}</h2>
+          <div className="kd-window"><div className="kd-roll" data-roll="y"><FounderText data={data} /></div></div>
         </section>
 
         <section {...shot("sorular", "kd-questions")} aria-labelledby="kd-faq">

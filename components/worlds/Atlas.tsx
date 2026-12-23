@@ -5,7 +5,7 @@ import { Link } from "@/config/navigation";
 import { Arrow } from "@/components/brand/Arrow";
 import type { WorldProduct } from "./data";
 import { coast, distance, islandOf, islands, mapArea, nearestIsland, sections, tour, type Island } from "./places";
-import { CtaText, FaqList, FounderText, SiteInfo, SolutionText, WorksText } from "./Sections";
+import { CtaText, FaqList, FounderText, ResourceList, SiteInfo, SolutionText, WorksText } from "./Sections";
 import { calm, menuOpen, type WorldProps } from "./Worlds";
 
 type Cam = { x: number; y: number; s: number; rx: number; rz: number; ox: number; oy: number };
@@ -111,7 +111,7 @@ export function Atlas({ data, start, onTravel, onStop }: WorldProps) {
   const byProduct = useMemo(() => new Map<string, WorldProduct>(data.products.map((p) => [p.id, p])), [data]);
   const order = useMemo(() => tour.filter((id) => id === "start" || sections.has(id) || byProduct.has(id)), [byProduct]);
   const shown = useMemo(() => islands.filter((i) => order.includes(i.id)), [order]);
-  const labels: Record<string, string> = { start: "MK Atlas", calismalar: ui.works, cozumler: data.nav.solutions, fiyatlar: ui.prices, surec: ui.process, kurucu: ui.founder, sorular: ui.questions, iletisim: data.nav.contact };
+  const labels: Record<string, string> = { start: "MK Atlas", calismalar: ui.works, cozumler: data.nav.solutions, fiyatlar: ui.prices, surec: ui.process, kaynaklar: data.resources.label, kurucu: ui.founder, sorular: ui.questions, iletisim: data.nav.contact };
   const nameOf = (id: string) => byProduct.get(id)?.name ?? labels[id];
   const seas = [
     { name: data.solutions.items[2].name, x: 1960, y: 1190 },
@@ -465,7 +465,12 @@ export function Atlas({ data, start, onTravel, onStop }: WorldProps) {
                     <Image src={p.still!.src} alt="" fill sizes="(max-width: 899px) 40vw, 400px" draggable={false} loading="lazy" />
                   </span>
                 ))}
-                {(i.id === "calismalar" || i.id === "cozumler") && <span className="at-name"><b data-shadow={label}>{label}</b></span>}
+                {i.id === "kaynaklar" && data.resources.items.map((item, k) => (
+                  <span key={item.id} className="at-plate" style={{ left: 40 + k * 152, top: 40 + (k % 2) * 150, width: 330, aspectRatio: "1280/760", "--z": `${36 + k * 26}px`, "--k": k } as CSSProperties}>
+                    <Image src={item.image} alt="" fill sizes="(max-width: 899px) 40vw, 400px" draggable={false} loading="lazy" />
+                  </span>
+                ))}
+                {(i.id === "calismalar" || i.id === "cozumler" || i.id === "kaynaklar") && <span className="at-name"><b data-shadow={label}>{label}</b></span>}
                 {(i.id === "sorular" || i.id === "iletisim") && <span className="at-name is-big"><b data-shadow={label}>{label}</b></span>}
                 {i.id === "kurucu" && <span className="at-name is-big"><b data-shadow={data.founder.name}>{data.founder.name}</b></span>}
                 {(i.id === "sorular" || i.id === "iletisim") && (
@@ -546,6 +551,13 @@ export function Atlas({ data, start, onTravel, onStop }: WorldProps) {
                 <>
                   {head(data.process.title, data.process.description)}
                   <ol className="at-steps">{data.process.steps.map((item) => <li key={item.title}><h3>{item.title}</h3><p>{item.description}</p></li>)}</ol>
+                </>
+              )}
+              {id === "kaynaklar" && (
+                <>
+                  {head(data.resources.title, data.resources.description)}
+                  <ResourceList data={data} />
+                  <div className="at-actions"><Link className="at-button" href="/free-resources">{data.resources.label}<Arrow /></Link></div>
                 </>
               )}
               {id === "kurucu" && <>{head(data.founder.title)}<FounderText data={data} /></>}

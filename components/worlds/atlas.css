@@ -161,5 +161,9 @@ html[data-design] .at .at-card.is-text h2 { font-size: 38px; }
   .vf { right: 14px; top: 68px; }
   .vf-glass { width: 104px; height: 64px; }
 }
+.at-card .ws-tools { margin-top: 20px; }
+.at-card .ws-tools li { border-top: 1px solid #cfe3e8; }
+.at-card .ws-tools a:hover { color: #1a4fd0; }
+
 /* The process: five steps up */
 .at-surec .at-tower { --face: #37b37e; --lit: #7ed9ae; --dark: #208559; }
