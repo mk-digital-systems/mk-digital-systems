@@ -69,7 +69,7 @@ test("unknown addresses show the site's own 404 in the right language and both d
     await page.evaluate((id) => localStorage.setItem("mk-design", id), design);
     await page.goto("/tr/yok-boyle");
     await expect(page.locator("html")).toHaveAttribute("data-design", design);
-    await expect(page.getByRole("button", { name: design, exact: false }).first()).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".design-switch")).toHaveText(design === "obsidian" ? "Atlas’a dön" : "Kadraj’a geç");
     expect((await new AxeBuilder({ page }).analyze()).violations, design).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
@@ -82,52 +82,21 @@ test("product and demo pages have one main landmark", async ({ page }) => {
   }
 });
 
-test("the Obsidian home page keeps its layout still on a phone while the 3D stage loads", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.addInitScript(() => {
-    localStorage.setItem("mk-design", "obsidian");
-    const w = window as unknown as { shift: number };
-    w.shift = 0;
-    new PerformanceObserver((list) => {
-      for (const entry of list.getEntries()) w.shift += (entry as unknown as { value: number }).value;
-    }).observe({ type: "layout-shift", buffered: true });
-  });
-  await page.goto("/tr");
-  await expect(page.locator(".os canvas")).toBeVisible();
-  await page.waitForTimeout(1500);
-  expect(await page.evaluate(() => (window as unknown as { shift: number }).shift)).toBeLessThan(0.1);
-});
-
-test("without WebGL the Obsidian still image never covers the heading, copy or controls", async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem("mk-design", "obsidian");
-    const original = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
-      return type.startsWith("webgl") ? null : (original as (...args: unknown[]) => unknown).call(this, type, ...rest);
-    } as typeof original;
-  });
-  for (const [width, height] of [[390, 844], [1024, 768], [1200, 900], [1440, 900], [1920, 1080], [1366, 640]]) {
-    await page.setViewportSize({ width, height });
+test("both home pages keep their layout still while they load on a phone", async ({ browser }) => {
+  for (const design of designs) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.addInitScript((d) => {
+      localStorage.setItem("mk-design", d);
+      const w = window as unknown as { shift: number };
+      w.shift = 0;
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) w.shift += (entry as unknown as { value: number }).value;
+      }).observe({ type: "layout-shift", buffered: true });
+    }, design);
     await page.goto("/tr");
-    await expect(page.locator(".os-fallback")).toBeVisible();
-    const products = page.locator(".ds-products button");
-    for (let i = 0; i < (await products.count()); i++) {
-      await products.nth(i).click();
-      await page.waitForFunction(() => {
-        const image = document.querySelector<HTMLImageElement>(".os-fallback")!;
-        return image.complete && image.naturalWidth > 0;
-      });
-      const covered = await page.evaluate(() => {
-        const image = document.querySelector(".os-fallback")!.getBoundingClientRect();
-        return [...document.querySelectorAll(".dh h1, .dh-copy > p, .dh-actions a, .ds-products button, .ds-needs button, .ds-arrows button")]
-          .filter((el) => {
-            const box = el.getBoundingClientRect();
-            return box.left < image.right && box.right > image.left && box.top < image.bottom && box.bottom > image.top;
-          })
-          .map((el) => el.textContent);
-      });
-      expect(covered, `${width}x${height} product ${i}`).toEqual([]);
-      expect((await page.locator(".os-fallback").boundingBox())!.height, `${width}x${height} product ${i}`).toBeGreaterThan(80);
-    }
+    await expect(page.locator("#world-title")).toBeVisible();
+    await page.waitForTimeout(2500);
+    expect(await page.evaluate(() => (window as unknown as { shift: number }).shift), design).toBeLessThan(0.1);
+    await page.close();
   }
 });

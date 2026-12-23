@@ -7,19 +7,27 @@
 @font-face { font-family: "MK Geist"; font-weight: 400 700; font-display: swap; src: url("/fonts/geist-latin-ext.woff2") format("woff2"); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4; }
 @font-face { font-family: "MK Mono"; font-weight: 400 600; font-display: swap; src: url("/fonts/jetbrains-mono-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "MK Mono"; font-weight: 400 600; font-display: swap; src: url("/fonts/jetbrains-mono-latin-ext.woff2") format("woff2"); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4; }
+@font-face { font-family: "Bricolage"; font-weight: 400 800; font-stretch: 75% 100%; font-display: swap; src: url("/fonts/bricolage-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+@font-face { font-family: "Bricolage"; font-weight: 400 800; font-stretch: 75% 100%; font-display: swap; src: url("/fonts/bricolage-latin-ext.woff2") format("woff2"); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4; }
+@font-face { font-family: "Sofia XC"; font-weight: 400 900; font-display: swap; src: url("/fonts/sofia-xc-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+@font-face { font-family: "Sofia XC"; font-weight: 400 900; font-display: swap; src: url("/fonts/sofia-xc-latin-ext.woff2") format("woff2"); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4; }
+/* The same condensed letters, drawn larger for the text pages. */
+@font-face { font-family: "Sofia XC Page"; font-weight: 400 900; font-display: swap; size-adjust: 116%; src: url("/fonts/sofia-xc-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+@font-face { font-family: "Sofia XC Page"; font-weight: 400 900; font-display: swap; size-adjust: 116%; src: url("/fonts/sofia-xc-latin-ext.woff2") format("woff2"); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4; }
 
+/* Atlas (stored as "architecture"): the sea chart. */
 html[data-design="architecture"] {
-  --d-bg: #f3f5f7; --d-surface: #fff; --d-ink: #18181b; --d-muted: #565b66; --d-line: #cfd4db;
-  --d-accent: #1f4fd8; --d-on-accent: #fff; --d-signal: #b45309; --d-edge: #d3d8df; --d-edge-deep: #aeb5bf;
-  --d-display: "MK Newsreader", Georgia, serif; --d-body: "MK Onest", Arial, sans-serif; --d-mono: "MK Mono", monospace;
+  --d-bg: #dff1f4; --d-surface: #fff; --d-ink: #0c2340; --d-muted: #40566f; --d-line: #a9cbd5;
+  --d-accent: #1a4fd0; --d-on-accent: #fff; --d-signal: #b03c08; --d-edge: #c2dce3; --d-edge-deep: #93b6c2;
+  --d-display: "Bricolage", Arial, sans-serif; --d-body: "MK Onest", Arial, sans-serif; --d-mono: "MK Onest", Arial, sans-serif;
   --d-header: 68px;
-  /* The sections below the hero are redesigned in stage 2; until then they share the new ground. */
   --paper: var(--d-bg); --ink: var(--d-ink); --muted: var(--d-muted); --blue: var(--d-accent); --line: var(--d-line);
 }
+/* Kadraj (stored as "obsidian"): the film at blue hour. */
 html[data-design="obsidian"] {
-  --d-bg: #0b0d10; --d-surface: #13171d; --d-ink: #edf0f5; --d-muted: #a2acbb; --d-line: #2a323e;
-  --d-accent: #7aa7ff; --d-on-accent: #0b0d10; --d-signal: #f0b24a;
-  --d-display: "MK Geist", Arial, sans-serif; --d-body: "MK Geist", Arial, sans-serif; --d-mono: "MK Mono", monospace;
+  --d-bg: #06111e; --d-surface: #0d2036; --d-ink: #eef5fb; --d-muted: #a9c3da; --d-line: #27435f;
+  --d-accent: #ffb35c; --d-on-accent: #1d0f00; --d-signal: #ff9b4a;
+  --d-display: "Sofia XC Page", "Arial Narrow", sans-serif; --d-body: "MK Geist", Arial, sans-serif; --d-mono: "MK Geist", Arial, sans-serif;
   --d-header: 72px;
 }
 
@@ -45,18 +53,23 @@ html[data-design] .mobile-menu-close { color: var(--d-muted); }
 html[data-design] .mobile-menu-close:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); }
 html[data-design] .mobile-menu-close > span { color: var(--d-ink); }
 
-.design-switch { display: flex; align-items: center; font: 500 11px/1 var(--d-mono); }
-.design-switch button { min-height: 44px; padding: 0 10px; background: none; border: 0; color: var(--d-muted); position: relative; }
-.design-switch button + button:before { content: ""; position: absolute; left: 0; top: 16px; bottom: 16px; width: 1px; background: var(--d-line); }
-.design-switch button:hover { color: var(--d-ink); }
-.design-switch button[aria-pressed="true"] { color: var(--d-ink); }
-.design-switch button[aria-pressed="true"]:after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 9px; height: 2px; background: var(--d-accent); }
+/* The viewfinder on the subpages: a small view of the other world */
+.design-switch { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; background: none; border: 0; color: var(--d-ink); font: 600 13.5px/1 var(--d-body); cursor: pointer; }
+.design-glass { position: relative; width: 54px; height: 34px; border-radius: 5px; overflow: hidden; box-shadow: 0 0 0 1px var(--d-line); transition: scale .2s; }
+.design-switch:hover .design-glass { scale: 1.1; }
+.design-glass i { position: absolute; border-radius: 1px; }
+html[data-design="architecture"] .design-glass { background: linear-gradient(#0b2442 20%, #ff9b4a 72%, #06111e 73%); }
+html[data-design="architecture"] .design-glass i:first-child { inset: 6px; --l: 1.5px; background: linear-gradient(#fff 0 0) 0 0/8px var(--l), linear-gradient(#fff 0 0) 0 0/var(--l) 8px, linear-gradient(#fff 0 0) 100% 0/8px var(--l), linear-gradient(#fff 0 0) 100% 0/var(--l) 8px, linear-gradient(#fff 0 0) 0 100%/8px var(--l), linear-gradient(#fff 0 0) 0 100%/var(--l) 8px, linear-gradient(#fff 0 0) 100% 100%/8px var(--l), linear-gradient(#fff 0 0) 100% 100%/var(--l) 8px; background-repeat: no-repeat; }
+html[data-design="obsidian"] .design-glass { background: #bfe3ea; }
+html[data-design="obsidian"] .design-glass i { width: 14px; height: 9px; box-shadow: 0 2px 0 rgba(0,0,0,.3); left: 6px; top: 6px; background: #ff6b2c; }
+html[data-design="obsidian"] .design-glass i:nth-child(2) { left: 28px; top: 5px; width: 18px; background: #2450e6; }
+html[data-design="obsidian"] .design-glass i:nth-child(3) { left: 18px; top: 20px; width: 20px; height: 8px; background: #23965a; }
 
 /* Obsidian: a sparse bar and a full-screen menu at every width */
 html[data-design="obsidian"] .desktop-nav { display: none; }
 html[data-design="obsidian"] .header-actions { margin-left: auto; }
 html[data-design="obsidian"] .menu-toggle { display: flex; background: var(--d-surface); }
-html[data-design="obsidian"] .language-options { background: #1b212b; border-color: var(--d-line); color: var(--d-ink); }
+html[data-design="obsidian"] .language-options { background: #14304e; border-color: var(--d-line); color: var(--d-ink); }
 html[data-design="obsidian"] .language-options > a:hover, html[data-design="obsidian"] .language-options > a[aria-current="true"] { background: var(--d-line); color: var(--d-accent); }
 @media (min-width: 1000px) {
   html[data-design="obsidian"] .mobile-menu { padding: 4vh 32px 32px; display: grid; grid-template-columns: 1fr auto; grid-template-rows: 1fr auto; animation: ob-menu .28s cubic-bezier(.2,.8,.2,1); }
@@ -176,7 +189,7 @@ html[data-design="obsidian"] .ds-products button[aria-current] { color: var(--d-
   html[data-design="obsidian"] .dh { height: 210vh; }
   /* Without WebGL there is no camera move: one screen, with the still image below the heading. */
   html[data-design="obsidian"] .dh:has(.os-fallback) { height: auto; }
-  html[data-design="obsidian"] .dh-pin { position: sticky; top: var(--d-header); height: calc(100vh - var(--d-header)); min-height: 560px; overflow: hidden; background: radial-gradient(70% 60% at 50% 62%, #1a2230 0%, #10141b 45%, var(--d-bg) 100%); }
+  html[data-design="obsidian"] .dh-pin { position: sticky; top: var(--d-header); height: calc(100vh - var(--d-header)); min-height: 560px; overflow: hidden; background: radial-gradient(70% 60% at 50% 62%, #14304e 0%, #0a1a2c 45%, var(--d-bg) 100%); }
   html[data-design="obsidian"] .dh-head { position: absolute; z-index: 2; left: 32px; right: 32px; top: 26px; pointer-events: none; opacity: calc(1 - var(--p) * 2.6); transform: translateY(calc(var(--p) * -60px)); }
   html[data-design="obsidian"] .dh-copy { position: absolute; z-index: 2; right: 32px; top: 30px; width: min(27vw, 390px); opacity: calc(1 - var(--p) * 2.6); }
   html[data-design="obsidian"] :is(.ds-caption, .ds-products) { opacity: calc(1 - var(--p) * 2.6); }
@@ -211,19 +224,18 @@ html[data-design="obsidian"] .ds-products button[aria-current] { color: var(--d-
   html[data-design="obsidian"] .dh-copy { order: 2; margin-top: 26px; }
   /* The server sends the Architecture stage; in Obsidian it only keeps the place of the 3D stage. */
   html[data-design="obsidian"] .as { display: block; visibility: hidden; height: min(50svh, 118vw); max-height: 640px; margin: 8px -20px 0; }
-  .os { position: relative; inset: auto; height: min(50svh, 118vw); max-height: 640px; margin: 8px -20px 0; background: radial-gradient(80% 60% at 50% 55%, #1a2230, var(--d-bg)); }
+  .os { position: relative; inset: auto; height: min(50svh, 118vw); max-height: 640px; margin: 8px -20px 0; background: radial-gradient(80% 60% at 50% 55%, #14304e, var(--d-bg)); }
   .os-devices { position: absolute; left: 20px; bottom: 0; }
   html[data-design="obsidian"] .ds-bar { display: grid; grid-template-columns: 1fr auto; gap: 14px 20px; align-items: center; margin-top: 18px; }
   html[data-design="obsidian"] .ds-products { grid-column: 1 / -1; grid-row: 2; display: flex; flex-wrap: wrap; gap: 0 20px; }
   html[data-design] .ds-products button { min-height: 44px; }
 }
 @media (max-width: 767px) {
-  html[data-design] { --d-header: 104px; }
+  html[data-design] { --d-header: 60px; }
   html[data-design] .header-inner { width: calc(100% - 40px); flex-wrap: wrap; align-content: flex-start; gap: 0; }
   html[data-design] .home-brand { height: 60px; display: flex; align-items: center; }
   html[data-design] .header-actions { height: 60px; gap: 14px; margin-left: auto; }
-  html[data-design] .design-switch { position: absolute; left: 0; right: 0; top: 60px; height: 44px; border-top: 1px solid var(--d-line); }
-  html[data-design] .design-switch button { flex: 1; font-size: 12px; }
+  .design-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   html[data-design="architecture"] .dh h1 { font-size: min(14.4vw, 84px); line-height: .92; }
   html[data-design="architecture"] .dh h1 > span { text-align: left; }
   html[data-design="obsidian"] .dh h1 { font-size: min(12.4vw, 76px); }

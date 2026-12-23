@@ -3,7 +3,7 @@
 /* ---------- Tokens for the older component styles ---------- */
 html[data-design="obsidian"] {
   color-scheme: dark;
-  --paper: #0b0d10; --white: #13171d; --ink: #edf0f5; --muted: #a2acbb; --line: #2a323e; --blue: #7aa7ff; --blue-dark: #a9c6ff; --pale: #1b212b;
+  --paper: #06111e; --white: #0d2036; --ink: #eef5fb; --muted: #a9c3da; --line: #27435f; --blue: #ffb35c; --blue-dark: #a9c6ff; --pale: #14304e;
 }
 html[data-design] body { font-family: var(--d-body); background: var(--d-bg); color: var(--d-ink); }
 html[data-design] { --gutter: max(32px, (100vw - 1720px) / 2); --section: clamp(76px, 8.4vw, 144px); }
@@ -19,8 +19,8 @@ html[data-design] main .live-dot { width: 6px; height: 6px; border-radius: 0; ba
 html[data-design] main .project-status:before { border-radius: 0; background: var(--d-signal); }
 html[data-design] main .button { border-radius: 2px; font-size: 14px; }
 html[data-design] main .button:hover { transform: none; }
-html[data-design="obsidian"] main .button { color: #0b0d10; }
-html[data-design="obsidian"] ::selection { color: #0b0d10; }
+html[data-design="obsidian"] main .button { color: #06111e; }
+html[data-design="obsidian"] ::selection { color: #06111e; }
 html[data-design] main .breadcrumb a, html[data-design] main .product-breadcrumb a { text-decoration: none; display: inline-flex; align-items: center; min-height: 24px; }
 html[data-design] main :is(.breadcrumb, .product-breadcrumb) a:hover { color: var(--d-accent); }
 
@@ -75,7 +75,7 @@ html[data-design="obsidian"] .product-hero .hs-visual { margin: clamp(-96px, -5v
 html[data-design="obsidian"] main .hs-still { display: block; width: 100%; height: auto; max-height: 900px; object-fit: cover; -webkit-mask: linear-gradient(transparent 0, #000 6%, #000 76%, transparent 98%); mask: linear-gradient(transparent 0, #000 6%, #000 76%, transparent 98%); }
 html[data-design="obsidian"] .product-hero-copy { grid-template-columns: minmax(0, 1fr) auto; gap: 0; margin-top: -4vw; background: var(--d-surface); border: 1px solid var(--d-line); }
 html[data-design="obsidian"] .product-hero-copy > * { padding: 26px 30px; }
-html[data-design="obsidian"] .product-hero-copy .product-actions { height: 100%; align-content: center; background: #1b212b; }
+html[data-design="obsidian"] .product-hero-copy .product-actions { height: 100%; align-content: center; background: #14304e; }
 html[data-design="obsidian"] .product-hero-copy .product-status { border-top: 1px solid var(--d-line); padding-block: 16px; }
 html[data-design="obsidian"] .product-hero.is-type { background: radial-gradient(60% 90% at 82% 100%, #1c2b4a, transparent); }
 
@@ -131,11 +131,11 @@ html[data-design="architecture"] .work-card-media.work-card-phone { background: 
 html[data-design="architecture"] .work-card-title { font-size: clamp(27px, 2.3vw, 38px); }
 html[data-design="obsidian"] .work-grid { gap: 1px; padding: 1px; background: none; }
 html[data-design="obsidian"] .work-card { background: var(--d-surface); }
-html[data-design="obsidian"] .work-card-media { background: #1b212b; margin-bottom: 0; }
+html[data-design="obsidian"] .work-card-media { background: #14304e; margin-bottom: 0; }
 html[data-design="obsidian"] .work-card-media img { transition: transform .35s cubic-bezier(.2,.8,.2,1); }
 html[data-design="obsidian"] .work-card:hover .work-card-media img { transform: scale(1.035); }
 html[data-design="obsidian"] .work-card-copy { padding: 24px 24px 18px; }
-html[data-design] .work-card-placeholder { font-family: var(--d-display); color: #fff; background: #1f4fd8; font-size: clamp(24px, 2.4vw, 40px); padding: 20px; text-align: center; }
+html[data-design] .work-card-placeholder { font-family: var(--d-display); color: #fff; background: #1a4fd0; font-size: clamp(24px, 2.4vw, 40px); padding: 20px; text-align: center; }
 html[data-design="obsidian"] .work-card-placeholder { background: linear-gradient(150deg, #263550, #131a26 65%); }
 html[data-design] .work-card-summary { font-size: 15px; }
 
@@ -151,8 +151,8 @@ html[data-design="architecture"] .portfolio-product-list > a:hover { padding-inl
 html[data-design="architecture"] .portfolio-product-list > a:hover h3 { transform: translateX(16px); color: var(--d-accent); }
 html[data-design="obsidian"] .portfolio-product-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; padding: 1px; border: 0; background: none; }
 html[data-design="obsidian"] .portfolio-product-list > a { padding: 24px 24px 30px; border: 0; background: var(--d-surface); transition: background .16s; }
-html[data-design="obsidian"] .portfolio-product-list > a.is-flagship { grid-column: 1 / -1; padding: 44px 32px; background: radial-gradient(70% 160% at 90% 100%, #24365c, #13171d); color: var(--d-ink); }
-html[data-design="obsidian"] .portfolio-product-list > a:hover { padding-inline: 24px; background-color: #1b212b; color: var(--d-ink); }
+html[data-design="obsidian"] .portfolio-product-list > a.is-flagship { grid-column: 1 / -1; padding: 44px 32px; background: radial-gradient(70% 160% at 90% 100%, #24365c, #0d2036); color: var(--d-ink); }
+html[data-design="obsidian"] .portfolio-product-list > a:hover { padding-inline: 24px; background-color: #14304e; color: var(--d-ink); }
 html[data-design="obsidian"] .portfolio-product-list > a.is-flagship:hover { padding-inline: 32px; }
 html[data-design="obsidian"] .portfolio-product-list > a:hover svg { color: var(--d-accent); }
 html[data-design="obsidian"] .portfolio-product-list .is-flagship h3 { font-size: clamp(54px, 8vw, 140px); line-height: .9; letter-spacing: -.06em; }
@@ -192,7 +192,7 @@ html[data-design] .solutions-hub .solution-row h3 { font-size: clamp(32px, 3.7vw
 html[data-design] .solutions-hub .solution-row-shot { border-radius: 0; background: none; }
 html[data-design="architecture"] .solutions-hub .solution-row-need { font: 400 clamp(23px, 1.9vw, 31px)/1.2 var(--d-display); }
 html[data-design="obsidian"] .solutions-hub .solution-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; padding: 1px; border: 0; background: none; }
-html[data-design="obsidian"] .solutions-hub .solution-row { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 24px; padding: 0 30px 34px; border: 0; background: #10141b; }
+html[data-design="obsidian"] .solutions-hub .solution-row { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 24px; padding: 0 30px 34px; border: 0; background: #0a1a2c; }
 html[data-design="obsidian"] .solutions-hub .solution-row-work { order: -1; margin-inline: -30px; }
 html[data-design="obsidian"] .solutions-hub .solution-row-work-copy { padding-inline: 30px; }
 html[data-design="obsidian"] .solutions-hub .solution-row-shot img:first-child { display: none; }
@@ -227,7 +227,7 @@ html[data-design="obsidian"] .product-feature-grid li { background: var(--d-surf
 html[data-design] .product-limit { color: var(--d-ink); border-left: 0; padding: 18px 22px; }
 html[data-design="architecture"] .product-limit { background: #e4e9f0; }
 html[data-design="architecture"] .product-gallery { background: #e4e9f0; }
-html[data-design="obsidian"] .product-gallery { background: #10141b; }
+html[data-design="obsidian"] .product-gallery { background: #0a1a2c; }
 html[data-design] .product-gallery-grid { gap: 48px 32px; }
 html[data-design] .product-gallery-grid img { border: 0; border-radius: 0; }
 html[data-design="architecture"] .product-gallery-grid img { box-shadow: 1px 1px 0 var(--d-edge), 2px 2px 0 var(--d-edge), 3px 3px 0 var(--d-edge-deep), 4px 4px 0 var(--d-edge-deep), 24px 34px 46px -14px #1a223336; }
@@ -251,19 +251,19 @@ html[data-design] .topic-aside { top: 100px; background: var(--d-surface); borde
 /* Closing calls */
 html[data-design="architecture"] :is(.product-final-cta, .case-cta) { background: var(--d-accent); color: #fff; }
 html[data-design="architecture"] .product-final-cta { background: #18181b; }
-html[data-design="obsidian"] :is(.product-final-cta, .case-cta) { background: #7aa7ff; color: #0b0d10; }
+html[data-design="obsidian"] :is(.product-final-cta, .case-cta) { background: #ffb35c; color: #06111e; }
 html[data-design] :is(.product-final-cta, .case-cta) h2 { max-width: 14em; font-size: clamp(40px, 6vw, 108px); line-height: .93; letter-spacing: -.045em; text-wrap: balance; }
 html[data-design="architecture"] :is(.product-final-cta .wrap > p:not(.eyebrow), .case-cta p) { color: #fff; }
 html[data-design="architecture"] .product-final-cta .eyebrow { color: #c3c7ce; }
 html[data-design="architecture"] :is(.product-final-cta, .case-cta) .button { background: #fff; border-color: #fff; color: #18181b; }
 html[data-design="architecture"] :is(.product-final-cta, .case-cta) .button:hover { background: #18181b; border-color: #18181b; color: #fff; }
 html[data-design="architecture"] .product-final-cta .button:hover { background: var(--d-accent); border-color: var(--d-accent); }
-html[data-design="obsidian"] :is(.product-final-cta, .case-cta) :is(p, .eyebrow, .text-link), html[data-design="obsidian"] .product-final-cta .wrap > p:not(.eyebrow) { color: #0b0d10; }
-html[data-design="obsidian"] :is(.product-final-cta, .case-cta) .button { background: #0b0d10; border-color: #0b0d10; color: #edf0f5; }
-html[data-design="obsidian"] :is(.product-final-cta, .case-cta) .button:hover { background: #edf0f5; color: #0b0d10; }
+html[data-design="obsidian"] :is(.product-final-cta, .case-cta) :is(p, .eyebrow, .text-link), html[data-design="obsidian"] .product-final-cta .wrap > p:not(.eyebrow) { color: #06111e; }
+html[data-design="obsidian"] :is(.product-final-cta, .case-cta) .button { background: #06111e; border-color: #06111e; color: #eef5fb; }
+html[data-design="obsidian"] :is(.product-final-cta, .case-cta) .button:hover { background: #eef5fb; color: #06111e; }
 html[data-design] :is(.product-final-cta, .case-cta) .text-link:hover { text-decoration: underline; text-underline-offset: 6px; }
 html[data-design="architecture"] :is(.product-final-cta, .case-cta) :focus-visible { outline-color: #fff; }
-html[data-design="obsidian"] :is(.product-final-cta, .case-cta) :focus-visible { outline-color: #0b0d10; }
+html[data-design="obsidian"] :is(.product-final-cta, .case-cta) :focus-visible { outline-color: #06111e; }
 
 /* Case study details */
 html[data-design] .case-part { border: 0; border-radius: 0; padding: 0; background: none; }
@@ -271,7 +271,7 @@ html[data-design="obsidian"] .case-part { background: var(--d-surface); padding:
 html[data-design="obsidian"] .case-part-shot { margin-inline: -24px; }
 html[data-design] .case-part-shot { border-radius: 0; border: 0; }
 html[data-design] .case-shot .desktop-frame { border-radius: 2px; }
-html[data-design="obsidian"] .desktop-chrome { background: #1b212b; }
+html[data-design="obsidian"] .desktop-chrome { background: #14304e; }
 html[data-design="obsidian"] .desktop-chrome i { background: #46505f; }
 
 /* Contact */
@@ -284,8 +284,8 @@ html[data-design] .brief-form :is(input:not([type="radio"], [type="checkbox"]), 
 html[data-design="architecture"] .brief-form :is(input:not([type="radio"], [type="checkbox"]), textarea) { border: 0; border-bottom: 1px solid #767d88; background: none; padding-inline: 0; }
 html[data-design="architecture"] .brief-form :is(input:not([type="radio"], [type="checkbox"]), textarea):focus { outline: 0; border-bottom-color: var(--d-accent); box-shadow: 0 1px 0 var(--d-accent); }
 html[data-design="obsidian"] .brief-form { background: var(--d-surface); border: 1px solid var(--d-line); padding: clamp(20px, 2.6vw, 44px); }
-html[data-design="obsidian"] .brief-form :is(input:not([type="radio"], [type="checkbox"]), textarea) { border: 1px solid #707c92; background: #0b0d10; }
-html[data-design="obsidian"] .brief-form :is(input, textarea):focus { border-color: var(--d-accent); outline: 2px solid #7aa7ff40; }
+html[data-design="obsidian"] .brief-form :is(input:not([type="radio"], [type="checkbox"]), textarea) { border: 1px solid #707c92; background: #06111e; }
+html[data-design="obsidian"] .brief-form :is(input, textarea):focus { border-color: var(--d-accent); outline: 2px solid #ffb35c40; }
 html[data-design] .brief-form textarea::placeholder { color: var(--d-muted); font-size: 15px; }
 html[data-design] .type-options label > span { border-radius: 0; border-color: #8a93a1; font-size: 14px; padding: 11px 15px; }
 html[data-design="obsidian"] .type-options label > span { border-color: #707c92; }
@@ -301,7 +301,7 @@ html[data-design="obsidian"] .contact-channels { gap: 1px; padding: 1px; backgro
 html[data-design="obsidian"] .contact-channels > a { border: 0; background: var(--d-surface); padding: 20px 24px; }
 html[data-design] .contact-channels > a:hover { color: var(--d-accent); }
 html[data-design] .contact-note { border-radius: 0; background: #e4e9f0; }
-html[data-design="obsidian"] .contact-note { background: #1b212b; }
+html[data-design="obsidian"] .contact-note { background: #14304e; }
 
 html[data-design="architecture"] .site-footer h2 { font-weight: 400; font-size: clamp(38px, 5vw, 88px); line-height: .98; letter-spacing: -.035em; }
 html[data-design="obsidian"] .site-footer h2 { font-weight: 600; font-size: clamp(34px, 4.4vw, 76px); line-height: .98; letter-spacing: -.05em; }
@@ -315,7 +315,7 @@ html[data-design] .service-area-name { font-family: var(--d-display); }
 html[data-design="architecture"] .service-area-name { font-size: clamp(34px, 3.8vw, 66px); font-weight: 400; letter-spacing: -.04em; line-height: 1; }
 html[data-design="obsidian"] .service-area-group ul { gap: 1px; padding: 1px; background: none; }
 html[data-design="obsidian"] .service-area-group a { padding: 22px 24px 26px; border: 0; background: var(--d-surface); align-content: start; }
-html[data-design="obsidian"] .service-area-group a:hover { background: #1b212b; }
+html[data-design="obsidian"] .service-area-group a:hover { background: #14304e; }
 html[data-design="obsidian"] .service-area-name { font-size: 26px; font-weight: 600; }
 html[data-design] .service-area-summary { font-size: 15px; }
 html[data-design="obsidian"] .city-solution-rows { gap: 1px; padding: 1px; background: none; }
@@ -370,3 +370,8 @@ html[data-design] .city-work-media { border: 0; border-radius: 0; }
 @media (prefers-reduced-motion: reduce) {
   html[data-design] main * { transition: none !important; animation: none !important; }
 }
+
+/* ---------- Voices of the two worlds: broad letters on the map, condensed capitals in the film ---------- */
+html[data-design="architecture"] body:not(:has(.world)) :is(h1, h2, h3) { font-weight: 700 !important; letter-spacing: -.04em !important; }
+html[data-design="obsidian"] body:not(:has(.world)) :is(h1, h2, h3) { font-weight: 800 !important; letter-spacing: -.005em !important; }
+html[data-design="obsidian"] body:not(:has(.world)) :is(h1, h2) { text-transform: uppercase; line-height: 1.12 !important; }

@@ -3,7 +3,7 @@ import type { Locale } from "@/config/i18n";
 import type { Project } from "@/content/projects";
 import { getProjectCopy } from "@/content/project-copy";
 import type { SiteContent } from "@/content/site";
-import { projectLinks } from "./ProjectStory";
+import { projectLinks } from "@/lib/project-links";
 import { Arrow } from "./Arrow";
 import { whatsappInquiry } from "@/lib/contact-config";
 

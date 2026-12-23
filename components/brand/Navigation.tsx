@@ -73,7 +73,7 @@ export function Navigation({
       }
     };
     const resize = () => {
-      // Obsidian keeps the full-screen menu on wide screens too.
+      // Kadraj keeps the full-screen menu on wide screens too.
       if (window.innerWidth >= 1000 && document.documentElement.dataset.design !== "obsidian") setOpen(false);
     };
     document.addEventListener("keydown", trap);
@@ -135,7 +135,7 @@ export function Navigation({
           {links}
         </nav>
         <div className="header-actions">
-          <DesignSwitch />
+          <DesignSwitch locale={locale} />
           <details ref={selector} className="language-menu">
             <summary aria-label={copy.language}>
               <svg

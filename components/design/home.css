@@ -3,7 +3,7 @@
 
 /* ---------- Shared ---------- */
 .solution-row-still, html[data-design="architecture"] :is(.hs-still, .ha-still), html[data-design="obsidian"] :is(.hs-plates, .ha-plate:not(.is-type)) { display: none; }
-html[data-design="obsidian"]:has(.dh) body { background: #0b0d10; }
+html[data-design="obsidian"]:has(.dh) body { background: #06111e; }
 .dh ~ :is(section, .process-section) { --gutter: max(32px, (100vw - 1720px) / 2); background: var(--d-bg); color: var(--d-ink); font-family: var(--d-body); border: 0; }
 .dh ~ section.wrap { width: 100%; max-width: none; padding-inline: var(--gutter); }
 .dh ~ * > .wrap { width: 100%; max-width: none; padding-inline: var(--gutter); }
@@ -163,7 +163,7 @@ html[data-design="architecture"] .dh ~ .home-faq h2 { font-size: clamp(42px, 4.8
 html[data-design="obsidian"] .dh ~ .home-faq h2 { font-size: clamp(38px, 4.4vw, 76px); }
 html[data-design="architecture"] .home-faq summary { font: 400 clamp(21px, 1.8vw, 28px)/1.25 var(--d-display); }
 
-html[data-design="architecture"] .dh ~ .final-cta { background: #18181b; color: #f3f5f7; }
+html[data-design="architecture"] .dh ~ .final-cta { background: #18181b; color: #dff1f4; }
 html[data-design="architecture"] .dh ~ .final-cta h2 { font-size: clamp(46px, 7.4vw, 140px); line-height: .9; }
 html[data-design="architecture"] .dh ~ .final-cta .eyebrow { color: #c3c7ce; }
 html[data-design="architecture"] .final-cta .button { background: #fff; border-color: #fff; color: #18181b; }
@@ -174,7 +174,7 @@ html[data-design="architecture"] .dh ~ .final-cta :focus-visible { outline-color
 
 /* ---------- MK Obsidian ---------- */
 html[data-design="obsidian"] .dh ~ * {
-  --paper: #0b0d10; --white: #13171d; --ink: #edf0f5; --muted: #a2acbb; --line: #2a323e; --blue: #7aa7ff; --pale: #1b212b;
+  --paper: #06111e; --white: #0d2036; --ink: #eef5fb; --muted: #a9c3da; --line: #27435f; --blue: #ffb35c; --pale: #14304e;
   --section: clamp(80px, 9vw, 150px);
 }
 html[data-design="obsidian"] .dh ~ * h2 { font-weight: 600; letter-spacing: -.055em; line-height: .96; font-size: clamp(38px, 5.6vw, 96px); }
@@ -192,7 +192,7 @@ html[data-design="obsidian"] .hs-visual { grid-column: 1 / -1; grid-row: 2; marg
 html[data-design="obsidian"] .hs-still { width: 100%; height: auto; max-height: 960px; object-fit: cover; -webkit-mask: linear-gradient(transparent, #000 14%, #000 74%, transparent 97%); mask: linear-gradient(transparent, #000 14%, #000 74%, transparent 97%); }
 html[data-design="obsidian"] :is(.hs-cell, .hs-links) { position: relative; background: var(--d-surface); padding: 26px 28px 30px; border: 1px solid var(--d-line); }
 html[data-design="obsidian"] :is(.hs-cell + .hs-cell, .hs-links) { border-left: 0; }
-html[data-design="obsidian"] .hs-links { flex-direction: column; justify-content: center; gap: 0; background: #1b212b; }
+html[data-design="obsidian"] .hs-links { flex-direction: column; justify-content: center; gap: 0; background: #14304e; }
 html[data-design="obsidian"] .hs-cell > p:last-child { font-size: 16px; }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -208,11 +208,11 @@ html[data-design="obsidian"] .dh ~ .selected-work .other-system-copy strong { fo
 html[data-design="obsidian"] .hp-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; padding: 1px; background: var(--d-line); }
 html[data-design="obsidian"] .hp-item { position: relative; overflow: hidden; min-height: clamp(270px, 23vw, 390px); display: flex; align-items: flex-end; padding: 22px; background: var(--d-surface); isolation: isolate; }
 html[data-design="obsidian"] .hp-mk-ops { grid-area: span 2 / span 2; padding: 32px; }
-html[data-design="obsidian"] .hp-mk-ops .hp-plate:after { background: linear-gradient(#0b0d1000 30%, #0b0d10d9 62%, #0b0d10 76%); }
+html[data-design="obsidian"] .hp-mk-ops .hp-plate:after { background: linear-gradient(#06111e00 30%, #06111ed9 62%, #06111e 76%); }
 html[data-design="obsidian"] .hp-namehub { grid-column: span 2; }
 html[data-design="obsidian"] .hp-plate { position: absolute; inset: 0; z-index: -1; }
 html[data-design="obsidian"] .hp-plate img { width: 100%; height: 100%; object-fit: cover; object-position: top left; opacity: .82; transition: opacity .18s, transform .4s cubic-bezier(.2,.8,.2,1); }
-html[data-design="obsidian"] .hp-plate:after { content: ""; position: absolute; inset: 0; background: linear-gradient(#0b0d1000 12%, #0b0d10d9 52%, #0b0d10 72%); }
+html[data-design="obsidian"] .hp-plate:after { content: ""; position: absolute; inset: 0; background: linear-gradient(#06111e00 12%, #06111ed9 52%, #06111e 72%); }
 html[data-design="obsidian"] .hp-item:is(:hover, :focus-visible) .hp-plate img { opacity: 1; transform: scale(1.04); }
 html[data-design="obsidian"] .hp-item:is(:hover, :focus-visible) { box-shadow: inset 0 0 0 2px var(--d-accent); outline-offset: -4px; }
 html[data-design="obsidian"] .hp-copy { display: grid; gap: 8px; padding-right: 18px; }
@@ -220,11 +220,11 @@ html[data-design="obsidian"] .hp h3 { font-size: clamp(21px, 1.8vw, 30px); }
 html[data-design="obsidian"] .hp-mk-ops h3 { font-size: clamp(48px, 6.4vw, 112px); line-height: .9; }
 html[data-design="obsidian"] .hp-copy > p:last-child { font-size: 14px; line-height: 1.5; color: #c3cad6; }
 html[data-design="obsidian"] .hp .hs-meta { color: #c3cad6; }
-html[data-design="obsidian"] .hp-item.is-type { background: linear-gradient(140deg, #1b212b, #13171d 60%); }
-html[data-design="obsidian"] .hp-item > svg { position: absolute; right: 18px; top: 18px; padding: 8px; width: 38px; height: 38px; background: #0b0d10d9; }
+html[data-design="obsidian"] .hp-item.is-type { background: linear-gradient(140deg, #14304e, #0d2036 60%); }
+html[data-design="obsidian"] .hp-item > svg { position: absolute; right: 18px; top: 18px; padding: 8px; width: 38px; height: 38px; background: #06111ed9; }
 html[data-design="obsidian"] .hp-demos { border-color: var(--d-line); }
 
-html[data-design="obsidian"] .ha { background: #10141b; overflow-x: clip; }
+html[data-design="obsidian"] .ha { background: #0a1a2c; overflow-x: clip; }
 html[data-design="obsidian"] .ha-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 28px; }
 html[data-design="obsidian"] .ha-visual { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; aspect-ratio: .74; margin-bottom: 12px; }
 html[data-design="obsidian"] .ha-still { width: 112%; justify-self: center; max-width: none; height: auto; -webkit-mask: radial-gradient(58% 60% at 50% 50%, #000 72%, transparent); mask: radial-gradient(58% 60% at 50% 50%, #000 72%, transparent); transition: transform .35s cubic-bezier(.2,.8,.2,1); }
@@ -232,7 +232,7 @@ html[data-design="obsidian"] .ha-app:hover .ha-still { transform: scale(1.05); }
 html[data-design="obsidian"] .ha-plate.is-type { width: 47%; aspect-ratio: .48; border-radius: 22px; background: linear-gradient(150deg, #263550, #131a26 65%); color: var(--d-ink); font-weight: 600; font-size: clamp(17px, 1.45vw, 24px); box-shadow: inset 0 0 0 1px #46587a; padding: 18px; }
 
 html[data-design="obsidian"] .home-solutions .solution-rows { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; padding: 1px; background: var(--d-line); border: 0; }
-html[data-design="obsidian"] .home-solutions .solution-row { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 24px; align-content: start; padding: 0 24px 28px; border: 0; background: #10141b; overflow: hidden; }
+html[data-design="obsidian"] .home-solutions .solution-row { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 24px; align-content: start; padding: 0 24px 28px; border: 0; background: #0a1a2c; overflow: hidden; }
 html[data-design="obsidian"] .home-solutions .solution-row-work { order: -1; margin-inline: -24px; }
 html[data-design="obsidian"] .home-solutions .solution-row-work-copy { padding-inline: 24px; }
 html[data-design="obsidian"] .home-solutions .solution-row-shot { aspect-ratio: 1.4; }
@@ -242,7 +242,7 @@ html[data-design="obsidian"] .home-solutions h3 { font-size: clamp(25px, 2.2vw, 
 html[data-design="obsidian"] .home-solutions .solution-row-intro { gap: 8px; }
 html[data-design="obsidian"] .home-solutions .solution-row-need { font-size: 18px; }
 
-html[data-design="obsidian"] .dh ~ .founder-section { background: radial-gradient(60% 90% at 12% 100%, #1c2b4a, transparent), radial-gradient(40% 70% at 96% 0, #2b2114, transparent), #0b0d10; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: end; }
+html[data-design="obsidian"] .dh ~ .founder-section { background: radial-gradient(60% 90% at 12% 100%, #1c2b4a, transparent), radial-gradient(40% 70% at 96% 0, #2b2114, transparent), #06111e; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: end; }
 html[data-design="obsidian"] .founder-head h2 { font-size: clamp(40px, 6.2vw, 108px); }
 
 html[data-design="obsidian"] .process-steps { gap: 1px; padding: 1px; background: var(--d-line); }
@@ -259,23 +259,23 @@ html[data-design="obsidian"] .dh ~ * .pricing-quote { color: var(--d-ink); }
 
 html[data-design="obsidian"] .home-faq .faq-list { gap: 1px; padding: 1px; border: 0; background: var(--d-line); }
 html[data-design="obsidian"] .home-faq .faq-item { border: 0; background: var(--d-surface); padding-inline: 22px; }
-html[data-design="obsidian"] .home-faq .faq-item[open] { background: #1b212b; }
+html[data-design="obsidian"] .home-faq .faq-item[open] { background: #14304e; }
 
-html[data-design="obsidian"] .dh ~ .final-cta { background: #7aa7ff; color: #0b0d10; }
+html[data-design="obsidian"] .dh ~ .final-cta { background: #ffb35c; color: #06111e; }
 html[data-design="obsidian"] .dh ~ .final-cta h2 { font-size: clamp(42px, 7.6vw, 140px); line-height: .9; }
-html[data-design="obsidian"] .dh ~ .final-cta :is(.eyebrow, .final-cta-text, .final-cta-types-label, .text-link) { color: #0b0d10; }
-html[data-design="obsidian"] .final-cta-types a { border-color: #0b0d1080; }
-html[data-design="obsidian"] .final-cta-types a:hover { border-color: #0b0d10; background: #0b0d10; color: #edf0f5; }
-html[data-design="obsidian"] .dh ~ .final-cta .button { background: #0b0d10; border-color: #0b0d10; color: #edf0f5; }
-html[data-design="obsidian"] .dh ~ .final-cta .button:hover { background: #edf0f5; border-color: #edf0f5; color: #0b0d10; }
+html[data-design="obsidian"] .dh ~ .final-cta :is(.eyebrow, .final-cta-text, .final-cta-types-label, .text-link) { color: #06111e; }
+html[data-design="obsidian"] .final-cta-types a { border-color: #06111e80; }
+html[data-design="obsidian"] .final-cta-types a:hover { border-color: #06111e; background: #06111e; color: #eef5fb; }
+html[data-design="obsidian"] .dh ~ .final-cta .button { background: #06111e; border-color: #06111e; color: #eef5fb; }
+html[data-design="obsidian"] .dh ~ .final-cta .button:hover { background: #eef5fb; border-color: #eef5fb; color: #06111e; }
 html[data-design="obsidian"] .dh ~ .final-cta .text-link:hover { text-decoration: underline; text-underline-offset: 6px; }
-html[data-design="obsidian"] .dh ~ .final-cta :focus-visible { outline-color: #0b0d10; }
+html[data-design="obsidian"] .dh ~ .final-cta :focus-visible { outline-color: #06111e; }
 
 /* ---------- Footer, every page ---------- */
 html[data-design] .site-footer { background: var(--d-bg); color: var(--d-ink); font-family: var(--d-body); border-top: 1px solid var(--d-line); }
 html[data-design] .site-footer .wrap { width: calc(100% - 2 * max(32px, (100vw - 1720px) / 2)); max-width: none; }
-html[data-design="obsidian"] .site-footer { --paper: #0b0d10; --ink: #edf0f5; --muted: #a2acbb; --line: #2a323e; --blue: #7aa7ff; --blue-dark: #edf0f5; }
-html[data-design="obsidian"] .site-footer .button { color: #0b0d10; }
+html[data-design="obsidian"] .site-footer { --paper: #06111e; --ink: #eef5fb; --muted: #a9c3da; --line: #27435f; --blue: #ffb35c; --blue-dark: #eef5fb; }
+html[data-design="obsidian"] .site-footer .button { color: #06111e; }
 html[data-design] .site-footer :is(h2, .footer-oversize) { font-family: var(--d-display); }
 html[data-design] .site-footer .footer-oversize { font-size: 14.6vw; line-height: .84; white-space: nowrap; }
 html[data-design="architecture"] .site-footer .footer-oversize { font-weight: 400; letter-spacing: -.055em; }

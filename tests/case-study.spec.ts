@@ -98,7 +98,7 @@ test("all case studies are linked from /work and home, and switch language with 
     await expect(page.locator(`#${id} a`, { hasText: label })).toHaveAttribute("href", path("tr", id));
   await page.goto("/tr");
   for (const id of caseStudyIds)
-    await expect(page.locator(`#${id} .story-more`)).toHaveAttribute("href", path("tr", id));
+    await expect(page.locator(`.at-story[href="${path("tr", id)}"]`)).toHaveCount(1);
   for (const id of caseStudyIds) {
     await page.goto(path("tr", id));
     await page.setViewportSize({ width: 1440, height: 900 });

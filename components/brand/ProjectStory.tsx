@@ -1,32 +1,15 @@
 import { Link } from "@/config/navigation";
 import type { Locale } from "@/config/i18n";
-import type { Project, ProjectLink } from "@/content/projects";
+import type { Project } from "@/content/projects";
 import { getProjectCopy } from "@/content/project-copy";
 import { getCaseStudy } from "@/content/case-studies";
 import type { SiteContent } from "@/content/site";
 import { storyVisuals } from "@/content/home-visuals";
 import { SceneVisual } from "@/components/design/SceneVisual";
 import { ProjectScene } from "./ProjectScene";
+import { projectLinks } from "@/lib/project-links";
 import { Arrow } from "./Arrow";
 import { whatsappInquiry } from "@/lib/contact-config";
-
-/** A project's own links plus the links of its parts, labelled with the part name. */
-export function projectLinks(
-  project: Project,
-  locale: Locale,
-  labels: SiteContent["work"]["linkLabels"],
-): (ProjectLink & { label: string })[] {
-  const story = getProjectCopy(locale, project.id);
-  return [
-    ...project.links.map((link) => ({ ...link, label: labels[link.kind] })),
-    ...(project.parts ?? []).flatMap((part) =>
-      part.links.map((link) => ({
-        ...link,
-        label: `${story.parts?.[part.id]?.name ?? part.id} · ${labels[link.kind]}`,
-      })),
-    ),
-  ];
-}
 
 export function ProjectStory({
   project,
@@ -124,7 +107,7 @@ export function ProjectStory({
           {project.status === "coming-soon" ? null : shown.length ? (
             shown.map((link) => (
               <a
-                key={link.url}
+                key={link.url + link.label}
                 href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"

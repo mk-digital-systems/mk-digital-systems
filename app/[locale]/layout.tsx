@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f3f5f7",
+  themeColor: "#dff1f4",
 };
 export default async function LocaleLayout({
   children,
