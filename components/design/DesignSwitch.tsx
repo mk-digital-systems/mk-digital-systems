@@ -1,17 +1,17 @@
 "use client";
 import type { Locale } from "@/config/i18n";
-import { setDesign, useDesign } from "./useDesign";
+import { designLabels } from "@/lib/design";
+import { LensIcon } from "./LensIcon";
+import { requestDesign, useDesign } from "./useDesign";
 
-const labels: Record<Locale, [string, string]> = { tr: ["Kadraj’a geç", "Atlas’a dön"], en: ["Switch to Kadraj", "Back to Atlas"] };
-
-/** On the pages below the home page the viewfinder is a small button showing the other world. */
+/** The compass of the pages below the home page: same words and icon, in the header. The page stays where it is. */
 export function DesignSwitch({ locale }: { locale: Locale }) {
-  const design = useDesign();
-  const film = design === "obsidian";
+  const to = useDesign() === "obsidian" ? "architecture" : "obsidian";
+  const [action, view] = designLabels[locale][to];
   return (
-    <button type="button" className="design-switch" onClick={() => setDesign(film ? "architecture" : "obsidian")}>
-      <span className="design-glass" aria-hidden="true"><i /><i /><i /></span>
-      <span className="design-label">{labels[locale][film ? 1 : 0]}</span>
+    <button type="button" className="design-switch" title={view} onClick={() => requestDesign(to)}>
+      <LensIcon to={to} />
+      <span className="design-label">{action}</span>
     </button>
   );
 }
