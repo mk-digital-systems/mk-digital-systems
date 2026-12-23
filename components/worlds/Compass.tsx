@@ -78,7 +78,7 @@ export function Compass({ data, design, stop, onTravel }: { data: WorldData; des
         onPointerLeave={() => setLook(false)}
         onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) setLook(true); }}
         onBlur={() => setLook(false)}
-        onClick={(e) => { quiet.current = e.timeStamp + 1500; setLook(false); onTravel(to); }}
+        onClick={(e) => { const button = e.currentTarget; button.dataset.pressed = ""; window.setTimeout(() => delete button.dataset.pressed, 500); quiet.current = e.timeStamp + 1500; setLook(false); onTravel(to); }}
       >
         <LensIcon to={to} />
         <span className="compass-text"><strong>{action}</strong><small>{view}</small></span>
