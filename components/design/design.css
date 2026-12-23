@@ -162,7 +162,7 @@ html[data-design="obsidian"] .dh h1 > span { color: var(--d-muted); }
 html[data-design="obsidian"] .dh-eyebrow { color: var(--d-accent); margin-bottom: 14px; }
 .os { position: absolute; inset: 0; }
 .os canvas { display: block; width: 100%; height: 100%; cursor: pointer; touch-action: pan-y; }
-.os-fallback { position: absolute; left: 50%; bottom: 20%; width: min(76%, 900px); height: auto; translate: -50% 0; border: 10px solid #050608; }
+.os-fallback { position: absolute; left: 50%; bottom: 20%; width: auto; height: auto; max-width: 76%; max-height: 74%; translate: -50% 0; border: 10px solid #050608; }
 .os-devices { display: flex; }
 .os-devices button { width: 44px; height: 44px; display: grid; place-items: center; background: var(--d-surface); border: 1px solid var(--d-line); color: var(--d-muted); transition: color .12s, background .12s; }
 .os-devices button + button { border-left: 0; }
@@ -174,6 +174,8 @@ html[data-design="obsidian"] .ds-products button:hover { color: var(--d-ink); }
 html[data-design="obsidian"] .ds-products button[aria-current] { color: var(--d-accent); }
 @media (min-width: 1200px) {
   html[data-design="obsidian"] .dh { height: 210vh; }
+  /* Without WebGL there is no camera move: one screen, with the still image below the heading. */
+  html[data-design="obsidian"] .dh:has(.os-fallback) { height: auto; }
   html[data-design="obsidian"] .dh-pin { position: sticky; top: var(--d-header); height: calc(100vh - var(--d-header)); min-height: 560px; overflow: hidden; background: radial-gradient(70% 60% at 50% 62%, #1a2230 0%, #10141b 45%, var(--d-bg) 100%); }
   html[data-design="obsidian"] .dh-head { position: absolute; z-index: 2; left: 32px; right: 32px; top: 26px; pointer-events: none; opacity: calc(1 - var(--p) * 2.6); transform: translateY(calc(var(--p) * -60px)); }
   html[data-design="obsidian"] .dh-copy { position: absolute; z-index: 2; right: 32px; top: 30px; width: min(27vw, 390px); opacity: calc(1 - var(--p) * 2.6); }
@@ -188,6 +190,7 @@ html[data-design="obsidian"] .ds-products button[aria-current] { color: var(--d-
   html[data-design="obsidian"] .ds-products button { margin-left: auto; }
   html[data-design="obsidian"] .ds-arrows { grid-column: 2; }
   .os-devices { position: absolute; z-index: 3; left: 50%; bottom: 28px; translate: -50% 0; }
+  .os-fallback { --top: calc(96px + 1.88 * min(8vw, 132px, 15vh)); top: var(--top); bottom: auto; max-width: 52vw; max-height: calc(100% - var(--top) - 32px); }
   html[data-design="obsidian"] .ds-needs { position: absolute; z-index: 3; left: 32px; bottom: 22px; flex-direction: column; align-items: flex-start; opacity: calc(1 - var(--p) * 2.6); }
 }
 
