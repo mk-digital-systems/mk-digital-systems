@@ -77,7 +77,7 @@ for (const { id, locale } of written) {
     expect(crumbs.map((i: { name: string }) => i.name)).toEqual([c.nav.home, c.nav.work, expect.any(String)]);
     await expect(page.locator(".breadcrumb li")).toHaveCount(3);
     // Every real screen loads and has alt text.
-    for (const img of await page.locator(".case-gallery img, .case-stage img").all()) {
+    for (const img of await page.locator(".case-gallery img, .case-stage .hs-plate:first-child img").all()) {
       await img.scrollIntoViewIfNeeded();
       await expect(img).toHaveAttribute("alt", /\S/);
       await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);

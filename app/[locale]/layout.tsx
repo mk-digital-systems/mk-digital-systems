@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from "next";
 import "../globals.css";
 import "@/components/design/design.css";
 import "@/components/design/home.css";
+import "@/components/design/pages.css";
 import { locales } from "@/config/i18n";
 import { getContent } from "@/content/site";
 import { validLocale } from "@/lib/seo";

@@ -81,3 +81,26 @@ test("every home picture exists", () => {
   ];
   for (const { src } of files) expect(existsSync(join("public", src)), src).toBe(true);
 });
+
+const subpages = [
+  "/tr/cozumler", "/tr/cozumler/web-tasarim", "/tr/calismalar", "/tr/calismalar/saha-santiye", "/tr/mk-ops", "/tr/mk-pati",
+  "/tr/mk-ops/proje-yonetim-yazilimi", "/tr/iletisim", "/tr/ucretsiz-kaynaklar", "/tr/ucretsiz-kaynaklar/ucretsiz-puantaj-programi",
+  "/tr/demolar", "/tr/demolar/musty-music", "/tr/hizmet-bolgeleri", "/tr/bolu-web-tasarim", "/tr/yasal/gizlilik", "/en/solutions", "/en/contact",
+];
+for (const design of ["architecture", "obsidian"])
+  for (const part of [0, 1])
+    test(`${design}: subpages ${part + 1}/2 are accessible and fit every width`, async ({ page }) => {
+      test.setTimeout(120000);
+      await page.evaluate((d) => localStorage.setItem("mk-design", d), design);
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      for (const path of subpages.filter((_, i) => i % 2 === part)) {
+        await page.goto(path);
+        for (const width of [360, 768, 1024, 1440]) {
+          await page.setViewportSize({ width, height: 900 });
+          expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${path} at ${width}`).toBeLessThanOrEqual(0);
+        }
+        await expect(page.locator("h1"), path).toHaveCount(1);
+        const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+        expect(violations.map((v) => `${v.id}: ${v.nodes.slice(0, 4).map((n) => n.target).join(", ")}`), path).toEqual([]);
+      }
+    });

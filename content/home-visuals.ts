@@ -23,6 +23,10 @@ export const storyVisuals: Partial<Record<ProjectId, { plates: Plate[]; still: P
     plates: [desktop("/cases/farm-dashboard.webp"), plate("/cases/farm-animals-mobile.webp", 390, 844)],
     still: plate("/design/studio-story-farm.webp", 1800, 1080),
   },
+  "mk-resepsiyon": {
+    plates: [desktop("/work/mk-resepsiyon.webp")],
+    still: plate("/design/studio-product-resepsiyon.webp", 1800, 1080),
+  },
 };
 
 /** Products without a public screen (MK Pati, MK TraceOps, Mavi Kadrajla Öğreniyorum) stay typographic. */
@@ -36,6 +40,27 @@ export const productPlates: Partial<Record<ProductId, Plate>> = {
   namehub: desktop("/hero/namehub.webp"),
   "mavi-kadraj": desktop("/hero/mavi-kadraj-arsiv.webp"),
   "kadraj-rotam": desktop("/hero/kadraj-rotam.webp"),
+};
+
+const scene = (name: string) => plate(`/design/studio-product-${name}.webp`, 1800, 1080);
+/** Opening picture of a product or solution page. */
+export type Scene = { plates: Plate[]; still: Plate };
+export const productScenes: Partial<Record<ProductId, Scene>> = {
+  "mk-ops": { plates: [plate("/design/ops-overview.webp", 950, 868), plate("/design/ops-attendance.webp", 674, 344)], still: storyVisuals["saha-santiye"]!.still },
+  "mk-adisyon": { plates: [desktop("/hero/adisyon-kasa.webp"), plate("/design/adisyon-tables.webp", 852, 1524)], still: storyVisuals["mk-adisyon"]!.still },
+  "mk-farm": storyVisuals["mk-farm"],
+  "mk-resepsiyon": storyVisuals["mk-resepsiyon"],
+  "aura-gunluk": { plates: ["mood", "calendar", "today"].map((name) => plate(`/hero/aura-${name}.webp`, 560, 1212)), still: scene("aura") },
+  "bebegimin-ilk-yili": { plates: [plate("/work/bebegimin-ilk-yili.webp", 1017, 2048)], still: scene("bebegim") },
+  namehub: { plates: [desktop("/hero/namehub.webp")], still: scene("namehub") },
+  "mavi-kadraj": { plates: [desktop("/hero/mavi-kadraj-arsiv.webp"), plate("/hero/mavi-kadraj-photo.webp", 900, 601)], still: scene("mavi-kadraj") },
+  "kadraj-rotam": { plates: [desktop("/hero/kadraj-rotam.webp")], still: scene("kadraj-rotam") },
+};
+export const solutionScenes: Record<SolutionId, Scene> = {
+  web: productScenes.namehub!,
+  custom: productScenes["mavi-kadraj"]!,
+  business: productScenes["mk-resepsiyon"]!,
+  mobile: productScenes["aura-gunluk"]!,
 };
 
 export const applicationVisuals: Partial<Record<ProductId, { plate: Plate; still: Plate }>> = {

@@ -1,0 +1,369 @@
+/* Every page except the home page, in both designs. The markup is shared; html[data-design] picks the composition. */
+
+/* ---------- Tokens for the older component styles ---------- */
+html[data-design="obsidian"] {
+  color-scheme: dark;
+  --paper: #0b0d10; --white: #13171d; --ink: #edf0f5; --muted: #a2acbb; --line: #2a323e; --blue: #7aa7ff; --blue-dark: #a9c6ff; --pale: #1b212b;
+}
+html[data-design] body { font-family: var(--d-body); background: var(--d-bg); color: var(--d-ink); }
+html[data-design] { --gutter: max(32px, (100vw - 1720px) / 2); --section: clamp(76px, 8.4vw, 144px); }
+html[data-design] main .wrap { width: calc(100% - 2 * var(--gutter)); max-width: none; }
+html[data-design] #main { overflow-x: clip; }
+html[data-design] main :is(h1, h2, h3, h4) { font-family: var(--d-display); hyphens: manual; }
+html[data-design="architecture"] main :is(h1, h2, h3, h4) { font-weight: 400; }
+html[data-design="obsidian"] main :is(h1, h2, h3, h4) { font-weight: 600; }
+html[data-design] main .eyebrow, html[data-design] main .story-label, html[data-design] .breadcrumb ol, html[data-design] .product-breadcrumb, html[data-design] main .project-status, html[data-design] .pricing-group-title, html[data-design] .city-footer h2, html[data-design] .case-facts dt, html[data-design] .solution-row-copy dt, html[data-design] .solution-row-work-copy small {
+  font: 500 11px/1.5 var(--d-mono); letter-spacing: 0; text-transform: none; color: var(--d-muted);
+}
+html[data-design] main .live-dot { width: 6px; height: 6px; border-radius: 0; background: var(--d-signal); }
+html[data-design] main .project-status:before { border-radius: 0; background: var(--d-signal); }
+html[data-design] main .button { border-radius: 2px; font-size: 14px; }
+html[data-design] main .button:hover { transform: none; }
+html[data-design="obsidian"] main .button { color: #0b0d10; }
+html[data-design="obsidian"] ::selection { color: #0b0d10; }
+html[data-design] main .breadcrumb a, html[data-design] main .product-breadcrumb a { text-decoration: none; display: inline-flex; align-items: center; min-height: 24px; }
+html[data-design] main :is(.breadcrumb, .product-breadcrumb) a:hover { color: var(--d-accent); }
+
+/* Type scale */
+html[data-design="architecture"] main :is(.page-intro, .case-hero, .topic-hero) h1 { font-size: clamp(44px, 7.6vw, 136px); line-height: .92; letter-spacing: -.045em; max-width: none; text-wrap: balance; }
+html[data-design="obsidian"] main :is(.page-intro, .case-hero, .topic-hero) h1 { font-size: clamp(40px, 6.6vw, 118px); line-height: .94; letter-spacing: -.055em; max-width: none; text-wrap: balance; }
+html[data-design="architecture"] main :is(.section-head, .work-layer-head, .solutions-support, .service-areas-missing) h2 { font-size: clamp(38px, 5vw, 88px); line-height: .98; letter-spacing: -.035em; }
+html[data-design="obsidian"] main :is(.section-head, .work-layer-head, .solutions-support, .service-areas-missing) h2 { font-size: clamp(34px, 4.4vw, 76px); line-height: .98; letter-spacing: -.05em; }
+html[data-design="architecture"] main .case-section h2 { font-size: clamp(32px, 3.7vw, 64px); line-height: 1; letter-spacing: -.03em; }
+html[data-design="obsidian"] main .case-section h2 { font-size: clamp(28px, 3vw, 50px); line-height: 1.02; letter-spacing: -.045em; }
+html[data-design] main h3 { letter-spacing: -.025em; }
+html[data-design] main :is(.case-lead, .intro-description, .product-lead) { font-size: clamp(17px, 1.35vw, 21px); line-height: 1.55; color: var(--d-muted); }
+
+/* ---------- Page openings ---------- */
+html[data-design] .page-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 420px); gap: 0 48px; align-items: end; padding-block: clamp(34px, 3.6vw, 64px) clamp(44px, 4.6vw, 84px); }
+html[data-design] .page-intro > * { grid-column: 1; margin-top: 0; }
+html[data-design] .page-intro .eyebrow { grid-column: 1 / -1; margin-bottom: clamp(26px, 3vw, 54px); }
+html[data-design] .page-intro .intro-description { grid-column: 2; padding-bottom: .6em; }
+html[data-design="architecture"] .page-intro { border-bottom: 1px solid var(--d-ink); }
+html[data-design="obsidian"] .page-intro, html[data-design="obsidian"] .case-hero, html[data-design="obsidian"] .topic-hero { position: relative; isolation: isolate; }
+html[data-design="obsidian"] :is(.page-intro, .case-hero, .topic-hero):before { content: ""; position: absolute; z-index: -1; inset: 0; left: calc(50% - 50vw); width: 100vw; background: radial-gradient(48% 90% at 18% 110%, #1c2b4a, transparent), radial-gradient(30% 70% at 92% 0, #2b2114, transparent); }
+html[data-design="obsidian"] .page-intro { padding-block: clamp(50px, 6vw, 110px) clamp(56px, 6.4vw, 116px); }
+.page-intro + .section, .page-intro ~ .section.solutions-hub { padding-top: clamp(44px, 4.6vw, 80px); }
+html[data-design] .page-intro > .button { justify-self: start; }
+
+/* Product and demo pages: the name fills the page width and the devices stand in front of it. */
+html[data-design] .product-breadcrumb { padding-top: 22px; align-items: center; }
+html[data-design] .product-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; align-items: start; padding-block: clamp(18px, 2vw, 34px) clamp(48px, 5vw, 88px); }
+html[data-design] .product-hero h1 { max-width: none; margin-top: .14em; line-height: .86; font-size: clamp(50px, calc(166vw / var(--len)), 17vw); }
+html[data-design="architecture"] .product-hero h1 { letter-spacing: -.05em; color: var(--d-accent); }
+html[data-design="obsidian"] .product-hero h1 { letter-spacing: -.065em; font-size: clamp(46px, calc(158vw / var(--len)), 16.4vw); }
+html[data-design] .product-hero .hs-visual { position: relative; z-index: 1; }
+html[data-design] .product-hero-copy { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1.5fr) auto; gap: 20px 60px; align-items: end; }
+html[data-design] .product-hero-copy > * { margin: 0; }
+html[data-design] .product-status { grid-column: 1 / -1; font-size: 14px; }
+html[data-design] .product-status span { color: var(--d-accent); }
+html[data-design] .product-hero.is-type { padding-bottom: clamp(56px, 7vw, 120px); }
+html[data-design] .product-hero.is-type .product-hero-copy { margin-top: clamp(40px, 6vw, 110px); }
+
+/* Plates on subpages reuse the home page plate. */
+html[data-design="architecture"] .product-hero .hs-plates { --ph: clamp(290px, 43vw, 800px); height: var(--ph); margin-top: clamp(-70px, -4.2vw, -20px); }
+html[data-design="architecture"] .product-hero .hs-plate:first-child { left: 16%; width: min(66%, var(--ph) * .84 * var(--r)); }
+html[data-design="architecture"] .product-hero .hs-plate + .hs-plate { right: 7%; width: 34%; }
+html[data-design="architecture"] .product-hero .hs-plate.is-tall + .hs-plate.is-tall, html[data-design="architecture"] .product-hero .hs-plate + .hs-plate.is-tall { width: auto; }
+html[data-design="architecture"] main .hs-plates.is-phones .hs-plate { height: 88%; left: calc(50% + (var(--i) - 1) * 21%); right: auto; top: 6%; bottom: auto; width: auto; transform: translateX(-50%) translateZ(calc(var(--i) * 40px)) rotateX(var(--px)) rotateY(var(--py)) rotateZ(1.5deg); }
+html[data-design="architecture"] main .hs-plates.is-phones.is-1 .hs-plate { left: 50%; }
+html[data-design="architecture"] .product-hero-copy { border-top: 1px solid var(--d-ink); padding-top: 24px; margin-top: 34px; }
+html[data-design="obsidian"] .product-hero .hs-visual { margin: clamp(-96px, -5vw, -20px) calc(var(--gutter) * -1) 0; }
+html[data-design="obsidian"] main .hs-still { display: block; width: 100%; height: auto; max-height: 900px; object-fit: cover; -webkit-mask: linear-gradient(transparent 0, #000 6%, #000 76%, transparent 98%); mask: linear-gradient(transparent 0, #000 6%, #000 76%, transparent 98%); }
+html[data-design="obsidian"] .product-hero-copy { grid-template-columns: minmax(0, 1fr) auto; gap: 0; margin-top: -4vw; background: var(--d-surface); border: 1px solid var(--d-line); }
+html[data-design="obsidian"] .product-hero-copy > * { padding: 26px 30px; }
+html[data-design="obsidian"] .product-hero-copy .product-actions { height: 100%; align-content: center; background: #1b212b; }
+html[data-design="obsidian"] .product-hero-copy .product-status { border-top: 1px solid var(--d-line); padding-block: 16px; }
+html[data-design="obsidian"] .product-hero.is-type { background: radial-gradient(60% 90% at 82% 100%, #1c2b4a, transparent); }
+
+/* Demo screenshots are phone captures of the site itself. */
+html[data-design] .is-demo .product-media { margin: 0; grid-template: minmax(0, 1fr) / minmax(0, 1fr); height: clamp(420px, 50vw, 860px); perspective: 1600px; }
+html[data-design] .is-demo .product-media img { width: auto; height: 100%; max-height: none; object-fit: cover; object-position: top; background: none; }
+html[data-design="architecture"] .is-demo .product-media { margin-top: -2vw; }
+html[data-design="architecture"] .is-demo .product-media img { border: 7px solid #fff; border-radius: 20px; transform: rotateX(6deg) rotateY(-16deg) rotateZ(1.5deg); box-shadow: 1px 1px 0 var(--d-edge), 2px 2px 0 var(--d-edge), 3px 3px 0 var(--d-edge), 4px 4px 0 var(--d-edge-deep), 5px 5px 0 var(--d-edge-deep), 40px 56px 70px -14px #1a223340; }
+html[data-design="obsidian"] .is-demo .product-media { margin-top: -3vw; background: radial-gradient(44% 60% at 50% 70%, #24365c, transparent); }
+html[data-design="obsidian"] .is-demo .product-media img { border: 9px solid #050608; border-radius: 34px; box-shadow: 0 0 0 1.5px #59616e, 0 50px 90px #000; }
+html[data-design="obsidian"] .is-demo .product-hero-copy { margin-top: 48px; }
+
+/* Guides, solutions, city pages and case studies: heading, then one scene. */
+html[data-design] .topic-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 34px; min-height: 0; padding-block: clamp(26px, 3vw, 50px) clamp(48px, 5vw, 90px); }
+html[data-design] .topic-hero h1 { margin-top: 20px; }
+html[data-design] .topic-hero .product-lead { margin-top: 26px; }
+html[data-design] .case-hero { padding-block: 22px clamp(34px, 4vw, 70px); }
+html[data-design] .case-hero .eyebrow { margin: clamp(24px, 3.4vw, 60px) 0 22px; }
+html[data-design] .breadcrumb ol { margin: 0; }
+html[data-design] .breadcrumb li { display: inline-flex; align-items: center; }
+html[data-design] .case-lead { max-width: 46em; }
+html[data-design] .case-hero > .hs-visual { margin-top: clamp(30px, 4vw, 64px); }
+html[data-design="architecture"] :is(.case-hero, .topic-hero) .hs-plates, html[data-design="architecture"] .case-stage .hs-plates { --ph: clamp(280px, 42vw, 780px); height: var(--ph); background: #e4e9f0; }
+html[data-design="architecture"] :is(.case-hero, .topic-hero, .case-stage) .hs-plate:first-child:not(.is-tall) { left: 12%; top: 9%; width: min(70%, var(--ph) * .78 * var(--r)); }
+html[data-design="architecture"] :is(.case-hero, .topic-hero, .case-stage) .hs-plate + .hs-plate:not(.is-tall) { width: 42%; right: 6%; bottom: 7%; }
+html[data-design="obsidian"] :is(.case-hero, .topic-hero, .case-stage) .hs-visual { margin-inline: calc(var(--gutter) * -1); }
+html[data-design] .case-stage { margin-top: 0; }
+html[data-design] .case-facts { border-color: var(--d-ink); }
+html[data-design="obsidian"] .case-facts { gap: 1px; padding: 1px; border: 0; background: none; }
+html[data-design="obsidian"] .case-facts > div { background: var(--d-surface); padding: 20px 24px; }
+
+/* ---------- Shared sections ---------- */
+html[data-design] .case-section { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); padding-block: clamp(52px, 5.6vw, 100px); border-color: var(--d-line); }
+html[data-design] .case-text, html[data-design] .city-prose p { font-size: clamp(17px, 1.3vw, 20px); line-height: 1.6; }
+html[data-design] .case-list { gap: 0; border-top: 1px solid var(--d-line); }
+html[data-design] .case-list li { padding: 15px 0 15px 30px; border-bottom: 1px solid var(--d-line); font-size: 16px; }
+html[data-design] .case-list li:before { top: 24px; width: 14px; background: var(--d-accent); }
+html[data-design="architecture"] .case-list li:before { transform: rotate(-45deg); }
+html[data-design="architecture"] .case-modules { gap: 40px 32px; }
+html[data-design="architecture"] .case-modules h3 { font-size: clamp(23px, 1.9vw, 32px); }
+html[data-design="obsidian"] :is(.case-modules, .product-feature-grid, .product-topic-grid, .scenario-grid) { gap: 1px; padding: 1px; background: none; }
+html[data-design="obsidian"] .case-modules > div { border: 0; padding: 26px 24px 30px; background: var(--d-surface); }
+html[data-design="obsidian"] .case-modules h3 { font-size: 20px; }
+html[data-design] .case-modules p { font-size: 15px; }
+
+html[data-design="obsidian"] :is(.case-modules > div, .product-feature-grid li, .product-topic-grid article, .scenario-grid > div, .work-grid > *, .portfolio-product-list > a, .solutions-hub .solution-row, .pricing-full .pricing-entry, .solution-prices .pricing-entry, .case-section .faq-item, .contact-channels > a, .service-area-group a, .city-solution-rows li, .case-facts > div) { box-shadow: 0 0 0 1px var(--d-line); }
+
+/* Work cards */
+html[data-design] .work-card-media { border-radius: 0; background: #e4e9f0; }
+html[data-design="architecture"] .work-card-media { overflow: visible; margin-bottom: 26px; background: #fff; box-shadow: 1px 1px 0 var(--d-edge), 2px 2px 0 var(--d-edge), 3px 3px 0 var(--d-edge), 4px 4px 0 var(--d-edge-deep), 5px 5px 0 var(--d-edge-deep), 26px 38px 50px -14px #1a223336; transition: transform .45s cubic-bezier(.22,1,.36,1); }
+html[data-design="architecture"] .work-card:hover .work-card-media { transform: translate(-5px, -7px); }
+html[data-design="architecture"] .work-card-media.work-card-phone { background: #dfe5ee; box-shadow: none; }
+html[data-design="architecture"] .work-card-title { font-size: clamp(27px, 2.3vw, 38px); }
+html[data-design="obsidian"] .work-grid { gap: 1px; padding: 1px; background: none; }
+html[data-design="obsidian"] .work-card { background: var(--d-surface); }
+html[data-design="obsidian"] .work-card-media { background: #1b212b; margin-bottom: 0; }
+html[data-design="obsidian"] .work-card-media img { transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+html[data-design="obsidian"] .work-card:hover .work-card-media img { transform: scale(1.035); }
+html[data-design="obsidian"] .work-card-copy { padding: 24px 24px 18px; }
+html[data-design] .work-card-placeholder { font-family: var(--d-display); color: #fff; background: #1f4fd8; font-size: clamp(24px, 2.4vw, 40px); padding: 20px; text-align: center; }
+html[data-design="obsidian"] .work-card-placeholder { background: linear-gradient(150deg, #263550, #131a26 65%); }
+html[data-design] .work-card-summary { font-size: 15px; }
+
+/* Lists of products and demos on /calismalar and /demolar */
+html[data-design="architecture"] .portfolio-product-list { border-color: var(--d-ink); }
+html[data-design="architecture"] .portfolio-product-list > a, html[data-design="architecture"] .portfolio-product-list > a.is-flagship { padding: 24px 0 26px; align-items: center; background: none; color: var(--d-ink); }
+html[data-design="architecture"] .portfolio-product-list > a > div { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 4px 48px; align-items: end; }
+html[data-design="architecture"] .portfolio-product-list .eyebrow { grid-column: 1 / -1; }
+html[data-design="architecture"] .portfolio-product-list h3 { margin: 0; font-size: clamp(34px, 4.7vw, 84px); line-height: .98; letter-spacing: -.04em; transition: transform .35s cubic-bezier(.22,1,.36,1); }
+html[data-design="architecture"] .portfolio-product-list .is-flagship h3 { padding-top: .12em; font-size: clamp(56px, 10vw, 180px); line-height: .88; color: var(--d-accent); }
+html[data-design="architecture"] .portfolio-product-list div > p:last-child, html[data-design="architecture"] .portfolio-product-list .is-flagship div > p:last-child { color: var(--d-muted); font-size: 15px; margin: 0; padding-bottom: .4em; }
+html[data-design="architecture"] .portfolio-product-list > a:hover { padding-inline: 0; }
+html[data-design="architecture"] .portfolio-product-list > a:hover h3 { transform: translateX(16px); color: var(--d-accent); }
+html[data-design="obsidian"] .portfolio-product-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; padding: 1px; border: 0; background: none; }
+html[data-design="obsidian"] .portfolio-product-list > a { padding: 24px 24px 30px; border: 0; background: var(--d-surface); transition: background .16s; }
+html[data-design="obsidian"] .portfolio-product-list > a.is-flagship { grid-column: 1 / -1; padding: 44px 32px; background: radial-gradient(70% 160% at 90% 100%, #24365c, #13171d); color: var(--d-ink); }
+html[data-design="obsidian"] .portfolio-product-list > a:hover { padding-inline: 24px; background-color: #1b212b; color: var(--d-ink); }
+html[data-design="obsidian"] .portfolio-product-list > a.is-flagship:hover { padding-inline: 32px; }
+html[data-design="obsidian"] .portfolio-product-list > a:hover svg { color: var(--d-accent); }
+html[data-design="obsidian"] .portfolio-product-list .is-flagship h3 { font-size: clamp(54px, 8vw, 140px); line-height: .9; letter-spacing: -.06em; }
+html[data-design="obsidian"] .portfolio-product-list h3 { font-size: clamp(24px, 2.1vw, 34px); }
+html[data-design] .portfolio-external { border: 0; border-top: 1px solid var(--d-ink); padding: 26px 0 0; background: none; }
+html[data-design="obsidian"] .portfolio-external { border-color: var(--d-line); }
+html[data-design] .portfolio-external h3 { font-size: clamp(28px, 3vw, 48px); line-height: 1.05; }
+
+/* /calismalar stories */
+html[data-design] .work-filter { border-color: var(--d-line); gap: 0 30px; padding-bottom: 0; }
+html[data-design] .work-filter > button, html[data-design] .work-filter > button[aria-pressed="true"] { padding: 14px 0 16px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--d-muted); font-size: 16px; margin-bottom: -1px; }
+html[data-design] .work-filter > button:hover { color: var(--d-ink); }
+html[data-design] .work-filter > button[aria-pressed="true"] { color: var(--d-ink); border-color: var(--d-accent); }
+html[data-design] .work-filter > button .work-filter-count, html[data-design] .work-filter > button[aria-pressed="true"] .work-filter-count { font-family: var(--d-mono); color: var(--d-muted); }
+html[data-design] .project-story, html[data-design] .project-story.story-1, html[data-design] .project-story.story-2 { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 32px clamp(32px, 4vw, 76px); align-items: end; padding-bottom: 0; border: 0; }
+html[data-design="architecture"] .project-story.story-1 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
+html[data-design="architecture"] .project-story.story-1 .hs-visual { order: 2; }
+html[data-design] .project-story .hs-visual { grid-area: auto; margin: 0; }
+html[data-design] .project-story .story-copy { padding: 0; }
+html[data-design="architecture"] .project-story .hs-plates { height: clamp(290px, 38vw, 700px); }
+html[data-design="architecture"] .work-page .stories-list { gap: clamp(76px, 8vw, 140px); }
+html[data-design="obsidian"] .work-page .stories-list { gap: 28px; }
+html[data-design="obsidian"] .project-story, html[data-design="obsidian"] .project-story.story-1, html[data-design="obsidian"] .project-story.story-2 { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 0; align-items: stretch; border: 1px solid var(--d-line); background: radial-gradient(60% 90% at 25% 100%, #182238, #0f1318); }
+html[data-design="obsidian"] .project-story .hs-visual { display: grid; align-items: center; overflow: hidden; }
+html[data-design="obsidian"] .project-story .hs-still { object-fit: contain; }
+html[data-design="obsidian"] .project-story .story-copy { padding: 34px 34px 28px; background: var(--d-surface); border-left: 1px solid var(--d-line); }
+html[data-design] .story-copy .story-title { max-width: none; font-size: clamp(30px, 2.9vw, 50px); line-height: 1.02; }
+html[data-design] .story-explanation > div > p:last-child { max-width: 52ch; font-size: 15px; }
+html[data-design] .project-name { font-size: 15px; }
+html[data-design] .story-features li { border-radius: 0; border-color: var(--d-line); }
+
+/* Solutions hub */
+html[data-design] .solutions-hub { padding-top: clamp(40px, 4vw, 72px); }
+html[data-design] .solutions-hub .solution-rows { border-top: 1px solid var(--d-line); }
+html[data-design] .solutions-hub .solution-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+html[data-design] .solutions-hub .solution-row h3 { font-size: clamp(32px, 3.7vw, 62px); line-height: 1; }
+html[data-design] .solutions-hub .solution-row-shot { border-radius: 0; background: none; }
+html[data-design="architecture"] .solutions-hub .solution-row-need { font: 400 clamp(23px, 1.9vw, 31px)/1.2 var(--d-display); }
+html[data-design="obsidian"] .solutions-hub .solution-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; padding: 1px; border: 0; background: none; }
+html[data-design="obsidian"] .solutions-hub .solution-row { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 24px; padding: 0 30px 34px; border: 0; background: #10141b; }
+html[data-design="obsidian"] .solutions-hub .solution-row-work { order: -1; margin-inline: -30px; }
+html[data-design="obsidian"] .solutions-hub .solution-row-work-copy { padding-inline: 30px; }
+html[data-design="obsidian"] .solutions-hub .solution-row-shot img:first-child { display: none; }
+html[data-design="obsidian"] .solutions-hub .solution-row-still { display: block; -webkit-mask: linear-gradient(#000 78%, transparent); mask: linear-gradient(#000 78%, transparent); }
+
+/* Prices */
+html[data-design] .pricing-amount, html[data-design] .pricing-copy > p, html[data-design] .pricing-disclaimer { color: var(--d-muted); }
+html[data-design] main .pricing-amount strong { font-family: var(--d-display); color: var(--d-ink); }
+html[data-design="architecture"] .pricing-full .pricing-amount strong, html[data-design="architecture"] .solution-prices .pricing-amount strong { font-weight: 400; font-size: clamp(38px, 4vw, 66px); letter-spacing: -.04em; line-height: 1; }
+html[data-design="obsidian"] .pricing-full .pricing-amount strong, html[data-design="obsidian"] .solution-prices .pricing-amount strong { font-weight: 600; font-size: clamp(32px, 3vw, 50px); letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
+html[data-design] .pricing-full .pricing-amount strong { margin-right: 6px; }
+html[data-design="architecture"] .pricing-entry { border-color: var(--d-ink); }
+html[data-design="obsidian"] :is(.pricing-full .pricing-catalog, .solution-prices) { gap: 1px; padding: 1px; background: none; }
+html[data-design="obsidian"] :is(.pricing-full, .solution-page) .pricing-entry { padding: 26px 28px; border: 0; background: var(--d-surface); }
+html[data-design="obsidian"] .pricing-full .pricing-entry:last-child:nth-child(odd) { grid-column: 1 / -1; }
+html[data-design] .pricing-bottom { border-color: var(--d-line); }
+html[data-design] .pricing-quote { color: var(--d-ink); }
+html[data-design] .pricing-contact h3 { font-size: clamp(32px, 3.6vw, 60px); line-height: 1; }
+
+/* Questions */
+html[data-design="architecture"] :is(.faq-item, .topic-faq details) summary { font: 400 clamp(21px, 1.7vw, 27px)/1.25 var(--d-display); }
+html[data-design="obsidian"] .case-section .faq-list { gap: 1px; padding: 1px; border: 0; background: none; }
+html[data-design="obsidian"] .case-section .faq-item { border: 0; background: var(--d-surface); padding-inline: 22px; }
+html[data-design] .topic-faq summary { min-height: 44px; cursor: pointer; }
+html[data-design] .solution-others a span { font-family: var(--d-display); font-size: clamp(26px, 2.6vw, 44px); line-height: 1.05; }
+
+/* Product pages below the opening */
+html[data-design] .product-overview { border-color: var(--d-line); }
+html[data-design="architecture"] .product-feature-grid { gap: 0 32px; padding: 0; background: none; }
+html[data-design="architecture"] .product-feature-grid li { min-height: 128px; padding: 16px 20px 26px 0; border-top: 1px solid var(--d-ink); background: none; font: 400 clamp(20px, 1.55vw, 25px)/1.2 var(--d-display); }
+html[data-design="obsidian"] .product-feature-grid li { background: var(--d-surface); min-height: 130px; padding: 22px; font-size: 16px; }
+html[data-design] .product-limit { color: var(--d-ink); border-left: 0; padding: 18px 22px; }
+html[data-design="architecture"] .product-limit { background: #e4e9f0; }
+html[data-design="architecture"] .product-gallery { background: #e4e9f0; }
+html[data-design="obsidian"] .product-gallery { background: #10141b; }
+html[data-design] .product-gallery-grid { gap: 48px 32px; }
+html[data-design] .product-gallery-grid img { border: 0; border-radius: 0; }
+html[data-design="architecture"] .product-gallery-grid img { box-shadow: 1px 1px 0 var(--d-edge), 2px 2px 0 var(--d-edge), 3px 3px 0 var(--d-edge-deep), 4px 4px 0 var(--d-edge-deep), 24px 34px 46px -14px #1a223336; }
+html[data-design="obsidian"] .product-gallery-grid img { border: 6px solid #050608; box-shadow: 0 0 0 1px #3a4350; }
+html[data-design] .product-gallery-grid figcaption { font-size: 13px; padding-top: 18px; }
+html[data-design="architecture"] .product-topic-grid { gap: 48px 32px; padding: 0; background: none; }
+html[data-design="architecture"] .product-topic-grid article { min-height: 0; padding: 18px 0 0; border-top: 1px solid var(--d-ink); background: none; }
+html[data-design="architecture"] .product-topic-grid h3 { font-size: clamp(27px, 2.4vw, 40px); }
+html[data-design="obsidian"] .product-topic-grid article { min-height: 0; background: var(--d-surface); }
+html[data-design="obsidian"] .product-topic-grid h3 { font-size: 25px; }
+html[data-design] .product-topic-grid article > p:not(.eyebrow) { font-size: 15px; }
+html[data-design="obsidian"] .scenario-grid > div { background: var(--d-surface); }
+html[data-design="architecture"] .scenario-grid { gap: 32px; padding: 0; background: none; }
+html[data-design="architecture"] .scenario-grid > div { padding: 24px; background: #e4e9f0; }
+html[data-design] .topic-content { grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); }
+html[data-design] .topic-main { max-width: 900px; }
+html[data-design="architecture"] .topic-main h2 { font-size: clamp(32px, 3.6vw, 60px); line-height: 1; letter-spacing: -.035em; }
+html[data-design="obsidian"] .topic-main h2 { font-size: clamp(28px, 2.8vw, 46px); line-height: 1.04; letter-spacing: -.045em; }
+html[data-design] .topic-aside { top: 100px; background: var(--d-surface); border-color: var(--d-line); }
+
+/* Closing calls */
+html[data-design="architecture"] :is(.product-final-cta, .case-cta) { background: var(--d-accent); color: #fff; }
+html[data-design="architecture"] .product-final-cta { background: #18181b; }
+html[data-design="obsidian"] :is(.product-final-cta, .case-cta) { background: #7aa7ff; color: #0b0d10; }
+html[data-design] :is(.product-final-cta, .case-cta) h2 { max-width: 14em; font-size: clamp(40px, 6vw, 108px); line-height: .93; letter-spacing: -.045em; text-wrap: balance; }
+html[data-design="architecture"] :is(.product-final-cta .wrap > p:not(.eyebrow), .case-cta p) { color: #fff; }
+html[data-design="architecture"] .product-final-cta .eyebrow { color: #c3c7ce; }
+html[data-design="architecture"] :is(.product-final-cta, .case-cta) .button { background: #fff; border-color: #fff; color: #18181b; }
+html[data-design="architecture"] :is(.product-final-cta, .case-cta) .button:hover { background: #18181b; border-color: #18181b; color: #fff; }
+html[data-design="architecture"] .product-final-cta .button:hover { background: var(--d-accent); border-color: var(--d-accent); }
+html[data-design="obsidian"] :is(.product-final-cta, .case-cta) :is(p, .eyebrow, .text-link), html[data-design="obsidian"] .product-final-cta .wrap > p:not(.eyebrow) { color: #0b0d10; }
+html[data-design="obsidian"] :is(.product-final-cta, .case-cta) .button { background: #0b0d10; border-color: #0b0d10; color: #edf0f5; }
+html[data-design="obsidian"] :is(.product-final-cta, .case-cta) .button:hover { background: #edf0f5; color: #0b0d10; }
+html[data-design] :is(.product-final-cta, .case-cta) .text-link:hover { text-decoration: underline; text-underline-offset: 6px; }
+html[data-design="architecture"] :is(.product-final-cta, .case-cta) :focus-visible { outline-color: #fff; }
+html[data-design="obsidian"] :is(.product-final-cta, .case-cta) :focus-visible { outline-color: #0b0d10; }
+
+/* Case study details */
+html[data-design] .case-part { border: 0; border-radius: 0; padding: 0; background: none; }
+html[data-design="obsidian"] .case-part { background: var(--d-surface); padding: 0 24px 26px; border: 1px solid var(--d-line); }
+html[data-design="obsidian"] .case-part-shot { margin-inline: -24px; }
+html[data-design] .case-part-shot { border-radius: 0; border: 0; }
+html[data-design] .case-shot .desktop-frame { border-radius: 2px; }
+html[data-design="obsidian"] .desktop-chrome { background: #1b212b; }
+html[data-design="obsidian"] .desktop-chrome i { background: #46505f; }
+
+/* Contact */
+html[data-design] .contact-layout { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 120px); padding-top: clamp(40px, 4vw, 70px); }
+html[data-design] .brief-form { border: 0; padding-top: 0; }
+html[data-design] .brief-form > h2, html[data-design] .contact-aside > h2 { max-width: none; font-size: clamp(28px, 2.7vw, 46px); line-height: 1.05; }
+html[data-design] :is(.form-field label, .type-legend, .optional-details > summary, .consent-row) { font-size: 14px; }
+html[data-design] .form-field label > span { font: 500 11px/1.4 var(--d-mono); color: var(--d-muted); }
+html[data-design] .brief-form :is(input:not([type="radio"], [type="checkbox"]), textarea) { border-radius: 0; font-size: 17px; color: var(--d-ink); }
+html[data-design="architecture"] .brief-form :is(input:not([type="radio"], [type="checkbox"]), textarea) { border: 0; border-bottom: 1px solid #767d88; background: none; padding-inline: 0; }
+html[data-design="architecture"] .brief-form :is(input:not([type="radio"], [type="checkbox"]), textarea):focus { outline: 0; border-bottom-color: var(--d-accent); box-shadow: 0 1px 0 var(--d-accent); }
+html[data-design="obsidian"] .brief-form { background: var(--d-surface); border: 1px solid var(--d-line); padding: clamp(20px, 2.6vw, 44px); }
+html[data-design="obsidian"] .brief-form :is(input:not([type="radio"], [type="checkbox"]), textarea) { border: 1px solid #707c92; background: #0b0d10; }
+html[data-design="obsidian"] .brief-form :is(input, textarea):focus { border-color: var(--d-accent); outline: 2px solid #7aa7ff40; }
+html[data-design] .brief-form textarea::placeholder { color: var(--d-muted); font-size: 15px; }
+html[data-design] .type-options label > span { border-radius: 0; border-color: #8a93a1; font-size: 14px; padding: 11px 15px; }
+html[data-design="obsidian"] .type-options label > span { border-color: #707c92; }
+html[data-design] .type-options input:checked + span { background: var(--d-accent); border-color: var(--d-accent); color: var(--d-on-accent); }
+html[data-design="obsidian"] .form-error { color: #ffb4a8; background: #2a1613; border-color: #5c2f28; }
+html[data-design] .form-error { border-radius: 0; font-size: 14px; }
+html[data-design] .contact-aside { padding-top: 0; }
+html[data-design] .contact-aside p { max-width: none; font-size: 15px; }
+html[data-design="architecture"] .contact-channels > a { border-color: var(--d-ink); padding: 18px 0; }
+html[data-design] .contact-channels span { font-family: var(--d-display); font-size: clamp(23px, 2vw, 34px); letter-spacing: -.025em; }
+html[data-design] .contact-channels small { font: 500 12px/1.5 var(--d-mono); }
+html[data-design="obsidian"] .contact-channels { gap: 1px; padding: 1px; background: none; }
+html[data-design="obsidian"] .contact-channels > a { border: 0; background: var(--d-surface); padding: 20px 24px; }
+html[data-design] .contact-channels > a:hover { color: var(--d-accent); }
+html[data-design] .contact-note { border-radius: 0; background: #e4e9f0; }
+html[data-design="obsidian"] .contact-note { background: #1b212b; }
+
+html[data-design="architecture"] .site-footer h2 { font-weight: 400; font-size: clamp(38px, 5vw, 88px); line-height: .98; letter-spacing: -.035em; }
+html[data-design="obsidian"] .site-footer h2 { font-weight: 600; font-size: clamp(34px, 4.4vw, 76px); line-height: .98; letter-spacing: -.05em; }
+
+/* Legal, service areas, cities */
+html[data-design] main .legal-content { width: min(860px, 100% - 2 * var(--gutter)); margin-inline: auto; padding-top: clamp(40px, 4.6vw, 80px); }
+html[data-design] .legal-content h2 { font-size: clamp(26px, 2.3vw, 38px); line-height: 1.1; }
+html[data-design] .legal-content p { font-size: 17px; line-height: 1.65; }
+html[data-design] .service-area-group h3 { font: 500 12px/1.5 var(--d-mono); letter-spacing: 0; color: var(--d-accent); }
+html[data-design] .service-area-name { font-family: var(--d-display); }
+html[data-design="architecture"] .service-area-name { font-size: clamp(34px, 3.8vw, 66px); font-weight: 400; letter-spacing: -.04em; line-height: 1; }
+html[data-design="obsidian"] .service-area-group ul { gap: 1px; padding: 1px; background: none; }
+html[data-design="obsidian"] .service-area-group a { padding: 22px 24px 26px; border: 0; background: var(--d-surface); align-content: start; }
+html[data-design="obsidian"] .service-area-group a:hover { background: #1b212b; }
+html[data-design="obsidian"] .service-area-name { font-size: 26px; font-weight: 600; }
+html[data-design] .service-area-summary { font-size: 15px; }
+html[data-design="obsidian"] .city-solution-rows { gap: 1px; padding: 1px; background: none; }
+html[data-design="obsidian"] .city-solution-rows li { border: 0; padding: 26px; background: var(--d-surface); }
+html[data-design="architecture"] .city-solution-rows h3 { font-size: clamp(28px, 2.5vw, 42px); }
+html[data-design] .city-work-media { border: 0; border-radius: 0; }
+
+/* ---------- Smaller screens ---------- */
+@media (max-width: 1199px) {
+  html[data-design] { --gutter: 20px; }
+  html[data-design="obsidian"] .portfolio-product-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-design] .case-section { grid-template-columns: minmax(0, 1fr); }
+  html[data-design] .topic-content { grid-template-columns: minmax(0, 1fr); }
+  html[data-design] .topic-aside { position: static; }
+}
+@media (max-width: 999px) {
+  html[data-design] .page-intro { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  html[data-design] .page-intro .eyebrow { margin-bottom: 0; }
+  html[data-design] .page-intro .intro-description { grid-column: 1; max-width: 40em; }
+  html[data-design] .project-story:is(.story-0, .story-1, .story-2) { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  html[data-design="architecture"] .project-story.story-1 .hs-visual { order: 0; }
+  html[data-design="obsidian"] .project-story .story-copy { border-left: 0; border-top: 1px solid var(--d-line); }
+  html[data-design] .contact-layout { grid-template-columns: minmax(0, 1fr); }
+  /* Direct channels come before the form when the page is one column. */
+  html[data-design] .contact-aside { order: -1; }
+  html[data-design] .product-hero-copy { grid-template-columns: minmax(0, 1fr); }
+  html[data-design="architecture"] .portfolio-product-list > a > div { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  html[data-design] .solutions-hub .solution-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  html[data-design] .solutions-hub .solution-row-intro { grid-column: 1 / -1; }
+}
+@media (max-width: 767px) {
+  html[data-design="obsidian"] .portfolio-product-list, html[data-design="obsidian"] .solutions-hub .solution-rows, html[data-design] .solutions-hub .solution-row { grid-template-columns: minmax(0, 1fr); }
+  html[data-design="architecture"] .product-hero .hs-plates { --ph: 74vw; margin-top: 0; }
+  html[data-design="architecture"] .product-hero .hs-plates.is-phones { --ph: 118vw; }
+  html[data-design="architecture"] .product-hero .hs-plate:first-child:not(.is-tall) { left: 0; width: min(88%, var(--ph) * .84 * var(--r)); }
+  html[data-design="architecture"] .product-hero .hs-plate + .hs-plate:not(.is-tall) { width: 52%; right: 4%; }
+  html[data-design="architecture"] main .hs-plates.is-phones .hs-plate { height: 78%; }
+  html[data-design="architecture"] main .hs-plates.is-phones.is-1 .hs-plate { height: 94%; }
+  html[data-design="architecture"] :is(.case-hero, .topic-hero, .case-stage) .hs-plates { --ph: 66vw; }
+  html[data-design="architecture"] .project-story .hs-plates { height: 68vw; }
+  html[data-design="obsidian"] .product-hero .hs-visual { margin-top: -10px; }
+  html[data-design="obsidian"] main .hs-still { width: 126%; max-width: none; margin-left: -13%; }
+  html[data-design="obsidian"] .product-hero-copy { margin-top: 0; }
+  html[data-design="obsidian"] .product-hero-copy > * { padding: 20px; }
+  html[data-design] .is-demo .product-media { height: 124vw; margin-top: 24px; }
+  html[data-design="obsidian"] .project-story .story-copy { padding: 24px 20px; }
+  html[data-design="architecture"] .product-feature-grid li { min-height: 0; padding-bottom: 20px; }
+  html[data-design="obsidian"] .product-feature-grid li { min-height: 0; padding-block: 18px; }
+  html[data-design="architecture"] main .hs-plates.is-phones .hs-plate { left: calc(50% + (var(--i) - 1) * 27%); }
+  html[data-design="architecture"] main .hs-plates.is-phones.is-1 .hs-plate { left: 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-design] main * { transition: none !important; animation: none !important; }
+}

@@ -3,6 +3,7 @@ import { Link } from "@/config/navigation";
 import type { Locale } from "@/config/i18n";
 import { demos, type Demo, type DemoKind } from "@/content/demos";
 import { PageIntro } from "./PageIntro";
+import { nameLength } from "@/components/design/SceneVisual";
 import { Arrow } from "./Arrow";
 
 type DemoLocale = "tr" | "en";
@@ -122,19 +123,10 @@ export function DemoDetailView({ locale, demo }: { locale: Locale; demo: Demo })
         <span aria-hidden="true">/</span>
         <span aria-current="page">{d.title}</span>
       </nav>
-      <header className="product-hero wrap">
-        <div className="product-hero-copy">
+      <header className={`product-hero is-demo wrap ${media ? "" : "is-type"}`}>
+        <div className="product-hero-title">
           <p className="eyebrow">{c.kind[demo.kind]}{d.subtitle ? ` · ${d.subtitle}` : ""}</p>
-          <h1>{d.title}</h1>
-          <p className="product-lead">{d.summary}</p>
-          <div className="product-actions">
-            <a className="button" href={demo.liveUrl} target="_blank" rel="noopener noreferrer">
-              {demo.kind === "demo" ? c.open : c.openProject}
-              <Arrow diagonal />
-            </a>
-            <Link className="text-link" href="/demos">{c.all}</Link>
-          </div>
-          <p className="product-status">{c.notice[demo.kind]}</p>
+          <h1 style={nameLength(d.title)}>{d.title}</h1>
         </div>
         {media && (
           <figure className={`product-media ${media.height > media.width ? "is-portrait" : "is-landscape"}`}>
@@ -148,6 +140,17 @@ export function DemoDetailView({ locale, demo }: { locale: Locale; demo: Demo })
             />
           </figure>
         )}
+        <div className="product-hero-copy">
+          <p className="product-lead">{d.summary}</p>
+          <div className="product-actions">
+            <a className="button" href={demo.liveUrl} target="_blank" rel="noopener noreferrer">
+              {demo.kind === "demo" ? c.open : c.openProject}
+              <Arrow diagonal />
+            </a>
+            <Link className="text-link" href="/demos">{c.all}</Link>
+          </div>
+          <p className="product-status">{c.notice[demo.kind]}</p>
+        </div>
       </header>
 
       <section className="section wrap product-overview" aria-labelledby="demo-overview-title">

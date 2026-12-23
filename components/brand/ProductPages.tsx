@@ -3,6 +3,8 @@ import { Link } from "@/config/navigation";
 import type { Product, SeoTopic } from "@/content/products";
 import { GOOGLE_PLAY_DEVELOPER_URL, products } from "@/content/products";
 import { portfolioCopy } from "@/content/portfolio-copy";
+import { productScenes } from "@/content/home-visuals";
+import { SceneVisual, nameLength } from "@/components/design/SceneVisual";
 import { Arrow } from "./Arrow";
 
 function ProductLinkButton({ link, primary = false }: { link: Product["links"][number]; primary?: boolean }) {
@@ -39,21 +41,10 @@ function ProductBreadcrumb({ product, entry }: { product: Product; entry?: SeoTo
   );
 }
 
-function ProductMedia({ product, image = 0, priority = false }: { product: Product; image?: number; priority?: boolean }) {
-  const media = product.images[image] ?? product.images[0];
-  if (!media) return null;
-  return (
-    <figure className={`product-media ${media.height > media.width ? "is-portrait" : "is-landscape"}`}>
-      <Image
-        src={media.src}
-        alt={media.alt}
-        width={media.width}
-        height={media.height}
-        sizes={media.height > media.width ? "(max-width: 767px) 88vw, 520px" : "(max-width: 767px) 92vw, 1100px"}
-        priority={priority}
-      />
-    </figure>
-  );
+/** Products without a public screen open with type alone. */
+function ProductScene({ product }: { product: Product }) {
+  const scene = productScenes[product.id];
+  return scene ? <SceneVisual scene={scene} alt={product.images[0]?.alt ?? product.name} /> : null;
 }
 
 export function ProductHubView({ product }: { product: Product }) {
@@ -61,17 +52,19 @@ export function ProductHubView({ product }: { product: Product }) {
   return (
     <main className="product-page">
       <ProductBreadcrumb product={product} />
-      <header className="product-hero wrap">
-        <div className="product-hero-copy">
+      <header className={`product-hero wrap ${productScenes[product.id] ? "" : "is-type"}`}>
+        <div className="product-hero-title">
           <p className="eyebrow">{product.category}</p>
-          <h1>{product.name}</h1>
+          <h1 style={nameLength(product.name)}>{product.name}</h1>
+        </div>
+        <ProductScene product={product} />
+        <div className="product-hero-copy">
           <p className="product-lead">{product.summary}</p>
           <div className="product-actions">
             {product.links.map((link, index) => <ProductLinkButton key={link.url} link={link} primary={index === 0} />)}
           </div>
           <p className="product-status"><span>{product.status}</span>{product.audience}</p>
         </div>
-        <ProductMedia product={product} priority />
       </header>
 
       <section className="section wrap product-overview" aria-labelledby="product-overview-title">
@@ -172,7 +165,7 @@ export function ProductTopicView({ product, entry }: { product: Product; entry: 
             {product.links[0] && <ProductLinkButton link={product.links[0]} />}
           </div>
         </div>
-        <ProductMedia product={product} image={entry.image} priority />
+        <ProductScene product={product} />
       </header>
 
       <article className="topic-content wrap">

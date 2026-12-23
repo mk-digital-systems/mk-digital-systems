@@ -9,6 +9,8 @@ import type { CaseScreen } from "@/content/case-studies/media";
 import { whatsappInquiry } from "@/lib/contact-config";
 import { briefTypeForService } from "@/content/brief";
 import { getSolutionsCopy, isSolutionId, solutionRoutes } from "@/content/solutions";
+import { storyVisuals } from "@/content/home-visuals";
+import { SceneVisual } from "@/components/design/SceneVisual";
 import { projectLinks } from "./ProjectStory";
 import { WorkCard } from "./WorkCard";
 import { Arrow } from "./Arrow";
@@ -27,8 +29,8 @@ export function CaseStudy({ id, locale, c }: { id: ProjectId; locale: Locale; c:
   const name = story.name ?? project.name;
   const labels = c.caseStudy;
   const screens = caseStudyScreens(id);
-  const heroDesktop = screens.find((s) => s.frame === "desktop");
-  const heroPhone = screens.find((s) => s.frame === "phone" && s.part === heroDesktop?.part);
+  const scene = storyVisuals[id];
+  const heroScreen = screens.find((s) => s.featured);
   // Related solutions: the solution pages of the project's service families.
   const solutionPages = getSolutionsCopy(locale);
   const solutions = project.services.filter(isSolutionId).map((s) => ({
@@ -82,38 +84,9 @@ export function CaseStudy({ id, locale, c }: { id: ProjectId; locale: Locale; c:
         </dl>
       </header>
 
-      {heroDesktop && (
+      {scene && (
         <div className="case-stage wrap">
-          <div className="case-stage-inner">
-            <div className="compose-desktop-phone">
-              <div className="desktop-frame">
-                <div className="desktop-chrome" aria-hidden="true">
-                  <i />
-                  <i />
-                  <i />
-                </div>
-                <Image
-                  src={heroDesktop.src}
-                  alt={alt(heroDesktop)}
-                  width={heroDesktop.width}
-                  height={heroDesktop.height}
-                  sizes="(max-width: 767px) 92vw, 1100px"
-                  priority
-                />
-              </div>
-              {heroPhone && (
-                <div className="phone-frame phone-side">
-                  <Image
-                    src={heroPhone.src}
-                    alt={alt(heroPhone)}
-                    width={heroPhone.width}
-                    height={heroPhone.height}
-                    sizes="(max-width: 767px) 30vw, 240px"
-                  />
-                </div>
-              )}
-            </div>
-          </div>
+          <SceneVisual scene={scene} alt={heroScreen ? alt(heroScreen) : name} />
         </div>
       )}
 
