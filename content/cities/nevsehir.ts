@@ -129,7 +129,7 @@ export const nevsehir: CityPage = {
   },
   sources: [
     { label: "Nevşehir Valiliği: Ekonomik Yapı", url: "https://www.nevsehir.gov.tr/kurumlar/nevsehir.gov.tr/ilimizrehber/2018yeni/ekonomik.pdf" },
-    { label: "Nevşehir Valiliği: UNESCO Dünya Kültür Mirasında Kapadokya", url: "http://www.nevsehir.gov.tr/unesco-dunya-kultur-mirasinda-yer-alan-essiz-doganin-adresi-kapadokyayi-kesfet" },
+    { label: "Nevşehir Valiliği: Kapadokya", url: "https://www.nevsehir.gov.tr/nevsehir-kapadokya" },
     { label: "Ahiler Kalkınma Ajansı: Nevşehir Kapadokya Turizm Yatırım Olanakları Raporu", url: "https://www.ahika.gov.tr/dokuman-merkezi/sektor-raporlari/nevsehir-kapadokya-turizm-yatirim-olanaklari-raporu" },
   ],
 };

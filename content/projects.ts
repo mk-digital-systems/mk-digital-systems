@@ -50,7 +50,7 @@ export const projects: Project[] = [
     cardType: "system", scene: "blue", media: { src: "/cases/adisyon-mobile-tables.webp", frame: "phone" },
     links: [{ kind: "app", url: "https://play.google.com/store/apps/details?id=com.mkdigitalsystems.adisyon" }],
     parts: [
-      { id: "web", status: "live-demo", links: [{ kind: "demo", url: "https://adisyonn.vercel.app" }] },
+      { id: "web", status: "live-demo", links: [{ kind: "demo", url: "https://adisyon-app-umber.vercel.app" }] },
       { id: "mobile", status: "live-demo", links: [{ kind: "app", url: "https://play.google.com/store/apps/details?id=com.mkdigitalsystems.adisyon" }] },
     ],
     caseStudy: true,
