@@ -103,7 +103,7 @@ html[data-design="architecture"] .dh-head { grid-area: 1 / 1; }
 html[data-design="architecture"] .dh-eyebrow { color: var(--d-muted); margin-bottom: clamp(20px, 2.6vw, 44px); }
 html[data-design="architecture"] .dh h1 { font-size: min(10.6vw, 200px); line-height: .88; letter-spacing: -.045em; font-weight: 400; font-optical-sizing: auto; }
 html[data-design="architecture"] .dh h1 > span { text-align: right; color: var(--d-accent); }
-html[data-design="architecture"] .dh-copy { grid-area: 2 / 1; max-width: 300px; z-index: 3; margin-top: 26px; justify-self: start; }
+html[data-design="architecture"] .dh-copy { grid-area: 2 / 1; max-width: 300px; z-index: 3; margin-top: 26px; place-self: start; }
 html[data-design="architecture"] .ds { grid-area: 2 / 1; min-width: 0; }
 .as { --x: 0; --y: 0; --open: 1; --h: clamp(300px, 27.5vw, 480px); position: relative; height: calc(var(--h) * 1.5); margin-inline: -32px; }
 .as-scene { position: absolute; inset: 0; perspective: 2100px; perspective-origin: 50% 32%; display: grid; place-items: center; }
