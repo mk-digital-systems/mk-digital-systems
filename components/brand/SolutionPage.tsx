@@ -16,6 +16,8 @@ import {
   type SolutionId,
 } from "@/content/solutions";
 import { whatsappInquiry } from "@/lib/contact-config";
+import { solutionScenes } from "@/content/home-visuals";
+import { SceneVisual } from "@/components/design/SceneVisual";
 import { WorkCard } from "./WorkCard";
 import { Arrow } from "./Arrow";
 
@@ -80,6 +82,7 @@ export function SolutionPage({ id, locale, c }: { id: SolutionId; locale: Locale
             <Arrow />
           </a>
         </div>
+        <SceneVisual scene={solutionScenes[id]} alt="" />
       </header>
 
       <section className="case-section wrap" aria-labelledby="solution-needs">

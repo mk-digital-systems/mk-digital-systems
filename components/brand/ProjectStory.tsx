@@ -4,6 +4,8 @@ import type { Project, ProjectLink } from "@/content/projects";
 import { getProjectCopy } from "@/content/project-copy";
 import { getCaseStudy } from "@/content/case-studies";
 import type { SiteContent } from "@/content/site";
+import { storyVisuals } from "@/content/home-visuals";
+import { SceneVisual } from "@/components/design/SceneVisual";
 import { ProjectScene } from "./ProjectScene";
 import { Arrow } from "./Arrow";
 import { whatsappInquiry } from "@/lib/contact-config";
@@ -49,6 +51,7 @@ export function ProjectStory({
   const story = alt ? { ...projectCopy, alt } : projectCopy;
   const name = story.name || project.name;
   const links = projectLinks(project, locale, copy.linkLabels);
+  const visual = storyVisuals[project.id];
   const shown = full ? links : links.slice(0, 1);
   const hasCase = !!caseLabel && !!getCaseStudy(locale, project.id);
   const caseHref = { pathname: "/work/[slug]" as const, params: { slug: project.id } };
@@ -57,7 +60,11 @@ export function ProjectStory({
       id={project.id}
       className={`project-story story-${index % 3} ${full ? "story-full" : ""}`}
     >
-      <ProjectScene project={project} story={story} diagramLabel={copy.diagram} />
+      {visual ? (
+        <SceneVisual scene={visual} alt={story.alt ?? name} />
+      ) : (
+        <ProjectScene project={project} story={story} diagramLabel={copy.diagram} />
+      )}
       <div className="story-copy">
         <div className="story-meta">
           <span className="eyebrow">{story.industry}</span>
