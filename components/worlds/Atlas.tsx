@@ -1,11 +1,12 @@
 "use client";
 import Image from "next/image";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Link } from "@/config/navigation";
 import { Arrow } from "@/components/brand/Arrow";
 import type { WorldProduct } from "./data";
-import { coast, distance, islandOf, islands, mapArea, nearestIsland, sections, tour, type Island } from "./places";
+import { coast, distance, islandOf, islands, mapArea, nearestIsland, type Island } from "./places";
 import { CtaText, FaqList, FounderText, ResourceList, SiteInfo, SolutionText, WorksText } from "./Sections";
+import { reportFlight, type Quad } from "./lens";
 import { calm, menuOpen, type WorldProps } from "./Worlds";
 
 type Cam = { x: number; y: number; s: number; rx: number; rz: number; ox: number; oy: number };
@@ -16,7 +17,7 @@ function view(stop: string, w: number, h: number, compact: boolean): Cam {
   if (stop === "start")
     return compact
       ? { x: 40, y: 330, s: Math.min(w / 3350, h / 1500), rx: 42, rz: -8, ox: 0, oy: 24 }
-      : { x: 560, y: 330, s: Math.min(w / 5000, h / 3000), rx: 46, rz: -9, ox: w * 0.075, oy: 6 };
+      : { x: 560, y: 330, s: Math.min(w / 5000, h / 3000), rx: 46, rz: -9, ox: w * 0.075, oy: -h * 0.03 };
   const i = islandOf.get(stop)!;
   const room = compact ? { w: w * 0.94, h: h * 0.8 } : { w: w - PANEL - 110, h: h - 190 };
   const ox = compact ? 0 : -(PANEL + 20) / 2;
@@ -106,13 +107,12 @@ function Tower({ left, width, tall, label, picked, onPick }: { left: number; wid
   );
 }
 
-export function Atlas({ data, start, onTravel, onStop }: WorldProps) {
+export const Atlas = memo(function Atlas({ data, start, settled, onStop, handle }: WorldProps) {
   const { ui } = data;
   const byProduct = useMemo(() => new Map<string, WorldProduct>(data.products.map((p) => [p.id, p])), [data]);
-  const order = useMemo(() => tour.filter((id) => id === "start" || sections.has(id) || byProduct.has(id)), [byProduct]);
+  const order = useMemo(() => data.places.map((p) => p.id), [data]);
   const shown = useMemo(() => islands.filter((i) => order.includes(i.id)), [order]);
-  const labels: Record<string, string> = { start: "MK Atlas", calismalar: ui.works, cozumler: data.nav.solutions, fiyatlar: ui.prices, surec: ui.process, kaynaklar: data.resources.label, kurucu: ui.founder, sorular: ui.questions, iletisim: data.nav.contact };
-  const nameOf = (id: string) => byProduct.get(id)?.name ?? labels[id];
+  const nameOf = (id: string) => data.places.find((p) => p.id === id)!.name;
   const seas = [
     { name: data.solutions.items[2].name, x: 1960, y: 1190 },
     { name: data.solutions.items[3].name, x: -1500, y: 1560 },
@@ -122,13 +122,11 @@ export function Atlas({ data, start, onTravel, onStop }: WorldProps) {
   const [free, setFree] = useState(false);
   const [compact, setCompact] = useState(false);
   const [tower, setTower] = useState(data.pricing.items[0].id);
-  const [lens, setLens] = useState<string | null>(null);
   const stage = useRef<HTMLDivElement>(null);
   const world = useRef<HTMLDivElement>(null);
   const cards = useRef<HTMLDivElement>(null);
-  const finder = useRef<HTMLButtonElement>(null);
   const cam = useRef<Cam | null>(null);
-  const flight = useRef<{ from: Cam; to: Cam; t0: number; ms: number } | null>(null);
+  const flight = useRef<{ from: Cam; to: Cam; t0: number; ms: number; n: number } | null>(null);
   const tilt = useRef({ x: 0, y: 0, tx: 0, ty: 0 });
   const glide = useRef({ x: 0, y: 0 });
   const frame = useRef(0);
@@ -151,6 +149,7 @@ export function Atlas({ data, start, onTravel, onStop }: WorldProps) {
     let more = false;
     const f = flight.current;
     if (f) {
+      f.n++;
       const t = Math.min(1, Math.max(0, (now - f.t0) / f.ms));
       const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
       for (const k of keys) c[k] = f.from[k] + (f.to[k] - f.from[k]) * e;
@@ -158,7 +157,10 @@ export function Atlas({ data, start, onTravel, onStop }: WorldProps) {
       const far = Math.hypot(f.to.x - f.from.x, f.to.y - f.from.y);
       c.s *= 1 - Math.sin(Math.PI * e) * Math.min(0.42, far / 5200);
       if (t < 1) more = true;
-      else flight.current = null;
+      else {
+        if (f.ms > 900) reportFlight(f.n, f.ms);
+        flight.current = null;
+      }
     }
     const g = glide.current;
     if (!drag.current && Math.abs(g.x) + Math.abs(g.y) > 0.3) {
@@ -168,11 +170,13 @@ export function Atlas({ data, start, onTravel, onStop }: WorldProps) {
       // Let go over open water: drift to the nearest island, so nobody is left at sea.
       handled.current = false;
       const near = nearestIsland(shown, c.x, c.y);
+      // The tour, the compass and the address go on from the island the visitor stopped at.
+      if (near.id !== current.current) { current.current = near.id; setStop(near.id); onStop(near.id); }
       const reach = (Math.min(stage.current!.clientWidth, stage.current!.clientHeight) / c.s) * 0.22;
       const away = distance(near, c.x, c.y);
       if (away > reach) {
         const k = calm() ? 1 : (away - reach) / Math.hypot(near.x - c.x, near.y - c.y);
-        flight.current = { from: { ...c }, to: { ...c, x: c.x + (near.x - c.x) * Math.min(1, k * 1.15), y: c.y + (near.y - c.y) * Math.min(1, k * 1.15) }, t0: now, ms: calm() ? 1 : 600 };
+        flight.current = { from: { ...c }, to: { ...c, x: c.x + (near.x - c.x) * Math.min(1, k * 1.15), y: c.y + (near.y - c.y) * Math.min(1, k * 1.15) }, t0: now, ms: calm() ? 1 : 600, n: 0 };
         more = true;
       }
     }
@@ -183,7 +187,7 @@ export function Atlas({ data, start, onTravel, onStop }: WorldProps) {
     // In flight the browser moves finished pictures; at rest it draws them sharp again.
     world.current.classList.toggle("is-moving", more);
     if (more) frame.current = requestAnimationFrame(tick);
-  }, [pan, shown]);
+  }, [pan, shown, onStop]);
   const wake = useCallback(() => {
     if (!frame.current) frame.current = requestAnimationFrame(tick);
   }, [tick]);
@@ -201,7 +205,7 @@ export function Atlas({ data, start, onTravel, onStop }: WorldProps) {
     if (!cam.current || calm() || ms === 0) {
       cam.current = target;
       flight.current = null;
-    } else flight.current = { from: { ...cam.current }, to: target, t0: performance.now(), ms };
+    } else flight.current = { from: { ...cam.current }, to: target, t0: performance.now(), ms, n: 0 };
     wake();
   }, [wake, onStop]);
 
@@ -223,10 +227,12 @@ export function Atlas({ data, start, onTravel, onStop }: WorldProps) {
     const small = window.innerWidth < 900;
     setCompact(small);
     const first = view(current.current, box.clientWidth, box.clientHeight, small);
-    cam.current = calm() ? first : { ...first, s: first.s * 0.62, rx: 8, rz: first.rz + 16 };
-    if (calm()) wake();
+    const still = calm() || settled;
+    cam.current = still ? first : { ...first, s: first.s * 0.62, rx: 8, rz: first.rz + 16 };
+    // Coming from Kadraj the camera already stands here: draw at once, the move needs the picture.
+    if (still) tick(performance.now());
     else {
-      flight.current = { from: { ...cam.current }, to: first, t0: performance.now() + 60, ms: 1700 };
+      flight.current = { from: { ...cam.current }, to: first, t0: performance.now() + 60, ms: 1700, n: 0 };
       wake();
     }
     const resize = () => {
@@ -245,7 +251,7 @@ export function Atlas({ data, start, onTravel, onStop }: WorldProps) {
       cancelAnimationFrame(frame.current);
       frame.current = 0;
     };
-  }, [fly, wake, order]);
+  }, [fly, wake, tick, settled, order]);
 
   // Wheel travels from place to place; Ctrl/pinch zooms.
   useEffect(() => {
@@ -397,29 +403,35 @@ export function Atlas({ data, start, onTravel, onStop }: WorldProps) {
   };
   const zoom = (by: number) => {
     const c = cam.current!;
-    flight.current = { from: { ...c }, to: { ...c, s: scaled(by) }, t0: performance.now(), ms: 350 };
+    flight.current = { from: { ...c }, to: { ...c, s: scaled(by) }, t0: performance.now(), ms: 350, n: 0 };
     wake();
   };
 
-  // The viewfinder: click it, or carry it over an island and let go.
-  const carry = useRef<{ x: number; y: number; moved: boolean } | null>(null);
-  const under = (x: number, y: number) => {
-    for (const el of document.elementsFromPoint(x, y)) {
-      const id = el.closest<HTMLElement>("[data-island]")?.dataset.island;
-      if (id && byProduct.has(id)) return id;
-    }
-    return null;
-  };
-  const shoot = (id: string) => {
-    const box = finder.current!.querySelector(".vf-glass")!.getBoundingClientRect();
-    onTravel(id, { left: box.left, top: box.top, width: box.width, height: box.height });
-  };
-  const seen = byProduct.get(lens ?? stop);
-  const lensStill = seen?.still?.src ?? "/hero/mavi-kadraj-photo.webp";
+  // Where the part of the island that fills the screen in close-up lies on the screen now.
+  useImperativeHandle(handle, () => ({
+    go: (to) => fly(to),
+    quad: () => {
+      const box = stage.current?.getBoundingClientRect();
+      if (!box || !world.current?.style.transform) return null;
+      const w = window.innerWidth, h = window.innerHeight;
+      const i = islandOf.get(current.current);
+      const c = i ?? { x: 560, y: 330, w: 2400, h: 1500, d: 0 };
+      const half = Math.min(c.w, (c.h * w) / h) / 2;
+      const m = new DOMMatrix(world.current.style.transform);
+      const points = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => {
+        const p = m.transformPoint(new DOMPoint(c.x + a * half, c.y + (b * half * h) / w, c.d));
+        const depth = 1 - p.z / 2400;
+        return { depth, at: [box.left + box.width / 2 + p.x / depth, box.top + box.height / 2 + p.y / depth] as [number, number] };
+      });
+      const x = points.reduce((sum, p) => sum + p.at[0], 0) / 4, y = points.reduce((sum, p) => sum + p.at[1], 0) / 4;
+      if (points.some((p) => p.depth < 0.2) || x < 0 || y < 0 || x > w || y > h) return null;
+      return points.map((p) => p.at) satisfies Quad;
+    },
+  }), [fly]);
   const price = data.pricing.items.find((i) => i.id === tower)!;
 
   return (
-    <div className={`world at ${start === "start" ? "is-intro" : ""} ${free ? "is-free" : ""}`} data-stop={stop}>
+    <div className={`world at ${start === "start" && !settled ? "is-intro" : ""} ${free ? "is-free" : ""}`} data-stop={stop}>
       <div className="at-stage" ref={stage} onPointerDown={down} onPointerMove={dragging} onPointerUp={up} onPointerCancel={up}>
         <div className="at-world" ref={world}>
           <Ground />
@@ -441,7 +453,7 @@ export function Atlas({ data, start, onTravel, onStop }: WorldProps) {
                 tabIndex={compact ? -1 : 0}
                 aria-label={label}
                 aria-current={stop === i.id ? "true" : undefined}
-                className={`at-island at-${i.id} ${stop === i.id && !free ? "is-on" : ""} ${lens === i.id ? "is-aimed" : ""}`}
+                className={`at-island at-${i.id} ${stop === i.id && !free ? "is-on" : ""}`}
                 style={{ left: i.x - i.w / 2, top: i.y - i.h / 2, width: i.w, height: i.h, "--d": `${i.d}px`, "--top": i.top, "--side": i.side, "--ink": i.ink, "--wait": `${200 + n * 55}ms` } as CSSProperties}
                 onClick={() => { if (!drag.current || drag.current.moved < 8) fly(i.id); }}
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fly(i.id); } }}
@@ -583,35 +595,6 @@ export function Atlas({ data, start, onTravel, onStop }: WorldProps) {
           <button type="button" className="at-zoom" aria-label={ui.zoomIn} onClick={() => zoom(1.35)}>+</button>
         </div>
       </div>
-
-      <button
-        ref={finder}
-        type="button"
-        className="vf"
-        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); carry.current = { x: e.clientX, y: e.clientY, moved: false }; }}
-        onPointerMove={(e) => {
-          const c = carry.current;
-          if (!c) return;
-          const dx = e.clientX - c.x, dy = e.clientY - c.y;
-          if (!c.moved && Math.hypot(dx, dy) < 6) return;
-          c.moved = true;
-          e.currentTarget.style.translate = `${dx}px ${dy}px`;
-          e.currentTarget.classList.add("is-carried");
-          const box = e.currentTarget.querySelector(".vf-glass")!.getBoundingClientRect();
-          setLens(under(box.left + box.width / 2, box.top + box.height / 2));
-        }}
-        onPointerUp={(e) => {
-          if (carry.current?.moved && lens) shoot(lens);
-          e.currentTarget.classList.remove("is-carried");
-          e.currentTarget.style.translate = "";
-          setLens(null);
-          window.setTimeout(() => (carry.current = null), 0);
-        }}
-        onClick={() => { if (!carry.current?.moved) shoot(stop); }}
-      >
-        <span className="vf-glass"><Image src={lensStill} alt="" fill sizes="260px" draggable={false} /></span>
-        <span className="vf-text">{ui.toKadraj}</span>
-      </button>
     </div>
   );
-}
+});

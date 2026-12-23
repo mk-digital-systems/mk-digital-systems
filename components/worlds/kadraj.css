@@ -170,20 +170,13 @@ html[data-design] .kd-process-head h2 { font-size: min(6vw, 11vh); line-height: 
 .kd-frame { position: absolute; inset: 76px 14px 98px; pointer-events: none; --l: 2px; --c: rgba(238,245,251,.75); background: linear-gradient(var(--c) 0 0) 0 0/30px var(--l), linear-gradient(var(--c) 0 0) 0 0/var(--l) 30px, linear-gradient(var(--c) 0 0) 100% 0/30px var(--l), linear-gradient(var(--c) 0 0) 100% 0/var(--l) 30px, linear-gradient(var(--c) 0 0) 0 100%/30px var(--l), linear-gradient(var(--c) 0 0) 0 100%/var(--l) 30px, linear-gradient(var(--c) 0 0) 100% 100%/30px var(--l), linear-gradient(var(--c) 0 0) 100% 100%/var(--l) 30px; background-repeat: no-repeat; }
 
 /* The reel: scenes as frames, the playhead shows where the film is */
-.kd-reel { position: fixed; z-index: 41; left: 14px; right: 196px; bottom: 14px; height: 66px; display: flex; gap: 3px; background: #02060b; padding: 5px; }
+.kd-reel { position: fixed; z-index: 41; left: 224px; right: 14px; bottom: 14px; height: 66px; display: flex; gap: 3px; background: #02060b; padding: 5px; }
 .kd-reel button { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; padding: 0; border: 0; background: #14304e; text-align: left; }
 .kd-reel img { object-fit: cover; opacity: .42; transition: opacity .3s; }
 .kd-reel button:is(:hover, [aria-current]) img { opacity: .85; }
-.kd-reel button span { position: absolute; left: 7px; bottom: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; text-shadow: 0 0 8px #000, 0 1px 3px #000; }
+.kd-reel button span { position: absolute; left: 7px; right: 4px; overflow: hidden; text-overflow: ellipsis; bottom: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; text-shadow: 0 0 8px #000, 0 1px 3px #000; }
 .kd-reel button[aria-current] { box-shadow: inset 0 -3px #ffb35c; }
 .kd-head { position: absolute; z-index: 2; top: -5px; bottom: -5px; width: 3px; background: #ffb35c; pointer-events: none; }
-
-/* The piece of map that leads back */
-.mp { position: fixed; z-index: 42; right: 14px; bottom: 14px; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 0; background: none; border: 0; }
-.mp-map { position: relative; display: block; width: 168px; height: 92px; overflow: hidden; background: #bfe3ea; perspective: 300px; border-radius: 6px 6px 0 0; }
-.mp-map i { position: absolute; border-radius: 2px; box-shadow: 0 4px 0 rgba(0,0,0,.28); transition: translate .3s; }
-.mp:hover .mp-map i { translate: 0 -3px; }
-.mp .vf-text { width: 100%; border-radius: 0 0 6px 6px; background: #fff; color: #0c2340; }
 
 @media (max-width: 899px) {
   html[data-design] .kd-open h1 { left: 18px; right: 18px; top: 11svh; font-size: min(24.5vw, 19svh); }
@@ -244,9 +237,6 @@ html[data-design] .kd-process-head h2 { font-size: min(6vw, 11vh); line-height: 
   .kd-frames a { width: min(74vw, 44svh); }
   .kd-track h3 { font-size: 23vw; }
   .kd-frame { inset: 58px 8px 88px; }
-  .kd-reel { left: 8px; right: 112px; bottom: 12px; height: 44px; padding: 3px; gap: 2px; }
+  .kd-reel { left: 148px; right: 8px; bottom: 12px; height: 48px; padding: 3px; gap: 2px; }
   .kd-reel button span { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .mp { right: 8px; bottom: 12px; }
-  .mp-map { width: 96px; height: 40px; }
-  .mp .vf-text { font-size: 12px; padding: 3px 0; }
 }

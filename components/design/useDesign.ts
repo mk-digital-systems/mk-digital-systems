@@ -16,6 +16,8 @@ export const useDesign = () =>
     () => (document.documentElement.dataset.design ?? defaultDesign) as DesignId,
     () => defaultDesign,
   );
+/** Fired on window to ask for the other design. The home page answers with its own camera move. */
+export const TRAVEL_EVENT = "mk-travel";
 export function setDesign(value: DesignId) {
   document.documentElement.dataset.design = value;
   try {

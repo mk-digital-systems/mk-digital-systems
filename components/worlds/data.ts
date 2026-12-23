@@ -13,6 +13,7 @@ import { getProject, type ProjectId } from "@/content/projects";
 import { getProjectCopy } from "@/content/project-copy";
 import { getSolutionsCopy, solutionIds, solutionRoutes, solutionShowcase } from "@/content/solutions";
 import { productPlates, productScenes, type Plate } from "@/content/home-visuals";
+import { tour } from "./places";
 import { projectLinks } from "@/lib/project-links";
 import { contactConfig, whatsappInquiry } from "@/lib/contact-config";
 import { siteLinks, socialLinks } from "@/lib/site-links";
@@ -44,8 +45,8 @@ const projectOf: Partial<Record<ProductId, ProjectId>> = { "mk-ops": "saha-santi
 
 /** Labels of the controls themselves; every sentence on the page comes from content/. */
 const ui = {
-  tr: { toKadraj: "Kadraj’a geç", toAtlas: "Atlas’a dön", prev: "Önceki", next: "Sonraki", zoomIn: "Yakınlaş", zoomOut: "Uzaklaş", scenes: "Sahneler", others: "Ürünler", prices: "Fiyatlar", works: "Çalışmalar", founder: "Kurucu", process: "Süreç", questions: "Sorular", details: "Detayları inceleyin" },
-  en: { toKadraj: "Switch to Kadraj", toAtlas: "Back to Atlas", prev: "Previous", next: "Next", zoomIn: "Zoom in", zoomOut: "Zoom out", scenes: "Scenes", others: "Products", prices: "Pricing", works: "Work", founder: "Founder", process: "Process", questions: "Questions", details: "See details" },
+  tr: { prev: "Önceki", next: "Sonraki", zoomIn: "Yakınlaş", zoomOut: "Uzaklaş", scenes: "Sahneler", others: "Ürünler", prices: "Fiyatlar", works: "Çalışmalar", founder: "Kurucu", process: "Süreç", questions: "Sorular", details: "Detayları inceleyin" },
+  en: { prev: "Previous", next: "Next", zoomIn: "Zoom in", zoomOut: "Zoom out", scenes: "Scenes", others: "Products", prices: "Pricing", works: "Work", founder: "Founder", process: "Process", questions: "Questions", details: "See details" },
 } satisfies Record<Locale, Record<string, string>>;
 
 export function getWorldData(locale: Locale) {
@@ -58,6 +59,7 @@ export function getWorldData(locale: Locale) {
   return {
     locale,
     ui: ui[locale],
+    places: getPlaces(locale),
     nav: c.nav,
     hero: { title: c.hero.title, accent: c.hero.accent, description: c.hero.description, primary: c.hero.primary, secondary: c.hero.secondary },
     // Product pages are Turkish; English shows the products that have English copy.
@@ -132,5 +134,18 @@ export function getWorldData(locale: Locale) {
     },
   };
 }
+/** Every stop of the tour with its name, in travel order. The map, the film and the search use this list. */
+export function getPlaces(locale: Locale) {
+  const label = ui[locale], nav = getContent(locale).nav;
+  const names: Record<string, string> = { start: "MK Atlas", calismalar: label.works, cozumler: nav.solutions, surec: label.process, fiyatlar: label.prices, kaynaklar: resourcesCopy[locale].label, kurucu: label.founder, sorular: label.questions, iletisim: nav.contact };
+  return tour.flatMap((id) => {
+    if (names[id]) return [{ id, name: names[id] }];
+    const product = products.find((p) => p.id === id)!;
+    if (locale === "tr") return [{ id, name: product.name }];
+    const project = getProject(projectOf[product.id] ?? product.id);
+    return project ? [{ id, name: getProjectCopy(locale, project.id).name ?? product.name }] : [];
+  });
+}
+
 export type WorldData = ReturnType<typeof getWorldData>;
 export type WorldProduct = WorldData["products"][number];

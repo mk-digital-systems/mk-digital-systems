@@ -31,10 +31,10 @@ html[data-design] .at h1.at-title { left: -1190px; top: 830px; transform-style: 
 .at-wall.is-front { left: 0; right: 0; top: 100%; height: var(--d); transform-origin: top; transform: translateZ(var(--d)) rotateX(-90deg); }
 .at-wall.is-right { top: 0; bottom: 0; left: 100%; width: var(--d); transform-origin: left; transform: translateZ(var(--d)) rotateY(90deg); filter: brightness(.82); }
 .at-wall.is-left { top: 0; bottom: 0; left: 0; width: var(--d); transform-origin: left; transform: translateZ(var(--d)) rotateY(90deg); filter: brightness(1.12); }
-.at-island:focus-visible .at-top, .at-island.is-aimed .at-top { box-shadow: 0 0 0 14px #fff; }
+.at-island:focus-visible .at-top { box-shadow: 0 0 0 14px #fff; }
 .at-plate { position: absolute; overflow: hidden; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.12), 0 26px 44px rgba(3,18,40,.34); transform: translateZ(calc(var(--d) + var(--z) * .45)); transition: transform .9s cubic-bezier(.2,.8,.2,1); transition-delay: calc(var(--k) * 70ms); }
 .at-plate img { object-fit: cover; object-position: 50% 100%; }
-.at-island:hover .at-plate, .at-island.is-aimed .at-plate { transform: translateZ(calc(var(--d) + var(--z))); }
+.at-island:hover .at-plate { transform: translateZ(calc(var(--d) + var(--z))); }
 .at-island.is-on .at-plate { transform: translateZ(calc(var(--d) + var(--z) * 1.25)); transition-delay: calc(450ms + var(--k) * 90ms); }
 .at-name { position: absolute; left: 5%; bottom: 4%; transform-style: preserve-3d; transform: translateZ(var(--d)); color: var(--ink); font: 700 74px/1 "Bricolage", sans-serif; letter-spacing: -.035em; white-space: nowrap; }
 .at-name b { display: block; font-weight: inherit; transform-style: preserve-3d; transform: translateZ(26px); }
@@ -114,25 +114,15 @@ html[data-design] .at .at-card.is-text h2 { font-size: 38px; }
 .at-card .ws-actions { margin-top: 18px; }
 .at-card .ws-info { margin-top: 18px; padding-top: 8px; border-top: 1px solid #cfe3e8; color: #40566f; }
 
-.at-dock { position: absolute; z-index: 7; right: 28px; bottom: 24px; display: flex; flex-direction: row-reverse; align-items: flex-end; gap: 14px; }
+.at-dock { position: absolute; z-index: 7; left: 230px; bottom: 14px; display: flex; align-items: flex-end; gap: 14px; }
 .at-mini { position: relative; width: 150px; height: 104px; border-radius: 12px; background: #e6f5f6; box-shadow: 0 6px 20px rgba(9,46,74,.16); overflow: hidden; }
 .at-mini button { position: absolute; border: 0; padding: 0; border-radius: 2px; }
 .at-mini button.is-on { outline: 2.5px solid #0c2340; outline-offset: 1.5px; }
 .at-keys { display: flex; align-items: center; background: #fff; border-radius: 12px; box-shadow: 0 6px 20px rgba(9,46,74,.14); }
-.at-keys button { width: 46px; height: 46px; display: grid; place-items: center; background: none; border: 0; border-radius: 12px; font-size: 21px !important; }
+.at-keys button { flex: none; width: 48px; height: 48px; display: grid; place-items: center; background: none; border: 0; border-radius: 12px; font-size: 21px !important; }
 .at-keys button:hover { background: #e8f4f6; }
 .at-keys span { min-width: 128px; text-align: center; font-size: 14px; font-weight: 600; }
 .is-back { transform: scaleX(-1); }
-
-/* The viewfinder: a piece of the other world */
-.vf { position: absolute; z-index: 12; right: 28px; top: 78px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; background: none; border: 0; touch-action: none; cursor: grab !important; }
-.vf-glass { position: relative; display: block; width: 156px; height: 92px; overflow: hidden; background: #050d17; border-radius: 6px; box-shadow: 0 0 0 5px #0a1a2c, 0 14px 30px rgba(5,20,40,.4); transition: scale .25s; }
-.vf-glass:after { content: ""; position: absolute; inset: 9px; --l: 2px; background: linear-gradient(#fff 0 0) 0 0/16px var(--l), linear-gradient(#fff 0 0) 0 0/var(--l) 16px, linear-gradient(#fff 0 0) 100% 0/16px var(--l), linear-gradient(#fff 0 0) 100% 0/var(--l) 16px, linear-gradient(#fff 0 0) 0 100%/16px var(--l), linear-gradient(#fff 0 0) 0 100%/var(--l) 16px, linear-gradient(#fff 0 0) 100% 100%/16px var(--l), linear-gradient(#fff 0 0) 100% 100%/var(--l) 16px; background-repeat: no-repeat; transition: inset .25s; }
-.vf-glass img { object-fit: cover; }
-.vf:hover .vf-glass:after { inset: 15px; }
-.vf.is-carried .vf-glass { scale: 1.5; }
-.vf-text { padding: 4px 10px; border-radius: 7px; background: #0a1a2c; color: #fff; font-size: 13px; font-weight: 600; }
-.vf.is-carried .vf-text { translate: 0 24px; }
 
 @media (min-width: 900px) and (max-height: 780px) {
   .at-card:not(.is-start) { padding: 20px 26px; }
@@ -140,12 +130,11 @@ html[data-design] .at .at-card.is-text h2 { font-size: 38px; }
 }
 @media (min-width: 900px) {
   .at-card:not(.is-start) { top: calc(50% + 30px); max-height: calc(100vh - 112px); }
-  .at-dock { right: auto; left: 28px; flex-direction: row; transition: left .9s cubic-bezier(.6,0,.2,1); }
-  .at[data-stop="start"] .at-dock { left: calc(100% - 490px); }
-  .vf { transition: right .9s cubic-bezier(.6,0,.2,1); }
-  .at:has(.at-card[data-on]:is(.is-text, .is-prices)) .vf { right: 494px; }
 }
-@media (min-width: 900px) and (max-height: 860px) { .at:not([data-stop="start"], .is-free) .vf { right: 494px; } }
+/* The opening keeps its lower left corner for the title */
+@media (min-width: 900px) { .at-dock { transition: left .9s cubic-bezier(.6,0,.2,1); } .at[data-stop="start"] .at-dock { left: calc(100% - 504px); } }
+/* Between tablet and laptop width the text card needs the room */
+@media (min-width: 900px) and (max-width: 1199px) { .at-mini, .at-zoom { display: none !important; } .at[data-stop="start"] .at-dock { left: calc(100% - 252px); } }
 @media (max-width: 899px) {
   .at-stage { bottom: 44svh; }
   .at-cards { position: absolute; z-index: 6; left: 0; right: 0; bottom: 0; height: 44svh; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; background: #fff; border-radius: 20px 20px 0 0; box-shadow: 0 -10px 30px rgba(9,46,74,.16); scrollbar-width: none; }
@@ -155,11 +144,10 @@ html[data-design] .at .at-card.is-text h2 { font-size: 38px; }
   .at-actions { margin-top: 16px; }
   .at-features { margin-top: 14px !important; }
   .at-features li { padding: 5px 9px; }
-  .at-dock { left: 12px; right: auto; bottom: 12px; }
+  .at-dock { left: 148px; right: 12px; bottom: 12px; }
   .at-mini, .at-zoom { display: none !important; }
-  .at-keys { box-shadow: 0 4px 18px rgba(9,46,74,.24); }
-  .vf { right: 14px; top: 68px; }
-  .vf-glass { width: 104px; height: 64px; }
+  .at-keys { flex: 1; box-shadow: 0 4px 18px rgba(9,46,74,.24); }
+  .at-keys span { flex: 1; min-width: 0; font-size: 13px; line-height: 1.15; }
 }
 .at-card .ws-tools { margin-top: 20px; }
 .at-card .ws-tools li { border-top: 1px solid #cfe3e8; }

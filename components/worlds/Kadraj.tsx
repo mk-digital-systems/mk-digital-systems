@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Link } from "@/config/navigation";
 import { Arrow } from "@/components/brand/Arrow";
 import type { WorldProduct } from "./data";
@@ -52,7 +52,7 @@ function Words({ text }: { text: string }) {
   return <>{text.split(" ").map((word, i) => <span key={i} className="kd-word" style={{ "--i": i } as CSSProperties}>{word}{" "}</span>)}</>;
 }
 
-export function Kadraj({ data, start, onTravel, onStop }: WorldProps) {
+export const Kadraj = memo(function Kadraj({ data, start, onStop, handle }: WorldProps) {
   const { ui } = data;
   const byProduct = useMemo(() => new Map<string, WorldProduct>(data.products.map((p) => [p.id, p])), [data]);
   const others = useMemo(() => data.products.filter((p) => !(p.id in features)), [data]);
@@ -159,21 +159,24 @@ export function Kadraj({ data, start, onTravel, onStop }: WorldProps) {
     const key = (e: KeyboardEvent) => {
       if (menuOpen() || e.altKey || e.ctrlKey || e.metaKey || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
       const by = e.key === "ArrowRight" ? 1 : -1;
-      const next = Math.min(scenes.length - 1, Math.max(0, scene + by));
+      const next = (scene + by + scenes.length) % scenes.length;
       e.preventDefault();
-      goTo(settleAt(next));
+      // Over the ends of the film it cuts instead of rewinding.
+      goTo(settleAt(next), next === scene + by);
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [scene, goTo]);
 
-  const back = () => {
-    const w = window.innerWidth, h = window.innerHeight;
-    const small = w < 900;
-    const width = small ? w * 0.5 : 300, height = small ? h * 0.18 : 190;
-    onTravel(place, { left: small ? w * 0.25 : (w - 460) / 2 - width / 2, top: (small ? h * 0.28 : h / 2) - height / 2, width, height });
-  };
-  const names: Record<string, string> = { start: "MK Kadraj", seckin: ui.others, calismalar: ui.works, cozumler: data.nav.solutions, kurucu: ui.founder, surec: ui.process, fiyatlar: ui.prices, kaynaklar: data.resources.label, sorular: ui.questions, iletisim: data.nav.contact };
+  useImperativeHandle(handle, () => ({
+    go: (to) => {
+      const product = others.some((p) => p.id === to);
+      if (product) setPick(to);
+      goTo(settleAt(Math.max(0, indexOf(product ? "seckin" : to))), false);
+    },
+  }), [others, goTo]);
+
+  const names: Record<string, string> = { ...Object.fromEntries(data.places.map((p) => [p.id, p.name])), start: "MK Kadraj", seckin: ui.others };
   const thumbs: Record<string, string | undefined> = { start: "/hero/mavi-kadraj-photo.webp", seckin: byProduct.get("aura-gunluk")?.still?.src, calismalar: byProduct.get("mavi-kadraj")?.still?.src, cozumler: byProduct.get("namehub")?.still?.src, kaynaklar: data.resources.items[0].image };
   const isOn = (id: string) => scenes[scene].id === id;
   /** Shared attributes of a scene. */
@@ -382,19 +385,10 @@ export function Kadraj({ data, start, onTravel, onStop }: WorldProps) {
         {scenes.map((s, i) => (
           <button key={s.id} type="button" aria-current={scene === i ? "true" : undefined} style={{ flexGrow: s.len + 1.6 }} onClick={() => goTo(settleAt(i))}>
             {(thumbs[s.id] ?? byProduct.get(s.id)?.still?.src) && <Image src={(thumbs[s.id] ?? byProduct.get(s.id)?.still?.src)!} alt="" fill sizes="220px" />}
-            <span>{names[s.id] ?? byProduct.get(s.id)?.name}</span>
+            <span>{names[s.id]}</span>
           </button>
         ))}
       </nav>
-
-      <button type="button" className="mp" onClick={back}>
-        <span className="mp-map" aria-hidden="true">
-          {[["38%", "36%", "22%", "26%", "#ff6b2c"], ["66%", "24%", "18%", "20%", "#2450e6"], ["64%", "54%", "18%", "20%", "#23965a"], ["10%", "28%", "20%", "20%", "#0d6f86"], ["20%", "62%", "24%", "16%", "#0c2340"], ["48%", "10%", "14%", "15%", "#c5ee4a"], ["84%", "60%", "11%", "26%", "#6a48e0"]].map(([left, topp, width, height, background]) => (
-            <i key={left + topp} style={{ left, top: topp, width, height, background }} />
-          ))}
-        </span>
-        <span className="vf-text">{ui.toAtlas}</span>
-      </button>
     </div>
   );
-}
+});
