@@ -4,6 +4,8 @@ import { getHomeCopy } from "@/content/home";
 import { validLocale, pageMetadata, pageSchema } from "@/lib/seo";
 import { Link } from "@/config/navigation";
 import { Hero } from "@/components/brand/Hero";
+import { DesignHero } from "@/components/design/DesignHero";
+import { designPreview } from "@/lib/design-preview";
 import { Process } from "@/components/brand/Process";
 import { Arrow } from "@/components/brand/Arrow";
 import { JsonLd } from "@/components/brand/JsonLd";
@@ -23,12 +25,13 @@ export async function generateMetadata({ params }: Props) {
 export default async function HomePage({ params }: Props) {
   const locale = validLocale((await params).locale);
   setRequestLocale(locale);
+  const HomeHero = designPreview ? DesignHero : Hero;
   const c = getContent(locale);
   const home = getHomeCopy(locale);
   return (
     <>
       <JsonLd data={pageSchema(locale, "home")} />
-      <Hero copy={c.hero} statuses={c.work.statuses} locale={locale} />
+      <HomeHero copy={c.hero} statuses={c.work.statuses} locale={locale} />
       <SelectedWorks copy={home.selectedWorks} c={c} locale={locale} />
       {locale === "tr" && <ProductPortfolioIntro />}
       {locale === "tr" && <ApplicationsShowcase />}

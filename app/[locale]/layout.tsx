@@ -7,6 +7,7 @@ import { getContent } from "@/content/site";
 import { validLocale } from "@/lib/seo";
 import { Navigation } from "@/components/brand/Navigation";
 import { SiteFooter } from "@/components/brand/SiteFooter";
+import { defaultDesign, designBootScript, designPreview } from "@/lib/design-preview";
 import { OzelGunEkrani } from "@/components/brand/OzelGunEkrani";
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -31,7 +32,16 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
   const copy = getContent(locale);
   return (
-    <html lang={locale}>
+    <html
+      lang={locale}
+      // The boot script may change these before hydration (remembered design choice).
+      {...(designPreview ? { "data-design": defaultDesign, suppressHydrationWarning: true } : {})}
+    >
+      {designPreview && (
+        <head>
+          <script dangerouslySetInnerHTML={{ __html: designBootScript }} />
+        </head>
+      )}
       <body>
         <NextIntlClientProvider locale={locale} messages={{}}>
           <a href="#main" className="skip-link">
