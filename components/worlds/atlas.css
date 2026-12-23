@@ -45,7 +45,10 @@ html[data-design] .at h1.at-title { left: -1190px; top: 830px; transform-style: 
 .at-mavi-kadraj-ile-ogreniyorum .at-name { font-size: 42px; }
 .at-bebegimin-ilk-yili .at-name { font-size: 56px; }
 
+/* The founder, printed into the surface of his island: part of the ground, not a picture on it */
+.at-portrait { position: absolute; inset: 0; overflow: hidden; opacity: .24; transform: translateZ(calc(var(--d) + 1px)); pointer-events: none; }
 
+.at-portrait img { left: auto !important; right: -8%; top: auto !important; bottom: 0; width: auto !important; height: 97% !important; }
 
 /* A sign standing on an island, built like the title */
 .at-glyph { position: absolute; right: 6%; bottom: 4%; transform-style: preserve-3d; transform: translateZ(var(--d)); font: 800 400px/.8 "Bricolage", sans-serif; }

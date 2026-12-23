@@ -484,6 +484,7 @@ export const Atlas = memo(function Atlas({ data, start, settled, onStop, handle 
                 ))}
                 {(i.id === "calismalar" || i.id === "cozumler" || i.id === "kaynaklar") && <span className="at-name"><b data-shadow={label}>{label}</b></span>}
                 {(i.id === "sorular" || i.id === "iletisim") && <span className="at-name is-big"><b data-shadow={label}>{label}</b></span>}
+                {i.id === "kurucu" && <span className="at-portrait" aria-hidden="true"><Image src="/design/founder-portrait.webp" alt="" fill sizes="(max-width: 899px) 60vw, 620px" draggable={false} loading="lazy" /></span>}
                 {i.id === "kurucu" && <span className="at-name is-big"><b data-shadow={data.founder.name}>{data.founder.name}</b></span>}
                 {(i.id === "sorular" || i.id === "iletisim") && (
                   <span className="at-glyph">{depths.map((n) => <span key={n} style={{ "--n": n } as CSSProperties}>{i.id === "sorular" ? "?" : "@"}</span>)}</span>
