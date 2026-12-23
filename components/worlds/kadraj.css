@@ -1,0 +1,236 @@
+/* MK Kadraj: a film at blue hour. The page scroll is the playhead; the picture never scrolls. */
+.kd { color: #eef5fb; font-family: "MK Geist", system-ui, sans-serif; }
+.kd-stage { position: fixed; inset: 0; z-index: 30; overflow: clip; background: #050d17; }
+.kd-shot { position: absolute; inset: 0; overflow: clip; background: #06111e; visibility: hidden; }
+.kd-shot:first-child { visibility: visible; }
+html[data-design] .kd :is(h1, h2), .kd-amount { font-family: "Sofia XC", "Arial Narrow", sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: -.012em; line-height: .84; }
+.kd :is(a, button):focus-visible { outline: 3px solid #ffb35c; outline-offset: 3px; }
+.kd-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-top: 26px; }
+.kd-button { display: inline-flex; align-items: center; gap: 12px; min-height: 50px; padding: 0 20px; background: #ffb35c; color: #1d0f00; font-size: 15.5px; font-weight: 600; transition: background .2s; }
+.kd-button:hover { background: #fff; }
+.kd-link { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; background: none; border: 0; font-size: 15.5px !important; font-weight: 600 !important; }
+
+/* Opening: words arrive from different depths and lock together, one pass of light */
+.kd-photo { position: absolute; inset: -4%; transform: scale(calc(1.02 + var(--p,0) * .28 + var(--out,0) * .2)); transform-origin: 50% 62%; }
+.kd-photo img { object-fit: cover; object-position: 50% 62%; }
+.kd-horizon { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(4,14,30,.62) 0, rgba(5,16,34,.1) 46%, rgba(3,9,18,.82) 100%); }
+html[data-design] .kd-open h1 { position: absolute; left: 28px; right: 28px; top: 13vh; font-size: min(15vw, 36vh); perspective: 900px; }
+.kd-row { display: block; transform-style: preserve-3d; white-space: nowrap; transform: translateX(calc(var(--p,0) * -9vw)) scale(calc(1 + var(--p,0) * .3)); transform-origin: 0 50%; }
+.kd-row.is-second { text-align: right; transform: translateX(calc(var(--p,0) * 9vw)) scale(calc(1 + var(--p,0) * .3)); transform-origin: 100% 50%; }
+.kd-word { display: inline-block; white-space: pre; color: transparent; background: linear-gradient(100deg, #fff 0 38%, #7fb8ea 46%, #fff 50%, #ffd9a6 54%, #fff 62% 100%) 100% 0/320% 100%; -webkit-background-clip: text; background-clip: text; padding: .26em 0 .06em; margin: -.14em 0 -.18em; }
+@media (prefers-reduced-motion: no-preference) {
+  .kd-open .kd-word { animation: kd-word 1.5s cubic-bezier(.16,.8,.2,1) backwards, kd-light 2.1s 1.2s ease-in-out both; }
+  .kd-row:first-child .kd-word:nth-child(1) { --fx: -46vw; --fz: 420px; --fr: 38deg; }
+  .kd-row:first-child .kd-word:nth-child(2) { --fx: 34vw; --fz: -900px; --fr: -30deg; animation-delay: .12s, 1.3s; }
+  .kd-row.is-second .kd-word:nth-child(1) { --fx: -30vw; --fz: -1100px; --fr: 26deg; animation-delay: .2s, 1.5s; }
+  .kd-row.is-second .kd-word:nth-child(2) { --fx: 48vw; --fz: 380px; --fr: -40deg; animation-delay: .28s, 1.6s; }
+  .kd-lead { animation: kd-fade .9s 1.15s backwards; }
+}
+@keyframes kd-word { from { transform: translate3d(var(--fx), 0, var(--fz)) rotateY(var(--fr)); opacity: 0; } }
+@keyframes kd-light { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@keyframes kd-fade { from { opacity: 0; transform: translateY(20px); } }
+.kd-lead { position: absolute; left: 32px; bottom: 122px; max-width: 470px; opacity: calc(1 - var(--p,0) * 1.6); }
+.kd-lead p { font-size: 18px; line-height: 1.5; }
+
+/* A product film: studio still → push in → the real screen with moving focus */
+.kd-still { position: absolute; inset: -9vh 0 9vh; transform: scale(calc(1.06 + var(--push,0) * 1.5)); transform-origin: var(--origin); opacity: calc(1.5 - var(--push,0) * 1.5); }
+.kd-still img { object-fit: cover; }
+.kd-film:before { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 80% at 74% 46%, color-mix(in srgb, var(--mood) 34%, #07182b), #06111e 75%); }
+.kd-film:after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, #050d17 62%); opacity: calc(1 - var(--push,0) * 2); pointer-events: none; }
+.kd-poster { z-index: 1; position: absolute; left: 28px; right: 28px; bottom: 116px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; opacity: calc(1.25 - var(--push,0) * 2.6); transform: translateZ(0) scale(calc(1 + var(--push,0) * .5)); transform-origin: 20% 60%; }
+html[data-design] .kd-poster h2 { font-size: min(21vw, 38vh); white-space: nowrap; }
+.kd-poster h2 span { display: block; padding-top: .12em; letter-spacing: calc(.16em - var(--in,1) * .175em); }
+.kd-poster p { padding-left: 6px; font-size: 25px; line-height: 1.22; font-weight: 500; text-wrap: balance; }
+.kd-screen { position: absolute; right: 28px; top: 92px; bottom: 112px; width: 62vw; overflow: clip; border-radius: 8px; perspective: 1600px; opacity: 0; transform: scale(.82) ; transition: opacity .45s, transform .9s cubic-bezier(.2,.8,.2,1); }
+.kd-film:is(.is-beat-1, .is-beat-2, .is-beat-3) .kd-screen { opacity: 1; transform: none; }
+.kd-plate { position: absolute; left: 50%; top: 50%; aspect-ratio: var(--ratio); width: min(100%, calc((100vh - 204px) * var(--ratio))); translate: -50% -50%; opacity: 0; transform: scale(calc(var(--zoom) * 1.1)); transition: opacity .5s, transform 1.2s cubic-bezier(.2,.75,.2,1); }
+.kd-plate.is-on { opacity: 1; transform: scale(var(--zoom)); }
+.kd-plate img { object-fit: cover; object-position: 50% 100%; border-radius: 6px; }
+.kd-af { position: absolute; --l: 3px; --c: #ff7a1a; margin: -8px; padding: 8px; box-sizing: content-box; background: linear-gradient(var(--c) 0 0) 0 0/24px var(--l), linear-gradient(var(--c) 0 0) 0 0/var(--l) 24px, linear-gradient(var(--c) 0 0) 100% 0/24px var(--l), linear-gradient(var(--c) 0 0) 100% 0/var(--l) 24px, linear-gradient(var(--c) 0 0) 0 100%/24px var(--l), linear-gradient(var(--c) 0 0) 0 100%/var(--l) 24px, linear-gradient(var(--c) 0 0) 100% 100%/24px var(--l), linear-gradient(var(--c) 0 0) 100% 100%/var(--l) 24px; background-repeat: no-repeat; opacity: 0; scale: 1.25; transition: left .8s cubic-bezier(.2,.8,.2,1), top .8s cubic-bezier(.2,.8,.2,1), width .8s cubic-bezier(.2,.8,.2,1), height .8s cubic-bezier(.2,.8,.2,1), opacity .2s .5s, scale .45s .5s; }
+.kd-plate.is-on .kd-af { opacity: 1; scale: 1; }
+.kd-script { position: absolute; left: 32px; top: 92px; bottom: 112px; width: calc(38vw - 92px); }
+.kd-script > div { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; opacity: 0; visibility: hidden; transform: translateY(46px); transition: opacity .3s, transform .3s, visibility 0s .3s; }
+.kd-script > div.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity .6s .15s, transform .8s .15s cubic-bezier(.2,.8,.2,1), visibility 0s; }
+.kd-script p { font-size: clamp(22px, 2.15vw, 34px); line-height: 1.26; font-weight: 500; text-wrap: pretty; }
+.kd-script li { font: 700 clamp(34px, 3.7vw, 58px)/1.02 "Sofia XC", sans-serif; text-transform: uppercase; }
+
+/* Contact sheet */
+.kd-sheet { background: #0a1b2e; }
+.kd-loupe { position: absolute; left: 32px; top: 92px; bottom: 112px; width: 41vw; display: flex; flex-direction: column; justify-content: center; }
+.kd-loupe-glass { position: relative; aspect-ratio: 5/3; max-height: 46vh; overflow: hidden; background: #ffb35c; color: #1d0f00; animation: kd-focus .5s cubic-bezier(.2,.8,.2,1); }
+.kd-loupe-glass img { object-fit: cover; }
+.kd-loupe-glass span { position: absolute; left: 24px; right: 24px; bottom: 18px; font: 800 min(9vw, 17vh)/.82 "Sofia XC", sans-serif; text-transform: uppercase; }
+@keyframes kd-focus { from { opacity: .2; transform: scale(1.06); } }
+html[data-design] .kd-loupe h2 { margin-top: 22px; font-size: clamp(44px, 5vw, 78px); }
+.kd-loupe p { margin-top: 10px; font-size: 16.5px; line-height: 1.5; max-width: 560px; min-height: 3em; }
+.kd-loupe .kd-actions { margin-top: 16px; }
+.kd-strips { position: absolute; right: -4vw; top: 74px; bottom: 96px; width: 54vw; display: flex; flex-direction: column; justify-content: center; gap: 2.2vh; rotate: -4deg; }
+.kd-strip { display: flex; gap: 10px; padding: 20px 12px; background: #02060b; background-image: radial-gradient(circle, transparent 0 0), linear-gradient(90deg, #0a1b2e 0 60%, transparent 0); background-image: repeating-linear-gradient(90deg, #0a1b2e 0 11px, transparent 11px 24px), repeating-linear-gradient(90deg, #0a1b2e 0 11px, transparent 11px 24px); background-size: 100% 8px, 100% 8px; background-position: 0 6px, 0 calc(100% - 6px); background-repeat: no-repeat; transform: translateX(calc((.5 - var(--p,0)) * var(--dir) * 5vw)); }
+.kd-strip button { position: relative; flex: 1; aspect-ratio: 5/3; max-height: 22vh; padding: 0; border: 0; overflow: hidden; background: #ffb35c; color: #1d0f00; }
+.kd-strip img { object-fit: cover; transition: transform .5s; }
+.kd-strip button:hover img, .kd-strip button[aria-pressed="true"] img { transform: scale(1.12); }
+.kd-strip button[aria-pressed="true"] { outline: 4px solid #ff7a1a; outline-offset: -4px; }
+.kd-strip button[aria-pressed="true"]:after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 4px #ff7a1a; }
+.kd-strip span { position: absolute; left: 10px; bottom: 8px; font-size: 13.5px; font-weight: 600; }
+.kd-strip button > span:only-child { right: 10px; top: 14px; bottom: auto; text-align: left; font: 800 clamp(24px, 2.5vw, 40px)/.9 "Sofia XC", sans-serif; text-transform: uppercase; }
+.kd-strip img + span { color: #fff; text-shadow: 0 1px 8px #000; }
+
+/* Prices on the focus ring */
+.kd-lens { background: radial-gradient(70% 90% at 82% 50%, #123253, #06111e 72%); }
+.kd-ring { position: absolute; width: 138vh; height: 138vh; right: -50vh; top: 50%; translate: 0 -50%; transform: rotate(calc((1 - var(--in,1)) * 70deg)) scale(calc(.8 + var(--in,1) * .2)); }
+.kd-ring text { font-family: "Sofia XC", sans-serif; font-weight: 700; }
+.kd-price { position: absolute; left: 32px; top: 92px; bottom: 112px; width: calc(100vw - 32px - 92vh); min-width: 400px; max-width: 620px; display: flex; flex-direction: column; justify-content: center; }
+html[data-design] .kd-price h2 { font: 500 21px/1.3 "MK Geist", sans-serif; text-transform: none; letter-spacing: 0; white-space: pre-line; color: #a9c3da; }
+.kd-amount { margin-top: 18px !important; font-size: min(12.5vw, 27vh); white-space: nowrap; color: #ffb35c; font-variant-numeric: tabular-nums; }
+.kd-service { margin: 10px 0 8px !important; font-size: 25px; font-weight: 600; }
+.kd-service + p { font-size: 17px; line-height: 1.5; max-width: 470px; min-height: 3em; }
+.kd-turn { display: flex; }
+.kd-turn button { width: 50px; height: 50px; display: grid; place-items: center; background: none; border: 1px solid #52708c; }
+.kd-turn button + button { border-left: 0; }
+.kd-turn button:disabled { opacity: .35; cursor: default; }
+.kd-note { margin-top: 18px !important; max-width: 470px; font-size: 13px; line-height: 1.5; color: #a9c3da; }
+
+/* A text window: what does not fit rolls with the film */
+.kd-window { position: absolute; right: 28px; top: 104px; bottom: 126px; width: 44vw; overflow: clip; overflow-clip-margin: 6px; display: flex; flex-direction: column; justify-content: safe center; }
+.kd-roll { font-size: 18px; line-height: 1.55; }
+.kd-roll h3 { font: 700 clamp(28px, 2.7vw, 42px)/1 "Sofia XC", sans-serif; text-transform: uppercase; }
+.kd .ws-link { color: #ffb35c; }
+.ws-block > p { max-width: 560px; }
+
+.kd-credits .kd-photo { opacity: .15; }
+.kd-credits > h2, .kd-founder > h2, .kd-questions > h2, .kd-end > h2 { position: absolute; left: 32px; top: 116px; width: 50vw; white-space: pre-line; transform: scale(calc(1.3 - var(--in,1) * .3)); transform-origin: 0 40%; }
+html[data-design] .kd-founder > h2 { --h: 6.3vw; }
+html[data-design] :is(.kd-credits, .kd-founder, .kd-questions, .kd-end) > h2 { font-size: min(var(--h, 7.6vw), 15.5vh); line-height: .98; }
+.kd-credits .ws-block + .ws-block { margin-top: 44px; }
+.kd-credits .ws-block > p { margin: 10px 0 4px; }
+
+/* Four solutions: the film opens one strip at a time */
+.kd-axes { background: #06111e; }
+.kd-axes-head { position: absolute; left: 32px; right: 32px; top: 112px; display: grid; grid-template-columns: 1fr 340px; gap: 0 40px; align-items: end; }
+html[data-design] .kd-axes-head h2 { grid-row: 1 / 3; font-size: min(6vw, 11vh); line-height: .96; white-space: pre-line; }
+.kd-axes-head p { font-size: 16px; line-height: 1.45; }
+.kd-axis-row { position: absolute; left: 14px; right: 14px; top: calc(134px + min(12vw, 22vh)); bottom: 148px; display: flex; gap: 6px; }
+.kd-axis { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; background: #0d2036; cursor: pointer; transition: flex-grow .8s cubic-bezier(.2,.8,.2,1); }
+.kd-axis.is-on { flex-grow: 4; cursor: default; }
+.kd-axis img { object-fit: cover; object-position: 50% 0; opacity: .3; transition: opacity .6s; }
+.kd-axis.is-on img { opacity: 1; }
+.kd-axis:after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 10%, rgba(4,12,22,.95) 64%); pointer-events: none; }
+.kd-axis-text { position: absolute; z-index: 1; left: 24px; bottom: 16px; width: min(560px, 50vw); font-size: 16.5px; line-height: 1.5; }
+.kd-axis h3 { font: 800 clamp(26px, 3.4vw, 56px)/.95 "Sofia XC", sans-serif; text-transform: uppercase; width: min-content; }
+.kd-axis:not(.is-on) h3 { font-size: clamp(22px, 2.5vw, 44px); }
+.kd-axis.is-on h3 { width: auto; }
+.kd-axis:not(.is-on) .kd-axis-text { width: calc(100% - 40px); }
+.kd-axis:not(.is-on) .kd-axis-text > :not(h3) { visibility: hidden; position: absolute; width: 1px; height: 1px; overflow: hidden; }
+.kd-axis .ws-quote { margin: 12px 0 6px; font-size: 20px; line-height: 1.35; font-weight: 500; }
+
+.kd-founder { background: radial-gradient(80% 90% at 12% 100%, #8a4214, #2a1a1c 45%, #06111e 80%); }
+.kd-founder .kd-roll p + p { margin-top: 20px; }
+.kd-founder .kd-roll > p:first-child { font-size: 23px; line-height: 1.45; }
+.kd .ws-sign { margin-bottom: 8px; }
+.kd .ws-sign strong { font: 800 clamp(48px, 5.4vw, 88px)/1 "Sofia XC", sans-serif; text-transform: uppercase; color: #ffb35c; }
+
+.kd-process { background: linear-gradient(100deg, #06111e, #0e3a4d); }
+.kd-process-head { position: absolute; left: 32px; top: 116px; right: 32px; }
+html[data-design] .kd-process-head h2 { font-size: min(6vw, 11vh); line-height: .96; white-space: pre-line; }
+.kd-process-head p { margin-top: 12px; font-size: 18px; }
+.kd-lane { position: absolute; left: 0; right: 0; bottom: 122px; overflow: clip; }
+.kd-track { display: flex; width: max-content; gap: 7vw; padding: 0 32px !important; }
+.kd-track li { width: max-content; }
+.kd-track h3 { font: 800 min(15vw, 27vh)/.95 "Sofia XC", sans-serif; text-transform: uppercase; white-space: nowrap; padding-top: .12em; }
+.kd-track p { width: min(440px, 80vw); margin-top: 8px; font-size: 18px; line-height: 1.5; }
+
+.kd-questions { background: radial-gradient(70% 80% at 100% 0, #1b4a78, #06111e 75%); }
+.kd-questions summary { font-size: 22px; line-height: 1.3; min-height: 66px; }
+.kd-questions details { border-bottom: 1px solid #27435f; }
+.kd-questions details p { padding-bottom: 20px; max-width: 600px; }
+
+.kd-end { background: linear-gradient(180deg, #06111e, #0c2947 70%, #4d3326 128%); }
+.kd-end .ws-small { margin: 22px 0 10px; font-weight: 600; }
+.kd-end .ws-types a { border: 1px solid #52708c; }
+.kd-end .ws-types a:hover { background: #ffb35c; border-color: #ffb35c; color: #1d0f00; }
+.kd-end .ws-actions { margin-top: 24px; }
+.kd-end .ws-info { margin-top: 26px; padding-top: 10px; border-top: 1px solid #40607e; color: #c4d6e6; }
+.kd-kind { font-size: 14.5px !important; color: #a9c3da; min-height: 0 !important; }
+.kd-amount.is-words { font-size: min(7vw, 13vh); white-space: normal; line-height: .95; }
+.kd-price .ws-link { width: fit-content; }
+
+/* Camera frame */
+.kd-frame { position: absolute; inset: 76px 14px 98px; pointer-events: none; --l: 2px; --c: rgba(238,245,251,.75); background: linear-gradient(var(--c) 0 0) 0 0/30px var(--l), linear-gradient(var(--c) 0 0) 0 0/var(--l) 30px, linear-gradient(var(--c) 0 0) 100% 0/30px var(--l), linear-gradient(var(--c) 0 0) 100% 0/var(--l) 30px, linear-gradient(var(--c) 0 0) 0 100%/30px var(--l), linear-gradient(var(--c) 0 0) 0 100%/var(--l) 30px, linear-gradient(var(--c) 0 0) 100% 100%/30px var(--l), linear-gradient(var(--c) 0 0) 100% 100%/var(--l) 30px; background-repeat: no-repeat; }
+
+/* The reel: scenes as frames, the playhead shows where the film is */
+.kd-reel { position: fixed; z-index: 41; left: 14px; right: 196px; bottom: 14px; height: 66px; display: flex; gap: 3px; background: #02060b; padding: 5px; }
+.kd-reel button { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; padding: 0; border: 0; background: #14304e; text-align: left; }
+.kd-reel img { object-fit: cover; opacity: .42; transition: opacity .3s; }
+.kd-reel button:is(:hover, [aria-current]) img { opacity: .85; }
+.kd-reel button span { position: absolute; left: 7px; bottom: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; text-shadow: 0 0 8px #000, 0 1px 3px #000; }
+.kd-reel button[aria-current] { box-shadow: inset 0 -3px #ffb35c; }
+.kd-head { position: absolute; z-index: 2; top: -5px; bottom: -5px; width: 3px; background: #ffb35c; pointer-events: none; }
+
+/* The piece of map that leads back */
+.mp { position: fixed; z-index: 42; right: 14px; bottom: 14px; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 0; background: none; border: 0; }
+.mp-map { position: relative; display: block; width: 168px; height: 92px; overflow: hidden; background: #bfe3ea; perspective: 300px; border-radius: 6px 6px 0 0; }
+.mp-map i { position: absolute; border-radius: 2px; box-shadow: 0 4px 0 rgba(0,0,0,.28); transition: translate .3s; }
+.mp:hover .mp-map i { translate: 0 -3px; }
+.mp .vf-text { width: 100%; border-radius: 0 0 6px 6px; background: #fff; color: #0c2340; }
+
+@media (max-width: 899px) {
+  html[data-design] .kd-open h1 { left: 18px; right: 18px; top: 11svh; font-size: min(24.5vw, 19svh); }
+  .kd-row, .kd-row.is-second { white-space: normal; text-align: left; transform: none; }
+  .kd-row .kd-word { display: block; }
+  .kd-lead { left: 18px; right: 18px; bottom: 96px; }
+  .kd-lead p { font-size: 16px; }
+  .kd-actions { gap: 6px 18px; margin-top: 16px; }
+  .kd-still { inset: 58px 0 auto; height: 58svh; }
+  .kd-still img { object-position: 45% 50%; }
+  .kd-poster { left: 18px; right: 18px; bottom: 118px; flex-direction: column; align-items: flex-start; gap: 6px; }
+  html[data-design] .kd-poster h2 { font-size: 23.5vw; }
+  .kd-poster p { flex: none; font-size: 21px; padding: 0; }
+  .kd-screen { left: 12px; right: 12px; width: auto; top: 66px; bottom: auto; height: 47svh; }
+  .kd-plate { width: min(100%, calc(47svh * var(--ratio))); }
+  .kd-script { left: 18px; right: 18px; width: auto; top: calc(47svh + 80px); bottom: 124px; }
+  .kd-script > div { justify-content: flex-start; }
+  .kd-script p { font-size: 20px; }
+  .kd-script li { font-size: 27px; }
+  .kd-loupe { left: 18px; right: 18px; width: auto; top: 64px; bottom: auto; }
+  .kd-loupe-glass { width: 100%; max-height: 19svh; }
+  html[data-design] .kd-loupe h2 { margin-top: 12px; font-size: 38px; }
+  .kd-loupe p { font-size: 14.5px; line-height: 1.4; }
+  .kd-loupe .kd-actions { margin-top: 8px; gap: 6px 14px; }
+  .kd-loupe .kd-button { min-height: 46px; padding: 0 14px; font-size: 14.5px; }
+  .kd-strips { left: 0; right: 0; width: auto; top: auto; bottom: 122px; rotate: none; gap: 3px; }
+  .kd-strip { padding: 11px 5px; gap: 5px; transform: none; background-size: 100% 5px, 100% 5px; background-position: 0 3px, 0 calc(100% - 3px); }
+  .kd-strip button { max-height: 8.4svh; }
+  .kd-strip button > span:only-child { font-size: 17px; top: 6px; bottom: auto; }
+  .kd-strip span { left: 5px; bottom: 4px; font-size: 11px; line-height: 1.1; text-align: left; right: 4px; }
+  .kd-ring { width: 150vw; height: 150vw; right: auto; left: 50%; top: 7svh; translate: -50% -58%; rotate: -90deg; }
+  .kd-price { left: 18px; right: 18px; width: auto; min-width: 0; top: auto; bottom: 122px; justify-content: flex-end; }
+  html[data-design] .kd-price h2 { font-size: 16px; white-space: normal; }
+  .kd-amount { font-size: 27vw; margin-top: 6px !important; }
+  .kd-service { font-size: 20px; margin: 4px 0 !important; }
+  .kd-service + p { font-size: 15px; }
+  .kd-note { font-size: 11.5px; margin-top: 10px !important; }
+  html[data-design] :is(.kd-credits, .kd-founder, .kd-questions, .kd-end) > h2 { left: 18px; right: 18px; top: 74px; width: auto; font-size: min(12.5vw, 7.6svh); line-height: 1; }
+  .kd-window { left: 18px; right: 18px; width: auto; top: calc(84px + min(50vw, 30.4svh)); bottom: 100px; justify-content: flex-start; }
+  .kd-roll { font-size: 16.5px; }
+  .kd-founder .kd-roll > p:first-child { font-size: 18.5px; }
+  .kd-questions summary { font-size: 18px; min-height: 54px; }
+  .kd-axes-head { left: 18px; right: 18px; top: 72px; display: block; }
+  html[data-design] .kd-axes-head h2 { font-size: min(10.5vw, 5.6svh); line-height: 1; }
+  .kd-axes-head p { display: none; }
+  .kd-axis-row { left: 8px; right: 8px; top: calc(128px + min(31.5vw, 16.8svh)); bottom: 96px; flex-direction: column; }
+  .kd-axis.is-on { flex-grow: 7; }
+  .kd-axis:after { background: linear-gradient(transparent, rgba(4,12,22,.96) 42%); }
+  .kd-axis-text { left: 14px; right: 14px; bottom: 6px; width: auto !important; font-size: 14.5px; }
+  .kd-axis .ws-quote { font-size: 16px; margin: 6px 0; }
+  .kd-axis h3 { width: auto; font-size: 27px; }
+  .kd-process-head { left: 18px; right: 18px; top: 84px; }
+  html[data-design] .kd-process-head h2 { font-size: min(12.5vw, 7.6svh); line-height: 1; }
+  .kd-track { padding: 0 18px !important; }
+  .kd-track h3 { font-size: 23vw; }
+  .kd-frame { inset: 58px 8px 88px; }
+  .kd-reel { left: 8px; right: 112px; bottom: 12px; height: 44px; padding: 3px; gap: 2px; }
+  .kd-reel button span { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .mp { right: 8px; bottom: 12px; }
+  .mp-map { width: 96px; height: 40px; }
+  .mp .vf-text { font-size: 12px; padding: 3px 0; }
+}

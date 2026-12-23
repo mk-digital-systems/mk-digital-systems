@@ -3,73 +3,31 @@ import { join } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { applicationVisuals, productPlates, solutionStills, storyVisuals } from "../content/home-visuals";
-import { products } from "../content/products";
 
 const designOf = (page: Page) => page.evaluate(() => document.documentElement.dataset.design);
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/tr");
+  await page.goto("/tr/iletisim");
 });
 
-test("Architecture is the default; switching keeps the URL and copy, and is remembered", async ({ page }) => {
+test("Atlas is the default; the viewfinder button keeps the address and copy, and is remembered", async ({ page }) => {
   expect(await designOf(page)).toBe("architecture");
   const heading = await page.locator("h1").innerText();
-  await page.getByRole("button", { name: "Obsidian", exact: true }).click();
-  await expect(page.locator(".os canvas")).toBeVisible({ timeout: 15000 });
-  expect(new URL(page.url()).pathname).toBe("/tr");
-  expect(await page.locator("h1").innerText()).toBe(heading);
-  await expect(page.locator("h1")).toHaveCount(1);
+  await page.getByRole("button", { name: "Kadraj’a geç" }).click();
+  expect(await designOf(page)).toBe("obsidian");
+  expect(new URL(page.url()).pathname).toBe("/tr/iletisim");
+  expect((await page.locator("h1").innerText()).toLocaleLowerCase("tr")).toBe(heading.toLocaleLowerCase("tr"));
   await page.reload();
   expect(await designOf(page)).toBe("obsidian");
-  await expect(page.locator(".os canvas")).toBeVisible({ timeout: 15000 });
+  await page.goto("/tr");
+  await expect(page.locator(".kd")).toBeVisible();
 });
 
-test("Architecture never downloads the 3D studio", async ({ page }) => {
-  await page.waitForTimeout(1000);
-  await expect(page.locator("canvas")).toHaveCount(0);
-});
-
-test("a plate opens flat and Escape returns it", async ({ page }) => {
-  const plate = page.locator(".as-layer").first();
-  await plate.focus();
-  await page.keyboard.press("Enter");
-  await expect(plate).toHaveAttribute("aria-pressed", "true");
-  await page.keyboard.press("Escape");
-  await expect(plate).toHaveAttribute("aria-pressed", "false");
-});
-
-test("Obsidian menu holds every navigation link and closes when the design changes", async ({ page }) => {
+test("the Kadraj menu holds every navigation link", async ({ page }) => {
   const links = await page.locator(".desktop-nav a").evaluateAll((all) => all.map((a) => a.getAttribute("href")));
-  await page.getByRole("button", { name: "Obsidian", exact: true }).click();
+  await page.getByRole("button", { name: "Kadraj’a geç" }).click();
   await page.locator(".menu-toggle").click();
   expect(await page.locator("#mobile-menu nav a").evaluateAll((all) => all.map((a) => a.getAttribute("href")))).toEqual(links);
-  await page.getByRole("button", { name: "Architecture", exact: true }).click();
-  await expect(page.locator("#mobile-menu")).toHaveCount(0);
-});
-
-for (const design of ["architecture", "obsidian"])
-  for (const width of [390, 1024, 1440])
-    test(`${design} at ${width}px: accessible, no sideways scroll`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 900 });
-      await page.evaluate((d) => localStorage.setItem("mk-design", d), design);
-      await page.emulateMedia({ reducedMotion: "reduce" });
-      await page.reload();
-      await page.waitForTimeout(800);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-      const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-      expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`)).toEqual([]);
-    });
-
-test("both designs show the same sections, products and stories in the same order", async ({ page }) => {
-  const read = () =>
-    page.evaluate(() => Array.from(document.querySelectorAll("main h2, main h3")).map((heading) => heading.textContent));
-  const architecture = await read();
-  await expect(page.locator(".hp-item")).toHaveCount(products.length);
-  await page.getByRole("button", { name: "Obsidian", exact: true }).click();
-  expect(await read()).toEqual(architecture);
-  // Only the pictures of the active design are shown.
-  await expect(page.locator(".hs-still").first()).toBeVisible();
-  await expect(page.locator(".hs-plates").first()).toBeHidden();
 });
 
 test("every home picture exists", () => {

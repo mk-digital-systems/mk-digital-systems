@@ -113,8 +113,8 @@ test("customer pathway responds to keyboard and links to a matching solution", a
   page,
 }) => {
   // From a need on the home page to its solution page, by keyboard only.
-  await page.goto("/en");
-  const link = page.locator("#business .solution-row-more");
+  await page.goto("/en#cozumler");
+  const link = page.locator('.ws-explore[href$="business-management-systems"]');
   await expect(link).toHaveAttribute("href", "/en/solutions/business-management-systems");
   await link.focus();
   await expect(link).toBeFocused();
@@ -175,13 +175,8 @@ test("form validation and reduced motion are available", async ({ page }) => {
   );
   await expect(page.locator("#name")).toBeFocused();
   await page.goto("/en");
-  // The active hero artwork stays still for reduced motion, independent of its layout.
-  expect(
-    await page
-      .locator(".as-object")
-      .first()
-      .evaluate((el) => getComputedStyle(el).animationName),
-  ).toBe("none");
+  // The opening stays still for reduced motion.
+  expect(await page.locator(".at-title").evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
   await page.keyboard.press("Tab");
   await expect(page.locator(".skip-link")).toBeFocused();
 });
@@ -336,7 +331,7 @@ test("WCAG accessibility checks on primary pages and the mobile menu", async ({
   for (const suffix of pages) {
     await page.goto(localPath("en", suffix));
     // Wait for the home page's sections to render before scanning.
-    if (suffix === "/") await expect(page.locator(".solution-row").first()).toBeVisible();
+    if (suffix === "/") await expect(page.locator(".at-title")).toBeVisible();
     const result = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
       .analyze();

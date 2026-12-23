@@ -11,7 +11,7 @@ import { briefTypeForService } from "@/content/brief";
 import { getSolutionsCopy, isSolutionId, solutionRoutes } from "@/content/solutions";
 import { storyVisuals } from "@/content/home-visuals";
 import { SceneVisual } from "@/components/design/SceneVisual";
-import { projectLinks } from "./ProjectStory";
+import { projectLinks } from "@/lib/project-links";
 import { WorkCard } from "./WorkCard";
 import { Arrow } from "./Arrow";
 

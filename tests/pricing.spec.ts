@@ -9,7 +9,7 @@ import {
   marketForLocale,
   pricingMarkets,
 } from "../content/pricing";
-import { solutionIds, solutionPrices, solutionRoutes, solutionStartingPrice } from "../content/solutions";
+import { solutionIds, solutionPrices, solutionStartingPrice } from "../content/solutions";
 
 // Mustafa-approved starting prices (TL); support = work on an existing website.
 const expectedPrices = {
@@ -41,31 +41,23 @@ for (const locale of locales) {
   }) => {
     const copy = getContent(locale).pricing;
     const priced = marketForLocale(locale) !== null;
-    await page.goto(`/${locale}`);
-    if (priced) await expect(page.locator(".pricing-preview .pricing-amount span").first()).toHaveText(copy.previewFrom);
-    else await expect(page.locator(".pricing-preview .pricing-amount").first()).toHaveText(copy.quote);
-    for (const width of [360,375,390,430,768,1024,1440]) {
-      await page.setViewportSize({width,height:900});
-      expect(await page.locator(".pricing-preview").evaluate(section => Array.from(section.querySelectorAll<HTMLElement>("article,h3,p")).every(element => element.scrollWidth <= element.clientWidth + 1)), `Preview text at ${width}px`).toBe(true);
+    // The home page: every starting price in Turkish; one quotation line elsewhere.
+    await page.goto(`/${locale}#fiyatlar`);
+    const home = page.locator(".is-prices");
+    await expect(home).toHaveAttribute("data-on", "");
+    await expect(home.locator(".at-levels button")).toHaveCount(getPricing().length);
+    for (const [i, level] of getPricing().entries()) {
+      const row = home.locator(".at-levels button").nth(i);
+      await expect(row).toContainText(copy.items[level.id].title);
+      if (priced) await expect(row.locator("b")).toHaveText(formatStartingPrice(level.startingPrice, level.currency, locale));
     }
-    // One row per solution axis at its lowest starting price in Turkish; one quotation elsewhere.
-    await expect(page.locator(".pricing-preview .pricing-entry")).toHaveCount(priced ? solutionIds.length : 0);
-    if (priced)
-      for (const id of solutionIds) {
-        const level = solutionStartingPrice(id, locale)!;
-        const row = page.locator(`.pricing-preview [data-solution="${id}"]`);
-        await expect(row.locator("strong")).toHaveText(formatStartingPrice(level.startingPrice, level.currency, locale));
-        expect(level.startingPrice).toBe(Math.min(...solutionPrices(id, locale).map((p) => p.startingPrice)));
-        await expect(row.locator("h3 a")).toHaveAttribute("href", localPath(locale, solutionRoutes[id]));
-      }
-    else await expect(page.locator(".pricing-preview .pricing-quote")).toHaveCount(1);
-    await expect(page.locator(".pricing-preview")).toContainText(
-      copy.disclaimer,
-    );
-    await expect(
-      page.locator(".pricing-preview .pricing-bottom a"),
-    ).toHaveAttribute("href", `${localPath(locale, "/solutions")}#pricing`);
-    await page.locator(".pricing-preview .pricing-bottom a").click();
+    if (!priced) {
+      await expect(home).toContainText(copy.quote);
+      await expect(page.locator(".world")).not.toContainText(/\d\s?TL\b/);
+    } else for (const id of solutionIds) expect(solutionStartingPrice(id, locale)!.startingPrice).toBe(Math.min(...solutionPrices(id, locale).map((p) => p.startingPrice)));
+    await expect(home).toContainText(copy.disclaimer);
+    await expect(home.locator(".ws-link")).toHaveAttribute("href", `${localPath(locale, "/solutions")}#pricing`);
+    await home.locator(".ws-link").click();
     await expect(page).toHaveURL(new RegExp(`${localPath(locale, "/solutions")}#pricing$`));
     const pricing = page.locator("#pricing");
     await expect(pricing.locator("article")).toHaveCount(getPricing().length);

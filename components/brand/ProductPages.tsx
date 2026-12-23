@@ -61,7 +61,7 @@ export function ProductHubView({ product }: { product: Product }) {
         <div className="product-hero-copy">
           <p className="product-lead">{product.summary}</p>
           <div className="product-actions">
-            {product.links.map((link, index) => <ProductLinkButton key={link.url} link={link} primary={index === 0} />)}
+            {product.links.map((link, index) => <ProductLinkButton key={link.url + link.label} link={link} primary={index === 0} />)}
           </div>
           <p className="product-status"><span>{product.status}</span>{product.audience}</p>
         </div>
@@ -135,7 +135,7 @@ export function ProductHubView({ product }: { product: Product }) {
           <h2>{product.status === "Geliştirme aşamasında" ? `${product.name} geliştirme sürecini takip edin.` : `${product.name} ürününü kendi ihtiyacınızla değerlendirin.`}</h2>
           <p>{product.summary}</p>
           <div className="product-actions">
-            {product.links.map((link, index) => <ProductLinkButton key={link.url} link={link} primary={index === 0} />)}
+            {product.links.map((link, index) => <ProductLinkButton key={link.url + link.label} link={link} primary={index === 0} />)}
             {isPlayProduct && (
               <a className="text-link" href={GOOGLE_PLAY_DEVELOPER_URL} target="_blank" rel="noopener noreferrer">
                 Google Play’deki Tüm Uygulamalarımızı Gör <Arrow diagonal />
@@ -214,7 +214,7 @@ export function ProductTopicView({ product, entry }: { product: Product; entry: 
           <Link className="button button-small" href={{ pathname: "/[area]", params: { area: product.id } }}>
             Ürün sayfasına gidin <Arrow />
           </Link>
-          {product.links.map((link) => <ProductLinkButton key={link.url} link={link} />)}
+          {product.links.map((link) => <ProductLinkButton key={link.url + link.label} link={link} />)}
         </aside>
       </article>
 

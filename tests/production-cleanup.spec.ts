@@ -34,10 +34,12 @@ for (const locale of locales) {
       "/legal/privacy",
       "/legal/terms",
     ] as Route[]) {
-      await page.goto(localPath(locale, path));
+      // On the home page the contact links live at the contact place.
+      if (path === "/") await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto(localPath(locale, path) + (path === "/" ? "#iletisim" : ""));
       // The home page closes with its own Final CTA instead of repeating the footer invitation.
       const homeCta = path === "/" && !!getHomeCopy(locale);
-      const actions = page.locator(homeCta ? ".final-cta-actions" : ".footer-contact-actions");
+      const actions = page.locator(homeCta ? ".world .ws-actions" : ".footer-contact-actions");
       if (homeCta) {
         await expect(page.locator(".footer-contact-actions")).toHaveCount(0);
         await expect(actions.locator('a[href="https://wa.me/905456597551"]')).toHaveText(copy.contact.whatsapp);
@@ -102,6 +104,7 @@ for (const locale of locales) {
           ),
           `${path} ${width}px`,
         ).toBe(true);
+        if (homeCta) await expect.poll(async () => (await actions.locator("a").first().boundingBox())!.x, `${width}px`).toBeLessThan(width);
         for (const link of await actions.locator("a").all()) {
           const box = (await link.boundingBox())!;
           expect(box.height).toBeGreaterThanOrEqual(44);
