@@ -5,6 +5,7 @@ import type { SiteContent } from "@/content/site";
 import { getProject } from "@/content/projects";
 import { getProjectCopy } from "@/content/project-copy";
 import { getSolutionsCopy, solutionIds, solutionRoutes, solutionShowcase } from "@/content/solutions";
+import { solutionStills } from "@/content/home-visuals";
 import { Arrow } from "./Arrow";
 
 /**
@@ -61,8 +62,10 @@ export function SolutionsOverview({
                   src={project.media!.src}
                   alt={story.alt ?? name}
                   fill
-                  sizes="(max-width: 767px) 92vw, 240px"
+                  sizes="(max-width: 767px) 92vw, 640px"
                 />
+                {/* Obsidian: the same screen on a device in the studio. */}
+                <Image className="solution-row-still" src={solutionStills[id]} alt="" fill sizes="(max-width: 767px) 92vw, 460px" />
               </span>
               <span className="solution-row-work-copy">
                 <small>{labels.example}</small>

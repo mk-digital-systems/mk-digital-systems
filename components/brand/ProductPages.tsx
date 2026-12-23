@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Link } from "@/config/navigation";
 import type { Product, SeoTopic } from "@/content/products";
 import { GOOGLE_PLAY_DEVELOPER_URL, products } from "@/content/products";
+import { portfolioCopy } from "@/content/portfolio-copy";
 import { Arrow } from "./Arrow";
 
 function ProductLinkButton({ link, primary = false }: { link: Product["links"][number]; primary?: boolean }) {
@@ -250,10 +251,10 @@ export function ProductPortfolioIntro() {
     <section className="section wrap portfolio-intro" aria-labelledby="portfolio-products-title">
       <div className="section-head">
         <div>
-          <p className="eyebrow">{products.length} ÜRÜN</p>
-          <h2 id="portfolio-products-title">Sahadan mobil deneyimlere, odaklı bir ürün portföyü.</h2>
+          <p className="eyebrow">{portfolioCopy.label}</p>
+          <h2 id="portfolio-products-title">{portfolioCopy.title}</h2>
         </div>
-        <p className="section-description">MK OPS amiral gemimizdir. Diğer ürünler işletme yönetimi, mobil uygulamalar ve web platformları olarak sıralanır.</p>
+        <p className="section-description">{portfolioCopy.description}</p>
       </div>
       <div className="portfolio-product-list">
         {products.map((product, index) => (
@@ -265,48 +266,14 @@ export function ProductPortfolioIntro() {
       </div>
       <aside className="portfolio-external">
         <div>
-          <p className="eyebrow">DEMOLAR</p>
-          <h3>Demo Web Siteleri ve Konsept Çalışmalar</h3>
-          <p>Tasarım ve geliştirme yaklaşımımızı gösteren demo web siteleri ve kendi içerik projelerimiz. Bunlar müşteri referansı değildir.</p>
+          <p className="eyebrow">{portfolioCopy.demos.label}</p>
+          <h3>{portfolioCopy.demos.title}</h3>
+          <p>{portfolioCopy.demos.text}</p>
         </div>
         <Link className="button" href="/demos">
-          Demoları Gör <Arrow />
+          {portfolioCopy.demos.link} <Arrow />
         </Link>
       </aside>
-    </section>
-  );
-}
-
-export function ApplicationsShowcase() {
-  const applicationIds = new Set(["mk-adisyon", "aura-gunluk", "mavi-kadraj-ile-ogreniyorum", "bebegimin-ilk-yili"]);
-  const applications = products.filter((product) => applicationIds.has(product.id));
-  return (
-    <section className="section applications-showcase" aria-labelledby="applications-title">
-      <div className="wrap">
-        <div className="section-head">
-          <div><p className="eyebrow">UYGULAMALARIMIZ</p><h2 id="applications-title">Google Play’de yayınlanan uygulamalarımız.</h2></div>
-          <p className="section-description">MK Adisyon, Aura Günlük, Mavi Kadrajla Öğreniyorum ve Bebeğimin İlk Yılı Google Play’de yayında.</p>
-        </div>
-        <div className="application-grid">
-          {applications.map((product) => {
-            const play = product.links.find((link) => link.kind === "play");
-            return (
-              <article key={product.id}>
-                <p className="eyebrow">{product.status}</p>
-                <h3>{product.name}</h3>
-                <p>{product.summary}</p>
-                <div>
-                  <Link className="text-link" href={{ pathname: "/[area]", params: { area: product.id } }}>Uygulamayı İncele <Arrow /></Link>
-                  {play && <ProductLinkButton link={{ ...play, label: "Google Play'de Gör" }} />}
-                </div>
-              </article>
-            );
-          })}
-        </div>
-        <a className="button applications-all" href={GOOGLE_PLAY_DEVELOPER_URL} target="_blank" rel="noopener noreferrer">
-          Google Play’deki Tüm Uygulamalarımızı Gör <Arrow diagonal />
-        </a>
-      </div>
     </section>
   );
 }

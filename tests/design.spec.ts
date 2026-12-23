@@ -1,5 +1,9 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { applicationVisuals, productPlates, solutionStills, storyVisuals } from "../content/home-visuals";
+import { products } from "../content/products";
 
 const designOf = (page: Page) => page.evaluate(() => document.documentElement.dataset.design);
 
@@ -44,7 +48,7 @@ test("Obsidian menu holds every navigation link and closes when the design chang
 });
 
 for (const design of ["architecture", "obsidian"])
-  for (const width of [390, 1440])
+  for (const width of [390, 1024, 1440])
     test(`${design} at ${width}px: accessible, no sideways scroll`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.evaluate((d) => localStorage.setItem("mk-design", d), design);
@@ -52,6 +56,28 @@ for (const design of ["architecture", "obsidian"])
       await page.reload();
       await page.waitForTimeout(800);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-      const { violations } = await new AxeBuilder({ page }).include(".dh").include(".site-header").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+      const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
       expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`)).toEqual([]);
     });
+
+test("both designs show the same sections, products and stories in the same order", async ({ page }) => {
+  const read = () =>
+    page.evaluate(() => Array.from(document.querySelectorAll("main h2, main h3")).map((heading) => heading.textContent));
+  const architecture = await read();
+  await expect(page.locator(".hp-item")).toHaveCount(products.length);
+  await page.getByRole("button", { name: "Obsidian", exact: true }).click();
+  expect(await read()).toEqual(architecture);
+  // Only the pictures of the active design are shown.
+  await expect(page.locator(".hs-still").first()).toBeVisible();
+  await expect(page.locator(".hs-plates").first()).toBeHidden();
+});
+
+test("every home picture exists", () => {
+  const files = [
+    ...Object.values(storyVisuals).flatMap(({ plates, still }) => [...plates, still]),
+    ...Object.values(productPlates),
+    ...Object.values(applicationVisuals).flatMap(({ plate, still }) => [plate, still]),
+    ...Object.values(solutionStills).map((src) => ({ src })),
+  ];
+  for (const { src } of files) expect(existsSync(join("public", src)), src).toBe(true);
+});
