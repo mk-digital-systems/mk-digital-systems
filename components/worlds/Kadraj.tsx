@@ -56,7 +56,7 @@ export const Kadraj = memo(function Kadraj({ data, start, onStop, handle }: Worl
   const { ui } = data;
   const byProduct = useMemo(() => new Map<string, WorldProduct>(data.products.map((p) => [p.id, p])), [data]);
   const others = useMemo(() => data.products.filter((p) => !(p.id in features)), [data]);
-  const [scene, setScene] = useState(0);
+  const [scene, setScene] = useState(() => Math.max(0, indexOf(others.some((p) => p.id === start) ? "seckin" : start)));
   const [beat, setBeat] = useState(0);
   const [pick, setPick] = useState(() => (others.some((p) => p.id === start) ? start : others[0].id));
   const [level, setLevel] = useState(0);
@@ -270,7 +270,7 @@ export const Kadraj = memo(function Kadraj({ data, start, onStop, handle }: Worl
             {[0, 1, 2].map((row) => (
               <div key={row} className="kd-strip" style={{ "--dir": row % 2 ? 1 : -1 } as CSSProperties}>
                 {others.slice(row * 3, row * 3 + 3).map((p) => (
-                  <button key={p.id} type="button" aria-pressed={pick === p.id} onClick={() => setPick(p.id)} onPointerEnter={(e) => { if (e.pointerType === "mouse") setPick(p.id); }}>
+                  <button key={p.id} type="button" aria-pressed={pick === p.id} onClick={() => setPick(p.id)} onPointerMove={(e) => { if (e.pointerType === "mouse" && (e.movementX || e.movementY)) setPick(p.id); }}>
                     {p.still ? <Image src={p.still.src} alt="" fill sizes="280px" loading="eager" /> : null}
                     <span>{p.name}</span>
                   </button>

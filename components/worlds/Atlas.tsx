@@ -172,7 +172,7 @@ export const Atlas = memo(function Atlas({ data, start, settled, onStop, handle 
       const near = nearestIsland(shown, c.x, c.y);
       // The tour, the compass and the address go on from the island the visitor stopped at.
       if (near.id !== current.current) { current.current = near.id; setStop(near.id); onStop(near.id); }
-      const reach = (Math.min(stage.current!.clientWidth, stage.current!.clientHeight) / c.s) * 0.22;
+      const reach = (Math.min(stage.current!.clientWidth, stage.current!.clientHeight) / c.s) * 0.06;
       const away = distance(near, c.x, c.y);
       if (away > reach) {
         const k = calm() ? 1 : (away - reach) / Math.hypot(near.x - c.x, near.y - c.y);
