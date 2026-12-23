@@ -12,7 +12,7 @@ import { GOOGLE_PLAY_DEVELOPER_URL, products, type ProductId } from "@/content/p
 import { getProject, type ProjectId } from "@/content/projects";
 import { getProjectCopy } from "@/content/project-copy";
 import { getSolutionsCopy, solutionIds, solutionRoutes, solutionShowcase } from "@/content/solutions";
-import { productPlates, type Plate } from "@/content/home-visuals";
+import { productPlates, productScenes, type Plate } from "@/content/home-visuals";
 import { projectLinks } from "@/lib/project-links";
 import { contactConfig, whatsappInquiry } from "@/lib/contact-config";
 import { siteLinks, socialLinks } from "@/lib/site-links";
@@ -29,11 +29,15 @@ const plates: Partial<Record<ProductId, Plate[]>> = {
   "mk-farm": [wide("/cases/farm-dashboard.webp"), plate("/cases/farm-animals-mobile.webp", 390, 844)],
   "aura-gunluk": ["calendar", "mood", "today"].map((name) => plate(`/hero/aura-${name}.webp`, 560, 1212)),
   "mavi-kadraj": [wide("/hero/mavi-kadraj-arsiv.webp"), plate("/hero/mavi-kadraj-photo.webp", 900, 601)],
+  "mk-pati": productScenes["mk-pati"]!.plates,
+  "mk-traceops": productScenes["mk-traceops"]!.plates,
+  "mavi-kadraj-ile-ogreniyorum": productScenes["mavi-kadraj-ile-ogreniyorum"]!.plates,
 };
 const stills: Partial<Record<ProductId, Plate>> = {
   "mk-ops": still("story-ops"), "mk-adisyon": still("story-adisyon"), "mk-farm": still("story-farm"),
   "mk-resepsiyon": still("product-resepsiyon"), "aura-gunluk": still("product-aura"), "bebegimin-ilk-yili": still("product-bebegim"),
   namehub: still("product-namehub"), "mavi-kadraj": still("product-mavi-kadraj"), "kadraj-rotam": still("product-kadraj-rotam"),
+  "mk-pati": still("product-pati"), "mk-traceops": still("product-traceops"), "mavi-kadraj-ile-ogreniyorum": still("product-ogreniyorum"),
 };
 /** The two product books use a few different ids; products without an entry here share theirs. */
 const projectOf: Partial<Record<ProductId, ProjectId>> = { "mk-ops": "saha-santiye", "aura-gunluk": "aura", "mavi-kadraj": "mavi-kadraj-arsiv" };

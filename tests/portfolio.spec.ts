@@ -105,11 +105,7 @@ test("every project is shown with a real screen of its own product", () => {
     if (p.media) expect(existsSync(join("public", p.media.src)), p.media.src).toBe(true);
     // A coming-soon project waits for its own visual identity instead of a placeholder screen;
     // a confidential system is told through its problem and modules only.
-    if (
-      p.status !== "coming-soon" &&
-      !p.confidential &&
-      p.id !== "mavi-kadraj-ile-ogreniyorum"
-    )
+    if (p.status !== "coming-soon" && !p.confidential)
       expect(p.media, `${p.id} needs a real screenshot`).toBeTruthy();
   }
 });

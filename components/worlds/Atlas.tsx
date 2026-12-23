@@ -227,9 +227,9 @@ export function Atlas({ data, start, onTravel, onStop }: WorldProps) {
       setCompact(window.innerWidth < 900);
       fly(current.current, 0);
       // Turning the phone changes the card width: keep the open card in place.
-      const list = cards.current!;
+      const list = cards.current;
       byHand.current = false;
-      if (window.innerWidth < 900) list.scrollTo({ left: order.indexOf(current.current) * list.clientWidth, behavior: "instant" });
+      if (window.innerWidth < 900) list?.scrollTo({ left: order.indexOf(current.current) * list.clientWidth, behavior: "instant" });
     };
     let ready = false;
     const skipFirst = new ResizeObserver(() => { if (ready) resize(); ready = true; });

@@ -254,7 +254,7 @@ export function Kadraj({ data, start, onTravel, onStop }: WorldProps) {
               {chosen.still ? <Image src={chosen.still.src} alt="" fill sizes="(max-width: 899px) 100vw, 50vw" loading="eager" /> : <span>{chosen.name}</span>}
             </div>
             <div aria-live="polite">
-              <h2 id="kd-pick">{chosen.name}</h2>
+              <h2 id="kd-pick" style={{ "--len": chosen.name.length } as CSSProperties}>{chosen.name}</h2>
               <p className="kd-kind">{[chosen.category, chosen.status].filter(Boolean).join(" · ")}</p>
               <p>{chosen.summary}</p>
             </div>

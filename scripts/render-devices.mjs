@@ -22,6 +22,9 @@ const shots = {
   "product-namehub": { size: [1800, 1080], fov: 24, eye: [-3, 2.6, 16.2], look: [0, 2.5, 0], devices: [["monitor", "/hero/namehub.webp", 0, 0, 0.16, 1.08]] },
   "product-mavi-kadraj": { size: [1800, 1080], fov: 24, eye: [0, 1.6, 16.6], look: [0, 2.55, 0], devices: [["monitor", "/hero/mavi-kadraj-arsiv.webp", 0, 0, 0, 1.12]] },
   "product-kadraj-rotam": { size: [1800, 1080], fov: 24, eye: [3.4, 2.7, 12.4], look: [0, 1.75, 0], devices: [["laptop", "/hero/kadraj-rotam.webp", 0, 0, -0.14, 1.45]] },
+  "product-pati": { size: [1800, 1080], fov: 24, eye: [3.2, 1.7, 13.5], look: [0.5, 2.35, 0], devices: [["monitor", "/work/mk-pati.webp", -0.6, -0.8, 0.1, 1], ["phone", "/work/mk-pati-mobile.webp", 3.1, 1.6, -0.2, 1.25]] },
+  "product-traceops": { size: [1800, 1080], fov: 24, eye: [-3.2, 1.9, 13.5], look: [0.2, 2.35, 0], devices: [["monitor", "/work/mk-traceops.webp", 0.7, -0.8, -0.1, 1], ["phone", "/work/mk-traceops-mobile.webp", -3, 1.6, 0.2, 1.25]] },
+  "product-ogreniyorum": { size: [1800, 1080], fov: 24, eye: [1.2, 1.9, 12.4], look: [0, 2.15, 0], devices: [["phone", "/work/ogreniyorum-yesil.webp", -2.5, -0.5, 0.34, 1.6], ["phone", "/work/ogreniyorum-sayilar.webp", 2.5, -0.5, -0.34, 1.6], ["phone", "/work/ogreniyorum-renkler.webp", 0, 0.8, 0, 1.65]] },
   "work-web": { size: [900, 640], fov: 24, eye: [-2.2, 2.6, 13], look: [0, 2.45, 0], devices: [["monitor", "/hero/namehub.webp", 0, 0, 0.12, 1]] },
   "work-software": { size: [900, 640], fov: 24, eye: [2.2, 2.6, 13], look: [0, 2.45, 0], devices: [["monitor", "/hero/mavi-kadraj-arsiv.webp", 0, 0, -0.12, 1]] },
   "work-business": { size: [900, 640], fov: 24, eye: [-2.2, 2.3, 9], look: [0, 1.35, 0], devices: [["laptop", "/work/mk-resepsiyon.webp", 0, 0, 0.16, 1.15]] },
@@ -74,7 +77,7 @@ const server = createServer(async (request, response) => {
   try {
     if (url === "/") return response.setHeader("content-type", "text/html").end(page);
     if (url === "/devices.js") {
-      const source = await readFile(path.join(root, "components/design/obsidianDevices.ts"), "utf8");
+      const source = await readFile(path.join(root, "scripts/lib/studio-devices.ts"), "utf8");
       return response.setHeader("content-type", "text/javascript").end(
         ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText,
       );

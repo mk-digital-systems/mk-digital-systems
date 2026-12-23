@@ -29,7 +29,6 @@ export const storyVisuals: Partial<Record<ProjectId, { plates: Plate[]; still: P
   },
 };
 
-/** Products without a public screen (MK Pati, MK TraceOps, Mavi Kadrajla Öğreniyorum) stay typographic. */
 export const productPlates: Partial<Record<ProductId, Plate>> = {
   "mk-ops": plate("/design/ops-overview.webp", 950, 868),
   "mk-adisyon": desktop("/hero/adisyon-kasa.webp"),
@@ -40,6 +39,9 @@ export const productPlates: Partial<Record<ProductId, Plate>> = {
   namehub: desktop("/hero/namehub.webp"),
   "mavi-kadraj": desktop("/hero/mavi-kadraj-arsiv.webp"),
   "kadraj-rotam": desktop("/hero/kadraj-rotam.webp"),
+  "mk-pati": desktop("/work/mk-pati.webp"),
+  "mk-traceops": desktop("/work/mk-traceops.webp"),
+  "mavi-kadraj-ile-ogreniyorum": plate("/work/ogreniyorum-renkler.webp", 712, 1438),
 };
 
 const scene = (name: string) => plate(`/design/studio-product-${name}.webp`, 1800, 1080);
@@ -55,6 +57,10 @@ export const productScenes: Partial<Record<ProductId, Scene>> = {
   namehub: { plates: [desktop("/hero/namehub.webp")], still: scene("namehub") },
   "mavi-kadraj": { plates: [desktop("/hero/mavi-kadraj-arsiv.webp"), plate("/hero/mavi-kadraj-photo.webp", 900, 601)], still: scene("mavi-kadraj") },
   "kadraj-rotam": { plates: [desktop("/hero/kadraj-rotam.webp")], still: scene("kadraj-rotam") },
+  // MK TraceOps has no public demo: its screens come from a local copy filled with made-up records.
+  "mk-pati": { plates: [desktop("/work/mk-pati.webp"), plate("/work/mk-pati-mobile.webp", 780, 1688)], still: scene("pati") },
+  "mk-traceops": { plates: [desktop("/work/mk-traceops.webp"), plate("/work/mk-traceops-mobile.webp", 780, 1688)], still: scene("traceops") },
+  "mavi-kadraj-ile-ogreniyorum": { plates: ["yesil", "sayilar", "renkler"].map((name) => plate(`/work/ogreniyorum-${name}.webp`, 712, 1438)), still: scene("ogreniyorum") },
 };
 export const solutionScenes: Record<SolutionId, Scene> = {
   web: productScenes.namehub!,
