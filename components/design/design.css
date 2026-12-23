@@ -206,6 +206,8 @@ html[data-design="obsidian"] .ds-products button[aria-current] { color: var(--d-
   html[data-design="obsidian"] .dh-pin { display: flex; flex-direction: column; }
   html[data-design="obsidian"] .ds { order: 1; }
   html[data-design="obsidian"] .dh-copy { order: 2; margin-top: 26px; }
+  /* The server sends the Architecture stage; in Obsidian it only keeps the place of the 3D stage. */
+  html[data-design="obsidian"] .as { display: block; visibility: hidden; height: min(50svh, 118vw); max-height: 640px; margin: 8px -20px 0; }
   .os { position: relative; inset: auto; height: min(50svh, 118vw); max-height: 640px; margin: 8px -20px 0; background: radial-gradient(80% 60% at 50% 55%, #1a2230, var(--d-bg)); }
   .os-devices { position: absolute; left: 20px; bottom: 0; }
   html[data-design="obsidian"] .ds-bar { display: grid; grid-template-columns: 1fr auto; gap: 14px 20px; align-items: center; margin-top: 18px; }

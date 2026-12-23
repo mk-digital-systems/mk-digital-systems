@@ -12,7 +12,8 @@ type Props = { params: Promise<{ locale: string; area: string }> };
 
 // Turkish city pages only (/tr/{city}-web-tasarim). Every other locale or slug is a 404;
 // static routes (/cozumler, /calismalar, ...) always win over this segment.
-export const dynamicParams = false;
+// Unknown slugs reach notFound() below and get the site's own 404 page.
+export const dynamicParams = true;
 export function generateStaticParams() {
   return [
     ...readyCities().map((city) => ({ locale: cityLocale, area: citySlug(city.id) })),

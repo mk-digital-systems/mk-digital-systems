@@ -127,8 +127,9 @@ export const zonguldak: CityPage = {
     whatsapp: "Merhaba, Zonguldak'taki firmamız için ekip / vardiya / puantaj takip yazılımı hakkında görüşmek istiyoruz.",
   },
   sources: [
-    { label: "Zonguldak Valiliği: Demir Çelik Sanayi", url: "http://www.zonguldak.gov.tr/demir-celik-sanayi" },
+    { label: "Zonguldak Valiliği: Erdemir", url: "https://www.zonguldak.gov.tr/erdemir" },
+    { label: "Zonguldak Valiliği: Kdz. Ereğli", url: "https://www.zonguldak.gov.tr/eregli" },
     { label: "Zonguldak Valiliği: Filyos Vadisi", url: "https://www.zonguldak.gov.tr/filyos-vadisi" },
-    { label: "BAKKA: Sanayisiyle Batı Karadeniz", url: "https://bakka.gov.tr/en/bolgemiz/bati-karadeniz/sanayisiyle-bati-karadeniz" },
+    { label: "BAKKA: Sanayisiyle Batı Karadeniz", url: "https://bakka.gov.tr/bolgemiz/bati-karadeniz/sanayisiyle-bati-karadeniz" },
   ],
 };

@@ -9,7 +9,8 @@ import type { Locale } from "@/config/i18n";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
-export const dynamicParams = false;
+// Unknown slugs reach notFound() below and get the site's own 404 page.
+export const dynamicParams = true;
 export function generateStaticParams() {
   return demoLocales.flatMap((locale) => demos.map((demo) => ({ locale, slug: demo.slug })));
 }

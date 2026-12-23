@@ -56,6 +56,8 @@ export function createObsidianScene(canvas: HTMLCanvasElement, options: { still:
   let target: Device | null = null;
   let frame = 0;
   let active = true;
+  /** False until the first product is in place: there is nothing to draw before that. */
+  let ready = false;
   let size = { width: 1, height: 1 };
   const power = lights.map((light) => light.intensity);
 
@@ -120,6 +122,13 @@ export function createObsidianScene(canvas: HTMLCanvasElement, options: { still:
     });
     scene.add(mirror);
     rig.updateMatrixWorld(true);
+    if (!ready) {
+      // Shaders compile in the background where the browser can, so the page stays responsive.
+      frameCamera();
+      await renderer.compileAsync(scene, camera);
+      if (turn !== request) return;
+      ready = true;
+    }
     renderer.shadowMap.needsUpdate = true;
     goal.light = 1;
     wake();
@@ -193,7 +202,7 @@ export function createObsidianScene(canvas: HTMLCanvasElement, options: { still:
     if (moving) wake();
   }
   function wake() {
-    if (!frame && active) frame = requestAnimationFrame(tick);
+    if (!frame && active && ready) frame = requestAnimationFrame(tick);
   }
   function resize(width: number, height: number) {
     size = { width: Math.max(1, width), height: Math.max(1, height) };

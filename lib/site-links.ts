@@ -18,6 +18,6 @@ export const socialLinks: SocialLink[] = [
 ];
 // Add a verified Facebook URL here when supplied; unconfigured platforms stay hidden.
 export const siteLinks = {
-  googlePlay: "https://play.google.com/store/apps/developer?id=MK+DIGITAL+SYSTEMS",
+  googlePlay: "https://play.google.com/store/apps/dev?id=6130327773088059648",
   googlePlayLabel: "Google Play",
 };

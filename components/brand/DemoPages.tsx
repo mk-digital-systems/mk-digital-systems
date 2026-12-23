@@ -88,7 +88,7 @@ export function DemosIndexView({ locale }: { locale: Locale }) {
   const c = copy[l];
   const group = (kind: DemoKind) => demos.filter((demo) => demo.kind === kind);
   return (
-    <main>
+    <div>
       <PageIntro label={c.label} title={c.title} description={c.description} />
       {(["demo", "project"] as const).map((kind) => (
         <section key={kind} className="section wrap portfolio-intro" aria-labelledby={`demos-${kind}`}>
@@ -105,7 +105,7 @@ export function DemosIndexView({ locale }: { locale: Locale }) {
           </div>
         </section>
       ))}
-    </main>
+    </div>
   );
 }
 
@@ -115,7 +115,7 @@ export function DemoDetailView({ locale, demo }: { locale: Locale; demo: Demo })
   const d = demo[l];
   const media = demo.image;
   return (
-    <main className="product-page">
+    <div className="product-page">
       <nav className="product-breadcrumb wrap" aria-label={l === "tr" ? "Sayfa yolu" : "Breadcrumb"}>
         <Link href="/">{c.home}</Link>
         <span aria-hidden="true">/</span>
@@ -177,6 +177,6 @@ export function DemoDetailView({ locale, demo }: { locale: Locale; demo: Demo })
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

@@ -9,7 +9,8 @@ type Props = { params: Promise<{ locale: string; resource: string }> };
 
 // Internal slugs are the English ones; config/i18n pathnames maps each to its Turkish URL.
 // Unknown slugs are 404.
-export const dynamicParams = false;
+// Unknown slugs reach notFound() below and get the site's own 404 page.
+export const dynamicParams = true;
 export function generateStaticParams() {
   return resourcePageLocales.flatMap((locale) => resourcePages.map((page) => ({ locale, resource: resourcePageSlug(page) })));
 }

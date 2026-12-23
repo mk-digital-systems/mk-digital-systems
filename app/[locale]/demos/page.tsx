@@ -32,14 +32,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = valid((await params).locale);
   const m = meta[locale];
   const url = demoUrl(locale);
+  const image = `${SITE_URL}/og/${locale}/work`;
   return {
     metadataBase: new URL(SITE_URL),
     title: m.title,
     description: m.description,
     alternates: { canonical: url, languages: demoAlternates() },
     robots: { index: isIndexable, follow: isIndexable },
-    openGraph: { title: m.title, description: m.description, siteName: "MK Digital Systems", url, type: "website", locale: m.locale },
-    twitter: { card: "summary_large_image", title: m.title, description: m.description },
+    openGraph: { title: m.title, description: m.description, siteName: "MK Digital Systems", url, type: "website", locale: m.locale, images: [{ url: image, width: 1200, height: 630, alt: m.title }] },
+    twitter: { card: "summary_large_image", title: m.title, description: m.description, images: [image] },
   };
 }
 export default async function DemosPage({ params }: Props) {

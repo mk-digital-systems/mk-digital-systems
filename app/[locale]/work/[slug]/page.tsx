@@ -11,7 +11,8 @@ import { CaseStudy } from "@/components/brand/CaseStudy";
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
 // Only written case studies exist; any other slug is a 404.
-export const dynamicParams = false;
+// Unknown slugs reach notFound() below and get the site's own 404 page.
+export const dynamicParams = true;
 export function generateStaticParams() {
   return locales.flatMap((locale) =>
     caseStudyIds.filter((id) => caseStudyLocales(id).includes(locale)).map((slug) => ({ locale, slug })),

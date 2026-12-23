@@ -1,8 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { useSelectedLayoutSegment } from "next/navigation";
 import { Link, usePathname } from "@/config/navigation";
-import { useLocaleHref } from "./useLocaleHref";
+import { useInternalPath, useLocaleHref } from "./useLocaleHref";
 import { locales, type Locale } from "@/config/i18n";
 import type { SiteContent } from "@/content/site";
 import { Brand } from "./Brand";
@@ -23,7 +22,7 @@ export function Navigation({
   copy: SiteContent["nav"];
 }) {
   const path = usePathname();
-  const isResources = useSelectedLayoutSegment() === "free-resources";
+  const route = useInternalPath();
   const localeHref = useLocaleHref();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -113,7 +112,7 @@ export function Navigation({
     <Link
       key={page}
       href={`/${page}`}
-      aria-current={(page === "free-resources" ? isResources : path === `/${page}`) ? "page" : undefined}
+      aria-current={(page === "free-resources" ? route.startsWith("/free-resources") : route === `/${page}`) ? "page" : undefined}
       onClick={() => setOpen(false)}
     >
       {page === "free-resources" ? resourcesCopy[locale].label : copy[page]}

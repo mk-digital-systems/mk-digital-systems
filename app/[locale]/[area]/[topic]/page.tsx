@@ -7,7 +7,8 @@ import { topicMetadata, topicSchema } from "@/lib/product-seo";
 
 type Props = { params: Promise<{ locale: string; area: string; topic: string }> };
 
-export const dynamicParams = false;
+// Unknown slugs reach notFound() below and get the site's own 404 page.
+export const dynamicParams = true;
 
 export function generateStaticParams() {
   return products.flatMap((product) =>
