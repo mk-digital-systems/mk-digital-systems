@@ -10,7 +10,8 @@ type Props = { params: Promise<{ locale: string; service: string }> };
 
 // Internal slugs are the English ones; config/i18n pathnames maps each to its localized URL.
 // Any other slug is a 404.
-export const dynamicParams = false;
+// Unknown slugs reach notFound() below and get the site's own 404 page.
+export const dynamicParams = true;
 export function generateStaticParams() {
   return solutionLocales().flatMap((locale) => solutionIds.map((id) => ({ locale, service: solutionSlug(id) })));
 }

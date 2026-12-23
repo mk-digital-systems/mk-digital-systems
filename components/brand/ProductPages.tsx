@@ -50,7 +50,7 @@ function ProductScene({ product }: { product: Product }) {
 export function ProductHubView({ product }: { product: Product }) {
   const isPlayProduct = product.links.some((link) => link.kind === "play");
   return (
-    <main className="product-page">
+    <div className="product-page">
       <ProductBreadcrumb product={product} />
       <header className={`product-hero wrap ${productScenes[product.id] ? "" : "is-type"}`}>
         <div className="product-hero-title">
@@ -144,14 +144,14 @@ export function ProductHubView({ product }: { product: Product }) {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }
 
 export function ProductTopicView({ product, entry }: { product: Product; entry: SeoTopic }) {
   const related = product.topics.filter((candidate) => candidate.slug !== entry.slug).slice(0, 3);
   return (
-    <main className="product-page product-topic-page">
+    <div className="product-page product-topic-page">
       <ProductBreadcrumb product={product} entry={entry} />
       <header className="topic-hero wrap">
         <div>
@@ -235,7 +235,7 @@ export function ProductTopicView({ product, entry }: { product: Product; entry: 
           ))}
         </div>
       </section>
-    </main>
+    </div>
   );
 }
 

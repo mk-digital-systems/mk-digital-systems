@@ -135,6 +135,7 @@ export function ArchitectureStage({
                   height={layer.height}
                   sizes="(max-width: 767px) 80vw, 900px"
                   loading={i === 0 ? "eager" : "lazy"}
+                  fetchPriority={i === 0 ? "high" : "auto"}
                   draggable={false}
                 />
               </span>

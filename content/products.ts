@@ -409,7 +409,7 @@ export const products: Product[] = [
   },
 ];
 
-export const GOOGLE_PLAY_DEVELOPER_URL = "https://play.google.com/store/apps/developer?id=MK+DIGITAL+SYSTEMS";
+export const GOOGLE_PLAY_DEVELOPER_URL = "https://play.google.com/store/apps/dev?id=6130327773088059648";
 
 export function getProduct(id: string) {
   return products.find((product) => product.id === id);

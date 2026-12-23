@@ -49,7 +49,7 @@ export function SiteFooter({
         </FooterInvitation>
         <div className="footer-mid">
           <p>{copy.footer.description}</p>
-          <nav aria-label={copy.nav.home}>
+          <nav aria-label="MK Digital Systems">
             <Link href="/solutions">{copy.nav.solutions}</Link>
             <Link href="/work">{copy.nav.work}</Link>
             <Link href="/contact">{copy.nav.contact}</Link>

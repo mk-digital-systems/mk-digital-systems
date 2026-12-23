@@ -45,6 +45,9 @@ html[data-design="obsidian"] :is(.page-intro, .case-hero, .topic-hero):before { 
 html[data-design="obsidian"] .page-intro { padding-block: clamp(50px, 6vw, 110px) clamp(56px, 6.4vw, 116px); }
 .page-intro + .section, .page-intro ~ .section.solutions-hub { padding-top: clamp(44px, 4.6vw, 80px); }
 html[data-design] .page-intro > .button { justify-self: start; }
+html[data-design] .not-found { min-height: 62vh; align-content: center; border-bottom: 0; }
+html[data-design] .not-found-next { grid-column: 2; }
+@media (max-width: 999px) { html[data-design] .not-found-next { grid-column: 1; } }
 
 /* Product and demo pages: the name fills the page width and the devices stand in front of it. */
 html[data-design] .product-breadcrumb { padding-top: 22px; align-items: center; }

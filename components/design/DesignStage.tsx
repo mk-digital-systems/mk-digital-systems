@@ -10,7 +10,8 @@ import { ArchitectureStage } from "./ArchitectureStage";
 import { useDesign } from "./useDesign";
 
 // The 3D studio (three.js) is only downloaded when Obsidian is the active design.
-const ObsidianStage = dynamic(() => import("./ObsidianStage"), { ssr: false });
+// Until it arrives, an empty stage of the same size holds its place.
+const ObsidianStage = dynamic(() => import("./ObsidianStage"), { ssr: false, loading: () => <div className="os" /> });
 
 export type DesignSlide = StageVisual & { id: HeroSlideId; name: string; category: string; tag: string };
 type Copy = Pick<SiteContent["hero"], "visual" | "needsLabel" | "needs" | "stage">;

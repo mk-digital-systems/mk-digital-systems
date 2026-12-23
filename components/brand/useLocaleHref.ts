@@ -1,27 +1,36 @@
 "use client";
 import type { ComponentProps } from "react";
-import { useParams, useSelectedLayoutSegments } from "next/navigation";
-import { Link, usePathname } from "@/config/navigation";
-import type { Locale } from "@/config/i18n";
+import { useSelectedLayoutSegments } from "next/navigation";
+import type { Link } from "@/config/navigation";
+import { pathnames, type Locale } from "@/config/i18n";
 
 type Href = ComponentProps<typeof Link>["href"];
-/** Routes that exist in Turkish only (content/cities): other languages open their home page. */
-const turkishOnly = ["/service-areas", "/[area]"];
+/** Internal routes with a slug below them that exist in both languages. */
+const slugRoutes = ["work", "demos"] as const;
 
 /**
- * The current page as a Link href for switching to `target`. Dynamic routes
- * (e.g. /work/[slug]) need their params so each locale gets its own slug path.
+ * The internal route of the current page ("/solutions/web-design"), read from the layout
+ * segments. usePathname cannot be used here: on prerendered Turkish pages it sees the
+ * Turkish slug, which matches the catch-all routes /[area] and /[area]/[topic].
  */
+export function useInternalPath() {
+  return `/${useSelectedLayoutSegments().join("/")}`;
+}
+
+/** The current page as a Link href for switching to `target`. */
 export function useLocaleHref() {
-  const pathname = usePathname();
-  const params = useParams();
-  // Static prerendered resource pages can expose their internal rewrite to usePathname.
-  // Resolve them from their layout segments so a Turkish URL is not treated as /[area].
-  // Resource SEO pages exist in tr and en only; other languages open the catalogue.
-  const [section, resource] = useSelectedLayoutSegments();
-  const href = pathname.includes("[") ? { pathname, params } : pathname || "/";
-  return (target: Locale) => {
-    if (section === "free-resources") return (resource && (target === "tr" || target === "en") ? `/free-resources/${resource}` : "/free-resources") as Href;
-    return (target !== "tr" && turkishOnly.includes(pathname) ? "/" : href) as Href;
+  const path = useInternalPath();
+  return (target: Locale): Href => {
+    const [section, slug] = path.slice(1).split("/");
+    const slugRoute = slugRoutes.find((route) => route === section);
+    if (slugRoute && slug) return { pathname: `/${slugRoute}/[slug]`, params: { slug } };
+    // City pages, their index and the product pages exist in Turkish only.
+    if (path in pathnames && !(path === "/service-areas" && target !== "tr")) return path as Href;
+    if (target === "tr" && section && !path.includes("[")) {
+      return slug
+        ? { pathname: "/[area]/[topic]", params: { area: section, topic: slug } }
+        : { pathname: "/[area]", params: { area: section } };
+    }
+    return "/";
   };
 }
