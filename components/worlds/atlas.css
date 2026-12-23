@@ -147,7 +147,7 @@ html[data-design] .at .at-card.is-text h2 { font-size: 38px; }
 }
 @media (min-width: 900px) and (max-height: 860px) { .at:not([data-stop="start"], .is-free) .vf { right: 494px; } }
 @media (max-width: 899px) {
-  .at-stage { bottom: 44svh; touch-action: pan-x; }
+  .at-stage { bottom: 44svh; }
   .at-cards { position: absolute; z-index: 6; left: 0; right: 0; bottom: 0; height: 44svh; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; background: #fff; border-radius: 20px 20px 0 0; box-shadow: 0 -10px 30px rgba(9,46,74,.16); scrollbar-width: none; }
   .at-card, .at-card.is-start { position: static; flex: 0 0 100%; width: auto; max-height: none; opacity: 1; visibility: visible; transform: none !important; scroll-snap-align: start; scroll-snap-stop: always; box-shadow: none; border-radius: 0; padding: 24px 20px 84px; background: none; }
   html[data-design] .at .at-card h2 { font-size: 34px; }
