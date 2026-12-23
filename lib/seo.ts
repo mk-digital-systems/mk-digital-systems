@@ -53,11 +53,11 @@ export function pageMetadata(locale: Locale, page: PageKey): Metadata {
       siteName: "MK Digital Systems",
       url: pageUrl(locale, page),
       type: "website",
-      locale: { tr: "tr_TR", en: "en_US", de: "de_DE", fr: "fr_FR" }[locale],
+      locale: { tr: "tr_TR", en: "en_US" }[locale],
       alternateLocale: locales
         .filter((l) => l !== locale)
         .map(
-          (l) => ({ tr: "tr_TR", en: "en_US", de: "de_DE", fr: "fr_FR" })[l],
+          (l) => ({ tr: "tr_TR", en: "en_US" })[l],
         ),
       images: [{ url: image, width: 1200, height: 630, alt: title }],
     },
@@ -85,7 +85,7 @@ function organizationNode(locale: Locale) {
       contactType: "customer service",
       email: contactConfig.email,
       telephone: contactConfig.phone,
-      availableLanguage: ["tr", "en", "de", "fr"],
+      availableLanguage: ["tr", "en"],
     },
   };
 }
@@ -328,7 +328,7 @@ export function citySchema(city: CityPage) {
 
 /* ---------- Case studies (/work/[slug]) ---------- */
 
-const ogLocale = { tr: "tr_TR", en: "en_US", de: "de_DE", fr: "fr_FR" } as const;
+const ogLocale = { tr: "tr_TR", en: "en_US" } as const;
 
 export function caseStudyMetadata(locale: Locale, id: ProjectId): Metadata {
   const copy = getCaseStudy(locale, id)!;

@@ -77,11 +77,10 @@ test("language selection preserves the current page", async ({ page }) => {
   await page.goto("/tr/calismalar");
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.locator(".language-menu summary").click();
-  await page.locator(".language-options a[hreflang=de]").click();
-  await expect(page).toHaveURL(/\/de\/work$/);
-  await expect(page.locator("html")).toHaveAttribute("lang", "de");
-  await page.locator(".footer-languages a[hreflang=fr]").click();
-  await expect(page).toHaveURL(/\/fr\/work$/);
+  await expect(page.locator(".language-options a")).toHaveCount(2);
+  await page.locator(".language-options a[hreflang=en]").click();
+  await expect(page).toHaveURL(/\/en\/work$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await page.locator(".footer-languages a[hreflang=tr]").click();
   await expect(page).toHaveURL(/\/tr\/calismalar$/);
 });
@@ -169,13 +168,13 @@ test("project brief retains failed submissions and submits company as a genuine 
 });
 test("form validation and reduced motion are available", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/fr/contact");
+  await page.goto("/en/contact");
   await page.locator('button[type="submit"]').click();
   await expect(page.locator(".form-error")).toContainText(
-    getContent("fr").contact.invalid,
+    getContent("en").contact.invalid,
   );
   await expect(page.locator("#name")).toBeFocused();
-  await page.goto("/fr");
+  await page.goto("/en");
   // The active hero artwork stays still for reduced motion, independent of its layout.
   expect(
     await page
@@ -207,9 +206,9 @@ test("safe preview indexing, OG cards, legal routes and legacy redirects", async
     ["services", "solutions"],
     ["about", ""],
   ]) {
-    const r = await request.get(`/de/${from}`, { maxRedirects: 0 });
+    const r = await request.get(`/en/${from}`, { maxRedirects: 0 });
     expect(r.status()).toBe(308);
-    expect(r.headers().location).toBe(`/de/${to}`.replace(/\/$/, ""));
+    expect(r.headers().location).toBe(`/en/${to}`.replace(/\/$/, ""));
   }
   // Old English-slug Turkish URLs move to Turkish slugs in one 301, keeping the query.
   for (const [from, to] of [
@@ -226,7 +225,25 @@ test("safe preview indexing, OG cards, legal routes and legacy redirects", async
     expect(r.headers().location).toBe(to);
     expect((await request.get(to)).status(), to).toBe(200);
   }
-  // Other locales keep English slugs; Turkish slugs are Turkish only.
+  // Retired German and French addresses: one 301 to the live English page, query kept.
+  for (const locale of ["de", "fr"])
+    for (const [from, to] of [
+      ["", "/en"],
+      ["/work", "/en/work"],
+      ["/work/saha-santiye", "/en/work/saha-santiye"],
+      ["/solutions/web-design", "/en/solutions/web-design"],
+      ["/services", "/en/solutions"],
+      ["/about", "/en"],
+      ["/contact?type=web", "/en/contact?type=web"],
+      ["/legal/privacy", "/en/legal/privacy"],
+      ["/free-resources", "/en/free-resources"],
+    ]) {
+      const r = await request.get(`/${locale}${from}`, { maxRedirects: 0 });
+      expect(r.status(), locale + from).toBe(301);
+      expect(r.headers().location, locale + from).toBe(to);
+      expect((await request.get(to, { maxRedirects: 0 })).status(), to).toBe(200);
+    }
+  // English keeps English slugs; Turkish slugs are Turkish only.
   expect((await request.get("/en/work", { maxRedirects: 0 })).status()).toBe(200);
   expect((await request.get("/en/does-not-exist")).status()).toBe(404);
 });
@@ -280,7 +297,7 @@ test("genuine company fields are not treated as honeypots", () => {
     company: "A genuine business",
     projectType: "business",
     consent: true,
-    lang: "de",
+    lang: "en",
   });
   expect(result.ok).toBe(true);
   if (result.ok) {
@@ -378,7 +395,7 @@ test("configured production sitemap and preview exclusion", () => {
   const demoEntries = 2 * (1 + demos.length);
   // Free resources: the catalogue in every locale plus the SEO pages in tr and en.
   const resourceEntries = locales.length + resourcePageContent.resourcePages.length * resourcePageContent.resourcePageLocales.length;
-  const expectedEntries = 24 + caseEntries + solutionEntries + productEntries + areaEntries + demoEntries + resourceEntries;
+  const expectedEntries = 6 * locales.length + caseEntries + solutionEntries + productEntries + areaEntries + demoEntries + resourceEntries;
   expect(sitemap).toHaveLength(expectedEntries);
   expect(new Set(sitemap.map((entry: {url:string}) => entry.url)).size).toBe(expectedEntries);
   const productUrls = productContent.products.flatMap((product) => [
@@ -390,9 +407,9 @@ test("configured production sitemap and preview exclusion", () => {
   const turkishOnly = new Set([config.serviceAreasUrl(), ...cities.readyCities().map((city) => config.cityUrl(cities.citySlug(city.id))), ...productUrls]);
   const solutionUrls = new Set(solutions.solutionIds.flatMap((id) => written.map((l) => config.solutionUrl(l, solutions.solutionRoutes[id]))));
   for (const entry of sitemap) {
-    expect(entry.url).toMatch(/^https:\/\/agency\.example\/(tr|en|de|fr)(\/|$)/);
+    expect(entry.url).toMatch(/^https:\/\/agency\.example\/(tr|en)(\/|$)/);
     expect(Object.keys(entry.alternates.languages)).toHaveLength(
-      turkishOnly.has(entry.url) ? 2 : demoUrls.has(entry.url) || resourcePageUrls.has(entry.url) ? 3 : solutionUrls.has(entry.url) ? written.length + 1 : 5,
+      turkishOnly.has(entry.url) ? 2 : demoUrls.has(entry.url) || resourcePageUrls.has(entry.url) ? 3 : solutionUrls.has(entry.url) ? written.length + 1 : locales.length + 1,
     );
     expect(entry.alternates.languages["x-default"]).toContain("/tr");
   }
@@ -402,7 +419,7 @@ test("configured production sitemap and preview exclusion", () => {
   const urls = sitemap.map((entry: {url:string}) => entry.url);
   expect(urls).toContain("https://agency.example/tr/calismalar");
   expect(urls).toContain("https://agency.example/tr/yasal/gizlilik");
-  expect(urls).toContain("https://agency.example/de/work");
+  expect(urls.filter((url: string) => /\/(de|fr)(\/|$)/.test(url))).toEqual([]);
   for (const locale of locales) expect(urls).toContain(config.resourcesUrl(locale));
   expect(urls.filter((url: string) => /\/tr\/(solutions|work|contact|legal|service-areas)/.test(url))).toEqual([]);
   if (cities.hasServiceAreas()) expect(urls).toContain("https://agency.example/tr/hizmet-bolgeleri");

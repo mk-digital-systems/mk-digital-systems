@@ -23,7 +23,7 @@ test("one TR price book supplies the approved starting budgets in two groups", (
     expectedPrices,
   );
   expect(getPricing().filter((level) => level.group === "support").map((level) => level.id)).toEqual(["wordpress_revision", "seo"]);
-  expect(locales.map(marketForLocale)).toEqual(["TR", null, null, null]);
+  expect(locales.map(marketForLocale)).toEqual(["TR", null]);
   expect(getPricing().every((level) => level.currency === "TRY")).toBe(true);
   expect(pricingMarkets.EU).toBeUndefined();
   expect(pricingMarkets.US).toBeUndefined();

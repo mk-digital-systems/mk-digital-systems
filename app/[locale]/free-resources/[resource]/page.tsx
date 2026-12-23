@@ -8,7 +8,7 @@ import { ResourceDetail } from "@/components/resources/ResourceDetail";
 type Props = { params: Promise<{ locale: string; resource: string }> };
 
 // Internal slugs are the English ones; config/i18n pathnames maps each to its Turkish URL.
-// Written in Turkish and English only: de/fr and unknown slugs are 404.
+// Unknown slugs are 404.
 export const dynamicParams = false;
 export function generateStaticParams() {
   return resourcePageLocales.flatMap((locale) => resourcePages.map((page) => ({ locale, resource: resourcePageSlug(page) })));

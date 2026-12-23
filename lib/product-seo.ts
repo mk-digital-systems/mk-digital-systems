@@ -61,7 +61,7 @@ function baseGraph() {
       "@id": `${SITE_URL}/#website`,
       name: "MK Digital Systems",
       url: SITE_URL,
-      inLanguage: ["tr", "en", "de", "fr"],
+      inLanguage: ["tr", "en"],
       publisher: { "@id": `${SITE_URL}/#organization` },
     },
   ];

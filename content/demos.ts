@@ -2,7 +2,6 @@
  * Demo and concept works (MK Digital Systems). Source: former MustafaÖner.net portfolio entries.
  * "demo": concept/portfolio website, never a customer reference.
  * "project": own content project (not a client job).
- * Turkish and English copy only; /de and /fr do not exist for this section.
  */
 export type DemoKind = "demo" | "project";
 export type DemoCopy = { title: string; subtitle: string; summary: string; description: string; features: string[] };

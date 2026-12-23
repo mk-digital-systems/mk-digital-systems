@@ -186,8 +186,8 @@ test("/work filter shows one layer at a time and keeps every card reachable", as
   }
 });
 
-test("/work card text fits at every width, including long German strings", async ({ page }) => {
-  for (const locale of ["de", "fr", "tr"] as const)
+test("/work card text fits at every width, in both languages", async ({ page }) => {
+  for (const locale of ["en", "tr"] as const)
     for (const width of [360, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(localPath(locale, "/work"));

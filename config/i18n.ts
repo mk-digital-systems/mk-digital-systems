@@ -1,13 +1,13 @@
 import { defineRouting } from "next-intl/routing";
 
-export const locales = ["tr", "en", "de", "fr"] as const;
+export const locales = ["tr", "en"] as const;
 export type Locale = (typeof locales)[number];
 // Turkey is the main market: / always opens /tr.
 export const defaultLocale: Locale = "tr";
 
 /**
  * Public URL per locale for each internal route (app/[locale]/...).
- * Turkish uses Turkish slugs; en/de/fr keep the English ones. Old Turkish
+ * Turkish uses Turkish slugs; English keeps the English ones. Old Turkish
  * URLs 301 to these in next.config.mjs; keep both lists in sync.
  */
 export const pathnames = {
@@ -22,13 +22,13 @@ export const pathnames = {
   "/work/[slug]": { tr: "/calismalar/[slug]" },
   "/contact": { tr: "/iletisim" },
   "/free-resources": { tr: "/ucretsiz-kaynaklar" },
-  // SEO pages of the free resources (content/free-resource-pages): Turkish and English only; de/fr 404.
+  // SEO pages of the free resources (content/free-resource-pages):
   "/free-resources/excel-template-maker": { tr: "/ucretsiz-kaynaklar/ucretsiz-excel-sablonu" },
   "/free-resources/timesheet-app": { tr: "/ucretsiz-kaynaklar/ucretsiz-puantaj-programi" },
   "/free-resources/video-editor": { tr: "/ucretsiz-kaynaklar/ucretsiz-video-editoru" },
   "/free-resources/stock-tracking-app": { tr: "/ucretsiz-kaynaklar/ucretsiz-stok-takip-programi" },
   "/free-resources/income-expense-tracker": { tr: "/ucretsiz-kaynaklar/gelir-gider-tablosu" },
-  // Demo and concept works (content/demos): Turkish and English only; de/fr 404.
+  // Demo and concept works (content/demos).
   "/demos": { tr: "/demolar" },
   "/demos/[slug]": { tr: "/demolar/[slug]" },
   "/legal/privacy": { tr: "/yasal/gizlilik" },
@@ -43,7 +43,7 @@ export const routing = defineRouting({
   locales: [...locales],
   defaultLocale,
   localePrefix: "always",
-  // No Accept-Language redirect: / → /tr for every visitor; the language switcher covers en/de/fr.
+  // No Accept-Language redirect: / → /tr for every visitor; the language switcher covers English.
   localeDetection: false,
   pathnames,
 });

@@ -1,16 +1,16 @@
 ---
-description: Site-wide locale rule: every locale (tr, en, de, fr) shows only its own language
+description: Site-wide locale rule: every locale (tr, en) shows only its own language
 alwaysApply: true
 ---
 
 # Locale / Dil Kuralı
 
-- Site dört dilde yayınlanır: **tr** (varsayılan), **en**, **de**, **fr**.
+- Site iki dilde yayınlanır: **tr** (varsayılan) ve **en**. Almanca ve Fransızca 2026-12'de kaldırıldı; eski adresler 301 ile İngilizce sayfaya gider (`next.config.mjs`).
 - Seçili dildeki sayfada yalnızca o dilin metni gösterilir; diller asla aynı sayfada karıştırılmaz.
 
 ## Uygulama
 
-1. **Arayüz metinleri**: Kullanıcıya görünen bütün metinler `content/locales/{tr,en,de,fr}.ts` dosyalarından `getContent(locale)` ile gelir. Bileşenlere sabit (hardcoded) dil metni yazma.
+1. **Arayüz metinleri**: Kullanıcıya görünen bütün metinler `content/locales/{tr,en}.ts` dosyalarından `getContent(locale)` ile gelir. Bileşenlere sabit (hardcoded) dil metni yazma.
 2. **Proje verisi**: Projelerin olgusal bilgileri (katman, durum, bağlantılar, hizmetler, sektörler) `content/projects.ts` içindedir; proje metinleri proje kimliğine bağlı olarak dil başına tutulur. Başka bir proje listesi oluşturma.
 3. **Fiyatlar**: `content/pricing.ts` (fiyat defteri) ve `content/pricing-copy.ts` (metinler).
 4. **Metadata**: `lib/seo.ts` içindeki `pageMetadata` / `pageSchema` kullanılır; canonical ve hreflang `lib/site-config.ts` üzerinden üretilir.
@@ -18,5 +18,5 @@ alwaysApply: true
 
 ## Yeni sayfa / bileşen eklerken
 
-- Yeni metin anahtarını dört dilin hepsine ekle (`SiteContent` tipi eksik anahtarı derleme hatası olarak yakalar).
-- Arayüzü en uzun metinler çıkan **Almanca** ile kontrol et.
+- Yeni metin anahtarını iki dile de ekle (`SiteContent` tipi eksik anahtarı derleme hatası olarak yakalar).
+- Arayüzü iki dilde de, dar ve geniş ekranda kontrol et.

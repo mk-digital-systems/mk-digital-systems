@@ -14,8 +14,6 @@ import { resourcesCopy } from "@/content/free-resources";
 const languageNames: Record<Locale, string> = {
   tr: "Türkçe",
   en: "English",
-  de: "Deutsch",
-  fr: "Français",
 };
 export function Navigation({
   locale,

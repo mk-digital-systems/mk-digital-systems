@@ -1,8 +1,6 @@
 import type { Locale } from "@/config/i18n";
 import en from "./locales/en";
 import tr from "./locales/tr";
-import de from "./locales/de";
-import fr from "./locales/fr";
 import { pricingCopy, type PricingCopy } from "./pricing-copy";
 import type { NeedId, ProjectLayer, ProjectLink, ProjectStatus, ServiceId } from "./projects";
 import type { HeroSlideId } from "./hero";
@@ -143,7 +141,7 @@ export type SiteContent = {
   notFound: { title: string; description: string; back: string };
 };
 
-const dictionaries: Record<Locale, SiteContent> = { en, tr, de, fr };
+const dictionaries: Record<Locale, SiteContent> = { en, tr };
 export function getContent(
   locale: Locale,
 ): SiteContent & { pricing: PricingCopy } {
