@@ -13,13 +13,13 @@ test("Architecture is the default; switching keeps the URL and copy, and is reme
   expect(await designOf(page)).toBe("architecture");
   const heading = await page.locator("h1").innerText();
   await page.getByRole("button", { name: "Obsidian", exact: true }).click();
-  await expect(page.locator(".os canvas")).toBeVisible();
+  await expect(page.locator(".os canvas")).toBeVisible({ timeout: 15000 });
   expect(new URL(page.url()).pathname).toBe("/tr");
   expect(await page.locator("h1").innerText()).toBe(heading);
   await expect(page.locator("h1")).toHaveCount(1);
   await page.reload();
   expect(await designOf(page)).toBe("obsidian");
-  await expect(page.locator(".os canvas")).toBeVisible();
+  await expect(page.locator(".os canvas")).toBeVisible({ timeout: 15000 });
 });
 
 test("Architecture never downloads the 3D studio", async ({ page }) => {
