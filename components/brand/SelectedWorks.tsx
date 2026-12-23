@@ -6,7 +6,8 @@ import type { HomeCopy } from "@/content/home";
 import { otherSystems, selectedStories } from "@/content/home";
 import { getProjectCopy } from "@/content/project-copy";
 import { getCaseStudy } from "@/content/case-studies";
-import { ProjectStory, projectLinks } from "./ProjectStory";
+import { HomeStory } from "@/components/design/HomeStory";
+import { projectLinks } from "./ProjectStory";
 import { Arrow } from "./Arrow";
 
 /**
@@ -32,15 +33,14 @@ export function SelectedWorks({ copy, c, locale }: { copy: HomeCopy["selectedWor
         </div>
       </div>
       <div className="stories-list">
-        {stories.map(({ project, screen }, i) => (
-          <ProjectStory
+        {stories.map(({ project, screen }) => (
+          <HomeStory
             key={project.id}
-            project={{ ...project, media: { src: screen.src, frame: screen.frame } }}
+            project={project}
             alt={getCaseStudyAlt(locale, project.id, screen.id)}
             copy={c.work}
             caseLabel={c.caseStudy.read}
             locale={locale}
-            index={i}
           />
         ))}
       </div>
@@ -57,7 +57,7 @@ export function SelectedWorks({ copy, c, locale }: { copy: HomeCopy["selectedWor
               return (
                 <li key={p.id}>
                   <div className="other-system-shot">
-                    <Image src={p.media!.src} alt={story.alt ?? name} fill sizes="120px" />
+                    <Image src={p.media!.src} alt={story.alt ?? name} fill sizes="(max-width: 767px) 92vw, 420px" />
                   </div>
                   <div className="other-system-copy">
                     <span className="eyebrow">{story.industry}</span>
