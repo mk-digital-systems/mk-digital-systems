@@ -97,3 +97,37 @@ test("the Obsidian home page keeps its layout still on a phone while the 3D stag
   await page.waitForTimeout(1500);
   expect(await page.evaluate(() => (window as unknown as { shift: number }).shift)).toBeLessThan(0.1);
 });
+
+test("without WebGL the Obsidian still image never covers the heading, copy or controls", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("mk-design", "obsidian");
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+      return type.startsWith("webgl") ? null : (original as (...args: unknown[]) => unknown).call(this, type, ...rest);
+    } as typeof original;
+  });
+  for (const [width, height] of [[390, 844], [1024, 768], [1200, 900], [1440, 900], [1920, 1080], [1366, 640]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/tr");
+    await expect(page.locator(".os-fallback")).toBeVisible();
+    const products = page.locator(".ds-products button");
+    for (let i = 0; i < (await products.count()); i++) {
+      await products.nth(i).click();
+      await page.waitForFunction(() => {
+        const image = document.querySelector<HTMLImageElement>(".os-fallback")!;
+        return image.complete && image.naturalWidth > 0;
+      });
+      const covered = await page.evaluate(() => {
+        const image = document.querySelector(".os-fallback")!.getBoundingClientRect();
+        return [...document.querySelectorAll(".dh h1, .dh-copy > p, .dh-actions a, .ds-products button, .ds-needs button, .ds-arrows button")]
+          .filter((el) => {
+            const box = el.getBoundingClientRect();
+            return box.left < image.right && box.right > image.left && box.top < image.bottom && box.bottom > image.top;
+          })
+          .map((el) => el.textContent);
+      });
+      expect(covered, `${width}x${height} product ${i}`).toEqual([]);
+      expect((await page.locator(".os-fallback").boundingBox())!.height, `${width}x${height} product ${i}`).toBeGreaterThan(80);
+    }
+  }
+});
