@@ -42,7 +42,7 @@ for (const locale of locales)
       for (const value of [
         home.selectedWorks.title, home.selectedWorks.description, home.solutions.title, home.solutions.description, home.founder.title, ...home.founder.paragraphs, home.founder.name,
         data.process.title, ...data.process.steps.flatMap((s) => [s.title, s.description]), ...home.faq.items.flatMap((i) => [i.question, i.answer]),
-        data.pricing.title, data.pricing.disclaimer, home.finalCta.title, home.finalCta.text, ...data.solutions.items.flatMap((i) => [i.name, i.need, i.approach]),
+        data.pricing.title, data.pricing.disclaimer, home.finalCta.title, home.finalCta.text, data.resources.title, ...data.resources.items.map((i) => i.name), ...data.solutions.items.flatMap((i) => [i.name, i.need, i.approach]),
         ...(data.works.apps ? [data.works.apps.title, data.works.portfolio!.title, data.works.demos!.title] : []),
       ]) expect(text).toContain(flat(value));
       for (const id of solutionIds) {
@@ -105,42 +105,18 @@ test("Kadraj: the reel, scrolling and the price ring move the film", async ({ pa
   await open(page, "obsidian", "/tr");
   await page.waitForTimeout(400);
   const reel = page.locator(".kd-reel button");
-  for (const [i, id] of ["start", "mk-ops", "mk-adisyon", "mk-farm", "seckin", "calismalar", "cozumler", "kurucu", "surec", "fiyatlar", "sorular", "iletisim"].entries()) {
+  for (const [i, id] of ["start", "mk-ops", "mk-adisyon", "mk-farm", "seckin", "calismalar", "cozumler", "surec", "fiyatlar", "kaynaklar", "kurucu", "sorular", "iletisim"].entries()) {
     await reel.nth(i).click();
     await expect(reel.nth(i)).toHaveAttribute("aria-current", "true");
     await expect(page.locator(".kd-shot").nth(i), id).toBeVisible();
     await expect(page.locator(".kd-shot").nth(i), id).not.toHaveAttribute("inert");
   }
-  await reel.nth(9).click();
+  await reel.nth(8).click();
   await expect(page.locator(".kd-amount")).toHaveText(data.pricing.items[0].price!);
   await page.getByRole("button", { name: "Sonraki" }).click();
   await expect(page.locator(".kd-amount")).toHaveText(data.pricing.items[1].price!);
   await page.locator('.kd-strip button', { hasText: "Namehub" }).evaluate((b: HTMLButtonElement) => b.click());
   await expect(page.locator("#kd-pick")).toHaveText("Namehub");
-});
-
-test("the viewfinder carries the product to the other world and back, and the choice is remembered", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/tr");
-  await expect(page.locator(".at")).toBeVisible();
-  await page.waitForTimeout(2600);
-  const glass = (await page.locator(".vf-glass").boundingBox())!;
-  const island = (await page.locator('[data-island="mk-farm"] .at-name').boundingBox())!;
-  await page.mouse.move(glass.x + 70, glass.y + 40);
-  await page.mouse.down();
-  await page.mouse.move(900, 400, { steps: 4 });
-  await page.mouse.move(island.x + island.width / 2, island.y + island.height / 2, { steps: 8 });
-  await page.waitForTimeout(300);
-  await page.mouse.up();
-  await expect(page).toHaveURL(/\/tr#mk-farm$/);
-  await expect(page.locator(".kd-film h2", { hasText: "MK Farm" })).toBeVisible();
-  await expect(page.locator(".at")).toHaveCount(0);
-  await page.waitForTimeout(1200);
-  await page.reload();
-  await expect(page.locator(".kd-film h2", { hasText: "MK Farm" })).toBeVisible();
-  await page.locator(".mp").click();
-  await expect(page.locator(".at")).toHaveAttribute("data-stop", "mk-farm");
-  await expect(page.locator(".kd")).toHaveCount(0);
 });
 
 for (const design of designs)
@@ -149,7 +125,7 @@ for (const design of designs)
       test.setTimeout(90000);
       await page.setViewportSize({ width, height: 900 });
       await page.emulateMedia({ reducedMotion: "reduce" });
-      for (const stop of ["", "#mk-ops", "#cozumler", "#fiyatlar", "#iletisim"]) {
+      for (const stop of ["", "#mk-ops", "#cozumler", "#fiyatlar", "#kaynaklar", "#iletisim"]) {
         await page.goto("about:blank");
         await open(page, design, `/tr${stop}`);
         await page.waitForTimeout(700);

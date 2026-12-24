@@ -46,6 +46,15 @@ export function WorksText({ data }: Props) {
   );
 }
 
+/** The free tools and templates, each linked to its own page. */
+export function ResourceList({ data }: Props) {
+  return (
+    <ul className="ws-tools">
+      {data.resources.items.map((item) => <li key={item.id}><Link href={item.href}>{item.name}<Arrow /></Link></li>)}
+    </ul>
+  );
+}
+
 export function FounderText({ data }: Props) {
   const { founder } = data;
   return (

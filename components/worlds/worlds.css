@@ -26,6 +26,8 @@ html[data-design="obsidian"] body:has(.world) .site-header:not(.menu-is-open):be
 .ws-links { display: flex; flex-wrap: wrap; gap: 0 22px; }
 .ws-example { font-weight: 400; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .ws-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; }
+.ws-tools a { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; font-size: 15.5px; font-weight: 600; }
+.ws-tools svg { flex: none; }
 .ws-types { display: flex; flex-wrap: wrap; gap: 8px; }
 .ws-types a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; font-size: 14.5px; }
 .ws-info nav { display: flex; flex-wrap: wrap; gap: 0 20px; }
@@ -38,11 +40,65 @@ html[data-design="obsidian"] body:has(.world) .site-header:not(.menu-is-open):be
 .ws-faq summary:after { content: "+"; flex: none; font-size: 24px; font-weight: 400; line-height: 1; }
 .ws-faq details[open] summary:after { content: "−"; }
 
-::view-transition-group(root) { animation: none; }
-html[data-travel]::view-transition-image-pair(root) { isolation: auto; }
-html[data-travel]::view-transition-old(root), html[data-travel]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-html[data-travel="architecture"]::view-transition-old(root) { z-index: 2; }
-html[data-travel="obsidian"]::view-transition-new(root) { z-index: 2; }
+/* The compass: one control at the same spot in both worlds, part of the bottom bar */
+.compass { position: fixed; z-index: 42; left: 14px; bottom: 14px; font-family: "MK Geist", system-ui, sans-serif; }
+.compass-button { display: flex; align-items: center; gap: 13px; width: 204px; height: 66px; padding: 0 16px; border: 0; text-align: left; cursor: pointer; transition: background .2s, color .2s; }
+.compass-button strong, .compass-button small { display: block; line-height: 1.2; white-space: nowrap; }
+.compass-button strong { font-size: 15px; font-weight: 600; }
+.compass-button small { margin-top: 3px; font-size: 13px; }
+.compass .lens-icon { flex: none; width: 34px; height: 34px; stroke-width: 1.3; transition: rotate .5s cubic-bezier(.2,.8,.2,1); }
+.compass-button:hover .lens-icon { rotate: 30deg; }
+html[data-design="architecture"] .compass-button { background: #0a1a2c; color: #fff; border-radius: 12px; box-shadow: 0 6px 20px rgba(9,46,74,.24); }
+html[data-design="architecture"] .compass-button:hover { background: #ffb35c; color: #1d0f00; }
+html[data-design="obsidian"] .compass-button { background: #d6eff1; color: #0c2340; border-radius: 4px; }
+html[data-design="obsidian"] .compass-button:hover { background: #fff; }
+html[data-design="obsidian"] .compass-button:hover .lens-icon { rotate: -8deg; }
+/* The press shows at once, before the move starts */
+.compass-button[data-pressed] { translate: 0 2px; transition: none; }
+html[data-design="architecture"] .compass-button[data-pressed] { background: #1a4fd0; color: #fff; }
+html[data-design="obsidian"] .compass-button[data-pressed] { background: #ffb35c; color: #1d0f00; }
+.compass-button:focus-visible { outline: 3px solid #1a4fd0; outline-offset: 3px; }
+html[data-design="obsidian"] .compass-button:focus-visible { outline-color: #ffb35c; }
+/* What the other camera sees here; only while the pointer or the keyboard is on the control */
+.compass-view { position: absolute; left: 0; bottom: calc(100% + 10px); width: 280px; height: 168px; overflow: hidden; pointer-events: none; box-shadow: 0 16px 40px rgba(5,20,40,.36); }
+.compass-view span { position: absolute; left: 16px; right: 16px; bottom: 13px; line-height: 1; }
+.compass-view.is-obsidian { background: radial-gradient(70% 90% at 80% 30%, #1b4a78, #06111e 80%); border-radius: 6px; color: #fff; }
+.compass-view.is-obsidian img { object-fit: cover; }
+.compass-view.is-obsidian:after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 45%, rgba(3,10,19,.86)); }
+.compass-view.is-obsidian span { z-index: 1; font: 800 30px/.9 "Sofia XC", sans-serif; text-transform: uppercase; }
+.compass-view.is-architecture { background: #bfe3ea; border-radius: 12px; perspective: 500px; color: #0c2340; }
+.compass-view.is-architecture span { left: 10px; right: auto; bottom: 10px; max-width: 260px; padding: 8px 11px; background: #fff; border-radius: 8px; font: 700 16px/1.1 "Bricolage", sans-serif; }
+.compass-map { position: absolute; left: 50%; top: 42%; transform-style: preserve-3d; transform: rotateX(38deg) rotateZ(-9deg); }
+.compass-map b { position: absolute; border-radius: 1px; box-shadow: 0 5px 0 var(--side); }
+.compass-map b.is-on { outline: 3px solid #fff; }
+@media (prefers-reduced-motion: no-preference) { .compass-view { animation: compass-in .22s cubic-bezier(.2,.8,.2,1); } }
+@keyframes compass-in { from { opacity: 0; transform: translateY(8px); } }
+@media (max-width: 899px) {
+  .compass { left: 8px; bottom: 12px; }
+  .compass-button { width: 134px; height: 48px; padding: 0 9px; gap: 8px; }
+  .compass-button strong { font-size: 13px; }
+  .compass-button small { margin-top: 1px; font-size: 11.5px; }
+  .compass .lens-icon { width: 24px; height: 24px; stroke-width: 1.6; }
+  .compass-view { display: none; }
+}
 
+/* The camera move between the worlds (lens.ts). Header and controls stand still on top of it. */
+.lens-ring { display: none; position: fixed; left: 0; top: 0; width: 600px; height: 600px; pointer-events: none; }
+html:is([data-travel="obsidian"], [data-travel="architecture"]) {
+  .lens-ring { display: block; view-transition-name: lens; }
+  .site-header { view-transition-name: header; }
+  .compass { view-transition-name: compass; }
+  :is(.at-dock, .kd-reel) { view-transition-name: bar; }
+  .at-card[data-on] { view-transition-name: card; }
+  &::view-transition { background: #bfe3ea; overflow: clip; }
+  &::view-transition-group(*) { animation-duration: .3s; }
+  &::view-transition-old(*), &::view-transition-new(*) { animation-duration: .24s; }
+  &::view-transition-group(root), &::view-transition-group(lens), &::view-transition-old(root), &::view-transition-new(root) { animation: none; mix-blend-mode: normal; transform-origin: 0 0; }
+  &::view-transition-group(lens) { transform-origin: 50% 50%; opacity: 0; }
+  &::view-transition-old(lens) { display: none; }
+  &::view-transition-new(lens) { animation: none; }
+  &::view-transition-image-pair(root) { isolation: auto; }
+}
+html[data-travel="architecture"]::view-transition-old(root), html[data-travel="obsidian"]::view-transition-new(root) { z-index: 2; }
 
 @media (max-width: 999px) { html[data-design="architecture"] body:has(.world) .header-actions { background: #fff; border-radius: 12px; padding: 0 4px 0 10px; box-shadow: 0 6px 20px rgba(9,46,74,.14); } html[data-design="architecture"] body:has(.world) .language-menu { box-shadow: none; padding: 0; } html[data-design="architecture"] body:has(.world) .menu-toggle { border: 0; } }

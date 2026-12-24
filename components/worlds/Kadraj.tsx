@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Link } from "@/config/navigation";
 import { Arrow } from "@/components/brand/Arrow";
 import type { WorldProduct } from "./data";
@@ -22,7 +22,7 @@ const featureIds = Object.keys(features) as FeatureId[];
 
 type Scene = { id: string; at: number; len: number };
 /** Lengths in screens of scrolling. Scenes overlap by one lens opening. */
-const lengths: [string, number][] = [["start", 1.1], ["mk-ops", 2.8], ["mk-adisyon", 2.8], ["mk-farm", 2.8], ["seckin", 1], ["calismalar", 1.2], ["cozumler", 2.2], ["kurucu", 0.9], ["surec", 1.8], ["fiyatlar", 2.4], ["sorular", 1], ["iletisim", 0.8]];
+const lengths: [string, number][] = [["start", 1.1], ["mk-ops", 2.8], ["mk-adisyon", 2.8], ["mk-farm", 2.8], ["seckin", 1], ["calismalar", 1.2], ["cozumler", 2.2], ["surec", 1.8], ["fiyatlar", 2.4], ["kaynaklar", 1.6], ["kurucu", 0.9], ["sorular", 1], ["iletisim", 0.8]];
 const OPEN = 0.75;
 const scenes: Scene[] = lengths.map(([id, len], i) => ({ id, len, at: lengths.slice(0, i).reduce((sum, [, l]) => sum + l + OPEN, 0) }));
 const indexOf = (id: string) => scenes.findIndex((s) => s.id === id);
@@ -52,11 +52,11 @@ function Words({ text }: { text: string }) {
   return <>{text.split(" ").map((word, i) => <span key={i} className="kd-word" style={{ "--i": i } as CSSProperties}>{word}{" "}</span>)}</>;
 }
 
-export function Kadraj({ data, start, onTravel, onStop }: WorldProps) {
+export const Kadraj = memo(function Kadraj({ data, start, onStop, handle }: WorldProps) {
   const { ui } = data;
   const byProduct = useMemo(() => new Map<string, WorldProduct>(data.products.map((p) => [p.id, p])), [data]);
   const others = useMemo(() => data.products.filter((p) => !(p.id in features)), [data]);
-  const [scene, setScene] = useState(0);
+  const [scene, setScene] = useState(() => Math.max(0, indexOf(others.some((p) => p.id === start) ? "seckin" : start)));
   const [beat, setBeat] = useState(0);
   const [pick, setPick] = useState(() => (others.some((p) => p.id === start) ? start : others[0].id));
   const [level, setLevel] = useState(0);
@@ -159,22 +159,25 @@ export function Kadraj({ data, start, onTravel, onStop }: WorldProps) {
     const key = (e: KeyboardEvent) => {
       if (menuOpen() || e.altKey || e.ctrlKey || e.metaKey || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
       const by = e.key === "ArrowRight" ? 1 : -1;
-      const next = Math.min(scenes.length - 1, Math.max(0, scene + by));
+      const next = (scene + by + scenes.length) % scenes.length;
       e.preventDefault();
-      goTo(settleAt(next));
+      // Over the ends of the film it cuts instead of rewinding.
+      goTo(settleAt(next), next === scene + by);
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [scene, goTo]);
 
-  const back = () => {
-    const w = window.innerWidth, h = window.innerHeight;
-    const small = w < 900;
-    const width = small ? w * 0.5 : 300, height = small ? h * 0.18 : 190;
-    onTravel(place, { left: small ? w * 0.25 : (w - 460) / 2 - width / 2, top: (small ? h * 0.28 : h / 2) - height / 2, width, height });
-  };
-  const names: Record<string, string> = { start: "MK Kadraj", seckin: ui.others, calismalar: ui.works, cozumler: data.nav.solutions, kurucu: ui.founder, surec: ui.process, fiyatlar: ui.prices, sorular: ui.questions, iletisim: data.nav.contact };
-  const thumbs: Record<string, string | undefined> = { start: "/hero/mavi-kadraj-photo.webp", seckin: byProduct.get("aura-gunluk")?.still?.src, calismalar: byProduct.get("mavi-kadraj")?.still?.src, cozumler: byProduct.get("namehub")?.still?.src };
+  useImperativeHandle(handle, () => ({
+    go: (to) => {
+      const product = others.some((p) => p.id === to);
+      if (product) setPick(to);
+      goTo(settleAt(Math.max(0, indexOf(product ? "seckin" : to))), false);
+    },
+  }), [others, goTo]);
+
+  const names: Record<string, string> = { ...Object.fromEntries(data.places.map((p) => [p.id, p.name])), start: "MK Kadraj", seckin: ui.others };
+  const thumbs: Record<string, string | undefined> = { start: "/hero/mavi-kadraj-photo.webp", seckin: byProduct.get("aura-gunluk")?.still?.src, calismalar: byProduct.get("mavi-kadraj")?.still?.src, cozumler: byProduct.get("namehub")?.still?.src, kaynaklar: data.resources.items[0].image };
   const isOn = (id: string) => scenes[scene].id === id;
   /** Shared attributes of a scene. */
   const shot = (id: string, look: string) => ({
@@ -267,7 +270,7 @@ export function Kadraj({ data, start, onTravel, onStop }: WorldProps) {
             {[0, 1, 2].map((row) => (
               <div key={row} className="kd-strip" style={{ "--dir": row % 2 ? 1 : -1 } as CSSProperties}>
                 {others.slice(row * 3, row * 3 + 3).map((p) => (
-                  <button key={p.id} type="button" aria-pressed={pick === p.id} onClick={() => setPick(p.id)} onPointerEnter={(e) => { if (e.pointerType === "mouse") setPick(p.id); }}>
+                  <button key={p.id} type="button" aria-pressed={pick === p.id} onClick={() => setPick(p.id)} onPointerMove={(e) => { if (e.pointerType === "mouse" && (e.movementX || e.movementY)) setPick(p.id); }}>
                     {p.still ? <Image src={p.still.src} alt="" fill sizes="280px" loading="eager" /> : null}
                     <span>{p.name}</span>
                   </button>
@@ -297,11 +300,6 @@ export function Kadraj({ data, start, onTravel, onStop }: WorldProps) {
               </div>
             ))}
           </div>
-        </section>
-
-        <section {...shot("kurucu", "kd-founder")} aria-labelledby="kd-founder">
-          <h2 id="kd-founder">{data.founder.title}</h2>
-          <div className="kd-window"><div className="kd-roll" data-roll="y"><FounderText data={data} /></div></div>
         </section>
 
         <section {...shot("surec", "kd-process")} aria-labelledby="kd-process">
@@ -347,6 +345,28 @@ export function Kadraj({ data, start, onTravel, onStop }: WorldProps) {
           </div>
         </section>
 
+        <section {...shot("kaynaklar", "kd-tools")} aria-labelledby="kd-tools">
+          <div className="kd-tools-head">
+            <h2 id="kd-tools">{data.resources.title}</h2>
+            <p>{data.resources.description}</p>
+            <Link className="kd-button" href="/free-resources">{data.resources.label}<Arrow /></Link>
+          </div>
+          <div className="kd-lane">
+            <ul className="kd-frames" data-roll="x">
+              {data.resources.items.map((item) => (
+                <li key={item.id}>
+                  <Link href={item.href}><span><Image src={item.image} alt="" fill sizes="(max-width: 899px) 78vw, 40vw" /></span><b>{item.name}<Arrow /></b></Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section {...shot("kurucu", "kd-founder")} aria-labelledby="kd-founder">
+          <h2 id="kd-founder">{data.founder.title}</h2>
+          <div className="kd-window"><div className="kd-roll" data-roll="y"><FounderText data={data} /></div></div>
+        </section>
+
         <section {...shot("sorular", "kd-questions")} aria-labelledby="kd-faq">
           <h2 id="kd-faq">{data.faq.title}</h2>
           <div className="kd-window"><div className="kd-roll" data-roll="y"><FaqList data={data} /></div></div>
@@ -365,19 +385,10 @@ export function Kadraj({ data, start, onTravel, onStop }: WorldProps) {
         {scenes.map((s, i) => (
           <button key={s.id} type="button" aria-current={scene === i ? "true" : undefined} style={{ flexGrow: s.len + 1.6 }} onClick={() => goTo(settleAt(i))}>
             {(thumbs[s.id] ?? byProduct.get(s.id)?.still?.src) && <Image src={(thumbs[s.id] ?? byProduct.get(s.id)?.still?.src)!} alt="" fill sizes="220px" />}
-            <span>{names[s.id] ?? byProduct.get(s.id)?.name}</span>
+            <span>{names[s.id]}</span>
           </button>
         ))}
       </nav>
-
-      <button type="button" className="mp" onClick={back}>
-        <span className="mp-map" aria-hidden="true">
-          {[["38%", "36%", "22%", "26%", "#ff6b2c"], ["66%", "24%", "18%", "20%", "#2450e6"], ["64%", "54%", "18%", "20%", "#23965a"], ["10%", "28%", "20%", "20%", "#0d6f86"], ["20%", "62%", "24%", "16%", "#0c2340"], ["48%", "10%", "14%", "15%", "#c5ee4a"], ["84%", "60%", "11%", "26%", "#6a48e0"]].map(([left, topp, width, height, background]) => (
-            <i key={left + topp} style={{ left, top: topp, width, height, background }} />
-          ))}
-        </span>
-        <span className="vf-text">{ui.toAtlas}</span>
-      </button>
     </div>
   );
-}
+});

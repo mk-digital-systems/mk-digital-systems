@@ -1,0 +1,32 @@
+/* Command palette: one sheet in the letters and colours of the current design */
+.search-open { flex: none; display: grid; place-items: center; width: 48px; height: 48px; margin: 0 -12px; padding: 0; background: none; border: 0; color: inherit; cursor: pointer; }
+.search { position: fixed; inset: 0; width: min(640px, calc(100vw - 24px)); max-width: none; max-height: none; height: fit-content; margin: 12svh auto auto; padding: 0; border: 0; background: var(--d-bg); color: var(--d-ink); font-family: var(--d-body); overflow: hidden; box-shadow: 0 30px 90px rgba(3,14,30,.45); }
+html[data-design="architecture"] .search { border-radius: 18px; background: #fff; }
+.search::backdrop { background: rgba(6,20,38,.5); }
+.search-field { display: flex; align-items: center; gap: 14px; padding: 0 10px 0 22px; border-bottom: 1px solid var(--d-line); }
+.search-field > svg { flex: none; }
+.search input { flex: 1; min-width: 0; height: 68px; padding: 0; border: 0; outline: 0; background: none; color: inherit; font: 500 19px var(--d-body); }
+.search input::placeholder { color: var(--d-muted); opacity: 1; }
+.search-close { min-width: 48px; min-height: 48px; padding: 0 12px; border: 0; background: none; color: var(--d-muted); font: 500 14px var(--d-body); cursor: pointer; }
+.search-close:focus-visible { outline: 2px solid var(--d-accent); outline-offset: -4px; }
+.search ul { max-height: min(52svh, 440px); margin: 0; padding: 8px; overflow-y: auto; overscroll-behavior: contain; list-style: none; }
+.search li { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 48px; padding: 8px 14px; font-size: 16px; font-weight: 600; line-height: 1.25; cursor: pointer; }
+.search li small { flex: none; max-width: 42%; text-align: right; font-size: 13px; font-weight: 400; color: var(--d-muted); }
+.search li[aria-selected="true"] { background: var(--d-accent); color: var(--d-on-accent); }
+.search li[aria-selected="true"] small { color: inherit; }
+html[data-design="architecture"] .search li { border-radius: 10px; }
+.search-hint { margin: 0; padding: 12px 22px 16px; border-top: 1px solid var(--d-line); font-size: 13px; line-height: 1.4; color: var(--d-muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .search[open] { animation: search-in .2s cubic-bezier(.2,.8,.2,1); }
+  @keyframes search-in { from { opacity: 0; transform: translateY(-10px); } }
+}
+@media (max-width: 767px) {
+  .search { margin-top: 12px; }
+  .search input { height: 60px; font-size: 17px; }
+  .search-field { padding-left: 16px; gap: 10px; }
+  .search ul { max-height: 46svh; }
+}
+@media (min-width: 1000px) { html[data-design="architecture"] body:has(.world) .search-open { margin: 0 -8px; background: #fff; border-radius: 12px; box-shadow: 0 6px 20px rgba(9,46,74,.14); } }
+/* The whole line shows the focus, not a box inside it */
+html[data-design] .search input:focus-visible { outline: 0; }
+.search-field:has(input:focus-visible) { border-bottom-color: var(--d-accent); box-shadow: 0 1px 0 var(--d-accent); }

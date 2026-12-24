@@ -9,6 +9,7 @@ import { Arrow } from "./Arrow";
 import { contactConfig } from "@/lib/contact-config";
 import { DESIGN_EVENT } from "@/components/design/useDesign";
 import { DesignSwitch } from "@/components/design/DesignSwitch";
+import { CommandPalette } from "@/components/search/CommandPalette";
 import { resourcesCopy } from "@/content/free-resources";
 const languageNames: Record<Locale, string> = {
   tr: "Türkçe",
@@ -136,6 +137,7 @@ export function Navigation({
         </nav>
         <div className="header-actions">
           <DesignSwitch locale={locale} />
+          <CommandPalette locale={locale} />
           <details ref={selector} className="language-menu">
             <summary aria-label={copy.language}>
               <svg
