@@ -106,6 +106,27 @@ test("the lens move: hurried clicks do not break it, focus stays, the choice is 
   expect(errors).toEqual([]);
 });
 
+test("the lens move: the map is there every time, not only on the first move", async ({ page }) => {
+  await open(page, "/tr#mk-ops", { still: false });
+  await page.evaluate(() => {
+    const start = document.startViewTransition!.bind(document);
+    const seen: number[] = ((window as unknown as { seen: number[] }).seen = []);
+    document.startViewTransition = ((swap: () => void) => {
+      const transition = start(swap)!;
+      const old = document.documentElement.dataset.design === "architecture";
+      transition.ready.then(() => requestAnimationFrame(() => seen.push(Number(getComputedStyle(document.documentElement, `::view-transition-${old ? "old" : "new"}(root)`).opacity))));
+      return transition;
+    }) as typeof document.startViewTransition;
+  });
+  for (let i = 1; i <= 4; i++) {
+    await page.locator(".compass-button").click();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { seen: number[] }).seen.length)).toBe(i);
+    await expect(page.locator("html")).not.toHaveAttribute("data-travel", /.+/, { timeout: 5000 });
+    expect(await page.evaluate(() => document.getAnimations().filter((a) => (a.effect as KeyframeEffect).pseudoElement?.startsWith("::view-transition")).length)).toBe(0);
+  }
+  expect(await page.evaluate(() => (window as unknown as { seen: number[] }).seen)).toEqual([1, 1, 1, 1]);
+});
+
 test("the preview shows the same place, only while the pointer is there", async ({ page }) => {
   await open(page, "/tr#mk-farm");
   await page.locator(".compass-button").hover();

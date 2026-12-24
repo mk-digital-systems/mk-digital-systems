@@ -29,6 +29,7 @@ export const LENS_MS = 520;
  * the same on every device. The film lies on the island like a print; the camera goes down until
  * the island fills the screen and is no longer tilted, while the lens ring opens the film.
  * The way back is the same move in reverse.
+ * Returns a clean-up: a finished move that stays would lie over the pictures of the next one.
  */
 export function playLens(to: DesignId, island: Quad | null, simple: boolean) {
   const w = window.innerWidth, h = window.innerHeight;
@@ -52,9 +53,14 @@ export function playLens(to: DesignId, island: Quad | null, simple: boolean) {
   const zoomIn = to === "obsidian";
   const play = (frames: Keyframe[], pseudoElement: string) =>
     document.documentElement.animate(zoomIn ? frames : frames.reverse(), { duration: simple ? 300 : LENS_MS, fill: "both", pseudoElement });
-  play(map, `::view-transition-${zoomIn ? "old" : "new"}(root)`);
-  play(film, `::view-transition-${zoomIn ? "new" : "old"}(root)`);
-  if (!simple) play(ring, "::view-transition-group(lens)");
+  const moves = [play(map, `::view-transition-${zoomIn ? "old" : "new"}(root)`), play(film, `::view-transition-${zoomIn ? "new" : "old"}(root)`)];
+  if (!simple) moves.push(play(ring, "::view-transition-group(lens)"));
+  // The first picture of a page can take a moment to draw. Hold the move until it is there, or its beginning is lost.
+  const held = document.getAnimations().filter((a) => (a.effect as KeyframeEffect | null)?.pseudoElement?.startsWith("::view-transition"));
+  held.forEach((a) => a.pause());
+  let over = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (!over) held.forEach((a) => a.play()); }));
+  return () => { over = true; moves.forEach((move) => move.cancel()); };
 }
 
 /** Weak devices get the short version without the ring. A slow camera flight counts as a sign too. */

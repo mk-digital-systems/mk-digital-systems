@@ -54,7 +54,9 @@ html[data-design="obsidian"] .compass-button { background: #d6eff1; color: #0c23
 html[data-design="obsidian"] .compass-button:hover { background: #fff; }
 html[data-design="obsidian"] .compass-button:hover .lens-icon { rotate: -8deg; }
 /* The press shows at once, before the move starts */
-.compass-button[data-pressed] { translate: 0 2px; }
+.compass-button[data-pressed] { translate: 0 2px; transition: none; }
+html[data-design="architecture"] .compass-button[data-pressed] { background: #1a4fd0; color: #fff; }
+html[data-design="obsidian"] .compass-button[data-pressed] { background: #ffb35c; color: #1d0f00; }
 .compass-button:focus-visible { outline: 3px solid #1a4fd0; outline-offset: 3px; }
 html[data-design="obsidian"] .compass-button:focus-visible { outline-color: #ffb35c; }
 /* What the other camera sees here; only while the pointer or the keyboard is on the control */

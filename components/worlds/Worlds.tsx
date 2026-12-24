@@ -62,19 +62,21 @@ export function Worlds({ data }: { data: WorldData }) {
       return;
     }
     // The button answers first, then the move starts. The picture is usually there already; never wait long for it.
-    const painted = new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 50))));
+    const painted = new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
     Promise.all([painted, Promise.race([warm(data, to, place.current), new Promise((done) => setTimeout(done, 250))])]).then(() => {
       const simple = simpleLens();
+      let clear = () => {};
       let island = to === "obsidian" ? handle.current?.quad?.() ?? null : null;
       root.dataset.travel = to;
       const transition = document.startViewTransition!(() => flushSync(swap));
       transition.ready
         .then(() => {
           if (to === "architecture") island = handle.current?.quad?.() ?? null;
-          playLens(to, island, simple);
+          clear = playLens(to, island, simple);
         })
         .catch(() => {});
       transition.finished.finally(() => {
+        clear();
         busy.current = false;
         delete root.dataset.travel;
       });
