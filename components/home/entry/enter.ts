@@ -152,7 +152,7 @@ async function globe(go: Navigate, pace: number) {
   const thread = worker;
   worker = null;
   const w = window.innerWidth, h = window.innerHeight, phone = w < 900;
-  let drawn = false, done = false;
+  let drawn = false, done = false, skip = false;
   if (thread) {
     const canvas = document.createElement("canvas");
     const dpr = Math.min(window.devicePixelRatio, phone ? 2 : 1.5);
@@ -162,10 +162,11 @@ async function globe(go: Navigate, pace: number) {
     canvas.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px`;
     node.append(canvas);
     thread.onmessage = ({ data }) => { if (data === "done") done = true; else drawn = true; };
+    // Should the drawing fail, the visitor does not wait for it.
+    thread.onerror = () => { skip = true; };
     const offscreen = canvas.transferControlToOffscreen();
     thread.postMessage({ setup: { canvas: offscreen, w, h, dpr, pace, sparse: phone } }, [offscreen]);
   }
-  let skip = false;
   const leave = () => { skip = true; };
   node.addEventListener("pointerdown", leave);
   window.addEventListener("keydown", leave);

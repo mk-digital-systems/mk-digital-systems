@@ -9,7 +9,7 @@ import { serviceAreasCopy } from "@/content/cities";
 import { freeResources, resourcesCopy } from "@/content/free-resources";
 import { formatStartingPrice, getPricing, marketForLocale } from "@/content/pricing";
 import { GOOGLE_PLAY_DEVELOPER_URL, products, type ProductId } from "@/content/products";
-import { getProject, projectOfProduct } from "@/content/projects";
+import { getProject, projectOfProduct, workPlace } from "@/content/projects";
 import { getProjectCopy } from "@/content/project-copy";
 import { getSolutionsCopy, solutionIds, solutionRoutes, solutionShowcase } from "@/content/solutions";
 import { productPlates, productScenes, type Plate } from "@/content/home-visuals";
@@ -77,7 +77,7 @@ export function getWorldData(locale: Locale) {
         link: link ? { label: link.label, url: link.url } : null,
         // Linked without prefetch: from one /[area] address the router wrongly guesses that
         // every other Turkish address (/tr/demolar …) is a product page too.
-        href: (turkish ? { pathname: "/[area]", params: { area: p.id } } : { pathname: "/work", hash: project!.id }) as Href,
+        href: (turkish ? { pathname: "/[area]", params: { area: p.id } } : workPlace(project!)) as Href,
         story: project?.caseStudy
           ? { label: c.caseStudy.read, href: { pathname: "/work/[slug]", params: { slug: project.id } } as Href, headline: copy!.headline!, problem: copy!.problem!, solution: copy!.solution!, modules: copy!.modules! }
           : null,
@@ -94,7 +94,7 @@ export function getWorldData(locale: Locale) {
         return {
           id, name: item.name, need: item.need, approach: item.approach, href: solutionRoutes[id] as Href,
           image: project.media!.src,
-          work: { name: getProjectCopy(locale, project.id).name ?? project.name, href: { pathname: "/work", hash: project.id } as Href },
+          work: { name: getProjectCopy(locale, project.id).name ?? project.name, href: workPlace(project) as Href },
         };
       }),
     },

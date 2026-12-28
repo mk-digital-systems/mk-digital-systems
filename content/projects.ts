@@ -114,6 +114,8 @@ export function getProject(id: string): Project | undefined { return projects.fi
 /** The two product books use a few different ids; every other product shares its id with its project. */
 const projectOf: Record<string, ProjectId> = { "mk-ops": "saha-santiye", "aura-gunluk": "aura", "mavi-kadraj": "mavi-kadraj-arsiv" };
 export function projectOfProduct(id: string): Project | undefined { return getProject(projectOf[id] ?? id); }
+/** The place of a work on the page of all works. A work the lists do not show has no place there. */
+export const workPlace = (project: Project) => (project.unlisted ? { pathname: "/work" as const } : { pathname: "/work" as const, hash: project.id });
 /** The works a list shows. */
 export function projectsByLayer(layer: ProjectLayer): Project[] { return projects.filter((project) => project.layer === layer && !project.unlisted); }
 export function projectsForService(service: ServiceId): Project[] { return projects.filter((project) => project.services.includes(service)); }

@@ -63,6 +63,16 @@ test("old addresses still lead to the same thing", async ({ page }) => {
   }
 });
 
+test("a link to a work leads to a place that is there", async ({ request }) => {
+  const pages = ["/tr/nevsehir-web-tasarim", "/tr/zonguldak-web-tasarim", "/tr/cozumler", "/tr/atlas", "/en/atlas", "/en/solutions"];
+  const lists = { "/tr/calismalar": await (await request.get("/tr/calismalar")).text(), "/en/work": await (await request.get("/en/work")).text() };
+  for (const page of pages) {
+    const links = [...(await (await request.get(page)).text()).matchAll(/href="(\/tr\/calismalar|\/en\/work)#([^"]+)"/g)];
+    for (const [, list, id] of links) expect(lists[list as keyof typeof lists], `${page} -> ${list}#${id}`).toContain(`id="${id}"`);
+  }
+  for (const id of ["namehub", "kadraj-rotam"]) expect((await request.get(`/tr/${id}`)).status()).toBe(200);
+});
+
 test("the experiences stay out of search results and the site map", async ({ request }) => {
   const map = await (await request.get("/sitemap.xml")).text();
   for (const path of ["/tr/atlas", "/tr/kadraj", "/en/atlas", "/en/kadraj"]) {
