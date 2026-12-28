@@ -16,19 +16,31 @@ export const useDesign = () =>
     () => (document.documentElement.dataset.design ?? defaultDesign) as DesignId,
     () => defaultDesign,
   );
-/** Fired on window to ask for the other design. The home page answers with its own camera move. */
+/** Fired on window to ask for the other design. Atlas and Kadraj answer with their own camera move, the home page by opening them. */
 export const TRAVEL_EVENT = "mk-travel";
-export function setDesign(value: DesignId) {
+/** Shows a design without remembering it: Atlas and Kadraj do not change the look of the other pages. */
+export function applyDesign(value: DesignId) {
+  if ((document.documentElement.dataset.design ?? defaultDesign) === value) return;
   document.documentElement.dataset.design = value;
+  window.dispatchEvent(new Event(DESIGN_EVENT));
+}
+export function storedDesign(): DesignId {
+  try {
+    return window.localStorage.getItem("mk-design") === "obsidian" ? "obsidian" : defaultDesign;
+  } catch {
+    return defaultDesign;
+  }
+}
+export function setDesign(value: DesignId) {
   try {
     window.localStorage.setItem("mk-design", value);
   } catch {
     /* Storage can be blocked; the switch still works for this visit. */
   }
-  window.dispatchEvent(new Event(DESIGN_EVENT));
+  applyDesign(value);
 }
 
-/** Asks for a design. On the home page the camera moves; on every other page the lens opens over the same place in the text. */
+/** Asks for a design. In Atlas and Kadraj the camera moves; on every other page the lens opens over the same place in the text. */
 export function requestDesign(to: DesignId) {
   const root = document.documentElement;
   if ((root.dataset.design ?? defaultDesign) === to || root.dataset.travel) return;

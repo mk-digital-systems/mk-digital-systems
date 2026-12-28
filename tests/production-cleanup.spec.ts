@@ -39,7 +39,7 @@ for (const locale of locales) {
       await page.goto(localPath(locale, path) + (path === "/" ? "#iletisim" : ""));
       // The home page closes with its own Final CTA instead of repeating the footer invitation.
       const homeCta = path === "/" && !!getHomeCopy(locale);
-      const actions = page.locator(homeCta ? ".world .ws-actions" : ".footer-contact-actions");
+      const actions = page.locator(homeCta ? "#iletisim .hm-act" : ".footer-contact-actions");
       if (homeCta) {
         await expect(page.locator(".footer-contact-actions")).toHaveCount(0);
         await expect(actions.locator('a[href="https://wa.me/905456597551"]')).toHaveText(copy.contact.whatsapp);

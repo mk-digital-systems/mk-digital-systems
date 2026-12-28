@@ -102,3 +102,8 @@ html:is([data-travel="obsidian"], [data-travel="architecture"]) {
 html[data-travel="architecture"]::view-transition-old(root), html[data-travel="obsidian"]::view-transition-new(root) { z-index: 2; }
 
 @media (max-width: 999px) { html[data-design="architecture"] body:has(.world) .header-actions { background: #fff; border-radius: 12px; padding: 0 4px 0 10px; box-shadow: 0 6px 20px rgba(9,46,74,.14); } html[data-design="architecture"] body:has(.world) .language-menu { box-shadow: none; padding: 0; } html[data-design="architecture"] body:has(.world) .menu-toggle { border: 0; } }
+
+/* The logo is the way back to the site here. */
+.brand-back { display: inline-flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 600; white-space: nowrap; }
+.brand-back svg { rotate: 180deg; }
+@media (max-width: 380px) { .brand-back { font-size: 13.5px; gap: 5px; } }

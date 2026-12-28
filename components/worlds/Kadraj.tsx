@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type CSSProperties } from "react";
+import { memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { Link } from "@/config/navigation";
 import { Arrow } from "@/components/brand/Arrow";
 import type { WorldProduct } from "./data";
@@ -20,9 +20,12 @@ const features: Record<FeatureId, { origin: string; mood: string; focus: Focus[]
 };
 const featureIds = Object.keys(features) as FeatureId[];
 
+/** Behind the list of all works: several of them, so that it is not taken for the scene of one. */
+const wall = ["mk-ops", "mk-resepsiyon", "bebegimin-ilk-yili", "mk-farm", "aura-gunluk", "mk-adisyon"];
+
 type Scene = { id: string; at: number; len: number };
 /** Lengths in screens of scrolling. Scenes overlap by one lens opening. */
-const lengths: [string, number][] = [["start", 1.1], ["mk-ops", 2.8], ["mk-adisyon", 2.8], ["mk-farm", 2.8], ["seckin", 1], ["calismalar", 1.2], ["cozumler", 2.2], ["surec", 1.8], ["fiyatlar", 2.4], ["kaynaklar", 1.6], ["kurucu", 0.9], ["sorular", 1], ["iletisim", 0.8]];
+const lengths: [string, number][] = [["start", 1.1], ["mk-ops", 2.8], ["mk-adisyon", 2.8], ["mk-farm", 2.8], ["mavi-kadraj", 1.1], ["seckin", 1], ["calismalar", 1.2], ["cozumler", 2.2], ["surec", 1.8], ["fiyatlar", 2.4], ["kaynaklar", 1.6], ["kurucu", 0.9], ["sorular", 1], ["iletisim", 0.8]];
 const OPEN = 0.75;
 const scenes: Scene[] = lengths.map(([id, len], i) => ({ id, len, at: lengths.slice(0, i).reduce((sum, [, l]) => sum + l + OPEN, 0) }));
 const indexOf = (id: string) => scenes.findIndex((s) => s.id === id);
@@ -30,6 +33,10 @@ const at = (id: string) => scenes[indexOf(id)];
 const total = scenes.at(-1)!.at + scenes.at(-1)!.len;
 /** Where a jump to a scene comes to rest: just after its opening. */
 const settleAt = (i: number) => scenes[i].at + (i === 0 ? 0 : 0.02);
+/** Phones move the reel itself, wide screens the arrow above it. */
+const PHONE = "(max-width: 899px)";
+/** Frames as whole numbers, the way between two of them as fractions; the picture opens in the middle of the way. */
+const WAIT = 0.2;
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
 /** Eight aperture blades around a point, r = 0 closed … 1 covers the screen. */
@@ -55,7 +62,7 @@ function Words({ text }: { text: string }) {
 export const Kadraj = memo(function Kadraj({ data, start, onStop, handle }: WorldProps) {
   const { ui } = data;
   const byProduct = useMemo(() => new Map<string, WorldProduct>(data.products.map((p) => [p.id, p])), [data]);
-  const others = useMemo(() => data.products.filter((p) => !(p.id in features)), [data]);
+  const others = useMemo(() => data.products.filter((p) => indexOf(p.id) < 0), [data]);
   const [scene, setScene] = useState(() => Math.max(0, indexOf(others.some((p) => p.id === start) ? "seckin" : start)));
   const [beat, setBeat] = useState(0);
   const [pick, setPick] = useState(() => (others.some((p) => p.id === start) ? start : others[0].id));
@@ -63,7 +70,10 @@ export const Kadraj = memo(function Kadraj({ data, start, onStop, handle }: Worl
   const [axis, setAxis] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   const shots = useRef<(HTMLElement | null)[]>([]);
-  const head = useRef<HTMLSpanElement>(null);
+  const head = useRef<HTMLButtonElement>(null);
+  const reel = useRef<HTMLElement>(null);
+  /** The reel is in the visitor's hand: it leads and the page follows. At all other times the page leads. */
+  const held = useRef(false);
   const ring = useRef<SVGGElement>(null);
   const items = data.pricing.items;
 
@@ -71,9 +81,35 @@ export const Kadraj = memo(function Kadraj({ data, start, onStop, handle }: Worl
     window.scrollTo({ top: position * window.innerHeight, behavior: smooth && !calm() ? "smooth" : "instant" });
   }, []);
 
+  /** Middle of every frame on the reel, measured from its left edge. */
+  const middles = useCallback(() => [...reel.current!.querySelectorAll<HTMLElement>("[data-frame]")].map((b) => b.offsetLeft + b.offsetWidth / 2), []);
+  /** Shows the place between two frames of the reel. Between frames only the lens opens; the inside of a scene is not run through. */
+  const follow = useCallback((f: number) => {
+    const i = Math.min(scenes.length - 1, Math.floor(f)), open = clamp((f - i - WAIT) / (1 - 2 * WAIT));
+    goTo(open > 0 && i < scenes.length - 1 ? scenes[i + 1].at - OPEN + open * (OPEN + 0.02) : settleAt(i), false);
+  }, [goTo]);
+
   useEffect(() => {
     let frame = 0, eased = -1;
     const still = calm();
+    const phone = window.matchMedia(PHONE);
+    let centres = middles();
+    /** Puts the arrow, or on phones the reel, where the film is. */
+    const mark = (top: number, target: number) => {
+      // The reel follows the page itself, not the smoothed film: a slow phone would pull it back under the finger.
+      if (phone.matches) {
+        if (held.current) return;
+        const i = scenes.findLastIndex((s) => target >= s.at - OPEN / 2);
+        reel.current!.scrollLeft = centres[Math.max(0, i)] - reel.current!.clientWidth / 2;
+        return;
+      }
+      if (held.current) return;
+      const s = scenes[top], next = scenes[top + 1];
+      const opening = next ? clamp((eased - next.at + OPEN) / OPEN) : 0;
+      const f = top + (opening > 0 ? WAIT + opening * (1 - 2 * WAIT) : eased < s.at ? WAIT - 1 + clamp((eased - s.at + OPEN) / OPEN) * (1 - 2 * WAIT) : 0);
+      const i = Math.min(scenes.length - 2, Math.max(0, Math.floor(f)));
+      head.current!.style.left = `${centres[i] + (centres[i + 1] - centres[i]) * (f - i)}px`;
+    };
     const draw = () => {
       frame = 0;
       const w = window.innerWidth, h = window.innerHeight;
@@ -114,7 +150,7 @@ export const Kadraj = memo(function Kadraj({ data, start, onStop, handle }: Worl
         }
       });
       setScene(top);
-      head.current!.style.left = `${clamp(eased / total) * 100}%`;
+      mark(top, target);
       if (eased !== target) frame = requestAnimationFrame(draw);
     };
     const wake = () => { if (!frame) frame = requestAnimationFrame(draw); };
@@ -122,7 +158,8 @@ export const Kadraj = memo(function Kadraj({ data, start, onStop, handle }: Worl
     window.scrollTo({ top: (first === 0 ? 0 : settleAt(first)) * window.innerHeight, behavior: "instant" });
     draw();
     window.addEventListener("scroll", wake, { passive: true });
-    window.addEventListener("resize", wake);
+    const resize = () => { centres = middles(); wake(); };
+    window.addEventListener("resize", resize);
     // Opening an answer changes the height of the text.
     const node = root.current!;
     node.addEventListener("toggle", wake, true);
@@ -145,12 +182,20 @@ export const Kadraj = memo(function Kadraj({ data, start, onStop, handle }: Worl
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", wake);
-      window.removeEventListener("resize", wake);
+      window.removeEventListener("resize", resize);
       node.removeEventListener("toggle", wake, true);
       node.removeEventListener("focusin", focus);
       window.scrollTo({ top: 0, behavior: "instant" });
     };
-  }, [items.length, others, start, goTo]);
+  }, [items.length, others, start, goTo, middles]);
+
+  // Phones: the chosen product stands in the middle of its strip, also when the map or the address chose it.
+  useEffect(() => {
+    const strips = root.current!.querySelector<HTMLElement>(".kd-strips")!, button = strips.querySelector('[aria-pressed="true"]');
+    if (!button || strips.scrollWidth <= strips.clientWidth || !window.matchMedia(PHONE).matches) return;
+    const box = button.getBoundingClientRect();
+    strips.scrollBy({ left: box.left + box.width / 2 - strips.clientWidth / 2, behavior: calm() ? "instant" : "smooth" });
+  }, [pick]);
 
   const place = scenes[scene].id === "seckin" ? pick : scenes[scene].id;
   useEffect(() => onStop(place), [place, onStop]);
@@ -168,6 +213,76 @@ export const Kadraj = memo(function Kadraj({ data, start, onStop, handle }: Worl
     return () => window.removeEventListener("keydown", key);
   }, [scene, goTo]);
 
+  /** The arrow above the reel: the scene under it opens; let go, it settles on the nearest frame. */
+  const drag = useRef<{ centres: number[]; off: number; f: number } | null>(null);
+  const [grabbed, setGrabbed] = useState(false);
+  const frameAt = (centres: number[], x: number) => {
+    const last = centres.length - 1;
+    if (x <= centres[0]) return 0;
+    if (x >= centres[last]) return last;
+    const i = centres.findIndex((c, k) => x >= c && x < centres[k + 1]);
+    return i + (x - centres[i]) / (centres[i + 1] - centres[i]);
+  };
+  const grab = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    if (e.button) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const left = reel.current!.getBoundingClientRect().left;
+    drag.current = { centres: middles(), off: e.clientX - left - e.currentTarget.offsetLeft, f: scene };
+    held.current = true;
+    setGrabbed(true);
+  };
+  const pull = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    const d = drag.current;
+    if (!d) return;
+    const x = e.clientX - reel.current!.getBoundingClientRect().left - d.off;
+    d.f = frameAt(d.centres, x);
+    head.current!.style.left = `${Math.min(d.centres.at(-1)!, Math.max(d.centres[0], x))}px`;
+    follow(d.f);
+  };
+  const release = () => {
+    const d = drag.current;
+    if (!d) return;
+    drag.current = null;
+    held.current = false;
+    setGrabbed(false);
+    const i = Math.round(d.f);
+    goTo(settleAt(i));
+    // The film may stand there already; then no scrolling moves the arrow onto the frame.
+    head.current!.style.left = `${d.centres[i]}px`;
+  };
+
+  // Phones: the finger moves the reel one frame at a time, the frame in the middle is the open scene.
+  useEffect(() => {
+    const node = reel.current!, phone = window.matchMedia(PHONE);
+    let timer = 0, centres: number[] = [], down = false, moved = false;
+    const take = () => { if (phone.matches) { window.clearTimeout(timer); centres = middles(); held.current = down = true; moved = false; } };
+    const wait = () => { window.clearTimeout(timer); timer = window.setTimeout(() => {
+      // A finger that only stands still has not let go.
+      if (!held.current || drag.current || down) return;
+      held.current = false;
+      // A tap moves nothing; the frame's own click opens its scene.
+      if (moved) goTo(settleAt(Math.round(frameAt(centres, node.scrollLeft + node.clientWidth / 2))), false);
+    }, 160); };
+    const rest = () => { down = false; wait(); };
+    const roll = () => {
+      if (!phone.matches || !held.current) return;
+      moved = true;
+      follow(frameAt(centres, node.scrollLeft + node.clientWidth / 2));
+      wait();
+    };
+    node.addEventListener("touchstart", take, { passive: true });
+    node.addEventListener("touchend", rest);
+    node.addEventListener("touchcancel", rest);
+    node.addEventListener("scroll", roll, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      node.removeEventListener("touchstart", take);
+      node.removeEventListener("touchend", rest);
+      node.removeEventListener("touchcancel", rest);
+      node.removeEventListener("scroll", roll);
+    };
+  }, [follow, goTo, middles]);
+
   useImperativeHandle(handle, () => ({
     go: (to) => {
       const product = others.some((p) => p.id === to);
@@ -176,8 +291,8 @@ export const Kadraj = memo(function Kadraj({ data, start, onStop, handle }: Worl
     },
   }), [others, goTo]);
 
-  const names: Record<string, string> = { ...Object.fromEntries(data.places.map((p) => [p.id, p.name])), start: "MK Kadraj", seckin: ui.others };
-  const thumbs: Record<string, string | undefined> = { start: "/hero/mavi-kadraj-photo.webp", seckin: byProduct.get("aura-gunluk")?.still?.src, calismalar: byProduct.get("mavi-kadraj")?.still?.src, cozumler: byProduct.get("namehub")?.still?.src, kaynaklar: data.resources.items[0].image };
+  const names: Record<string, string> = { ...Object.fromEntries(data.places.map((p) => [p.id, p.name])), start: ui.opening, seckin: ui.others };
+  const thumbs: Record<string, string | undefined> = { start: "/hero/mavi-kadraj-photo.webp", "mavi-kadraj": "/home/mavi-kadraj.webp", seckin: byProduct.get("aura-gunluk")?.still?.src, calismalar: byProduct.get("mk-resepsiyon")?.still?.src, cozumler: byProduct.get("namehub")?.still?.src, kaynaklar: data.resources.items[0].image };
   const isOn = (id: string) => scenes[scene].id === id;
   /** Shared attributes of a scene. */
   const shot = (id: string, look: string) => ({
@@ -186,6 +301,7 @@ export const Kadraj = memo(function Kadraj({ data, start, onStop, handle }: Worl
     inert: !isOn(id),
   });
   const chosen = byProduct.get(pick)!;
+  const photo = byProduct.get("mavi-kadraj")!;
   const item = items[level];
 
   return (
@@ -251,6 +367,19 @@ export const Kadraj = memo(function Kadraj({ data, start, onStop, handle }: Worl
           );
         })}
 
+        <section {...shot("mavi-kadraj", "kd-solo")} aria-labelledby="kd-mavi-kadraj">
+          <div className="kd-photo"><Image src="/home/mavi-kadraj.webp" alt="" fill sizes="100vw" /></div>
+          <div className="kd-solo-text">
+            <h2 id="kd-mavi-kadraj">{photo.name}</h2>
+            <p className="kd-kind">{[photo.category, photo.status].filter(Boolean).join(" · ")}</p>
+            <p>{photo.summary}</p>
+            <div className="kd-actions">
+              {photo.link && <a className="kd-button" href={photo.link.url} target="_blank" rel="noopener noreferrer">{photo.link.label}<Arrow diagonal /></a>}
+              <Link className="kd-link" href={photo.href} prefetch={false}>{ui.details}<Arrow /></Link>
+            </div>
+          </div>
+        </section>
+
         <section {...shot("seckin", "kd-sheet")} aria-labelledby="kd-pick">
           <div className="kd-loupe">
             <div className="kd-loupe-glass" key={chosen.id}>
@@ -267,7 +396,7 @@ export const Kadraj = memo(function Kadraj({ data, start, onStop, handle }: Worl
             </div>
           </div>
           <div className="kd-strips">
-            {[0, 1, 2].map((row) => (
+            {[0, 1, 2].filter((row) => row * 3 < others.length).map((row) => (
               <div key={row} className="kd-strip" style={{ "--dir": row % 2 ? 1 : -1 } as CSSProperties}>
                 {others.slice(row * 3, row * 3 + 3).map((p) => (
                   <button key={p.id} type="button" aria-pressed={pick === p.id} onClick={() => setPick(p.id)} onPointerMove={(e) => { if (e.pointerType === "mouse" && (e.movementX || e.movementY)) setPick(p.id); }}>
@@ -281,7 +410,7 @@ export const Kadraj = memo(function Kadraj({ data, start, onStop, handle }: Worl
         </section>
 
         <section {...shot("calismalar", "kd-credits")} aria-labelledby="kd-works">
-          <div className="kd-photo"><Image src={byProduct.get("mavi-kadraj")!.still!.src} alt="" fill sizes="100vw" /></div>
+          <div className="kd-photo">{wall.map((id) => { const still = byProduct.get(id)?.still; return still && <span key={id}><Image src={still.src} alt="" fill sizes="34vw" /></span>; })}</div>
           <h2 id="kd-works">{data.works.title}</h2>
           <div className="kd-window"><div className="kd-roll" data-roll="y"><WorksText data={data} /></div></div>
         </section>
@@ -380,10 +509,14 @@ export const Kadraj = memo(function Kadraj({ data, start, onStop, handle }: Worl
         <div className="kd-frame" aria-hidden="true" />
       </div>
 
-      <nav className="kd-reel" aria-label={ui.scenes}>
-        <span ref={head} className="kd-head" aria-hidden="true" />
+      <nav ref={reel} className={`kd-reel ${grabbed ? "is-grabbed" : ""}`} aria-label={ui.scenes}>
+        {/* For the pointer only: the frames below and the arrow keys do the same. */}
+        <button ref={head} type="button" className="kd-head" tabIndex={-1} aria-hidden="true" onPointerDown={grab} onPointerMove={pull} onPointerUp={release} onPointerCancel={release}>
+          <span>{names[scenes[scene].id]}</span>
+          <svg viewBox="0 0 34 40"><path d="M7 1.500h20A5.500 5.500 0 0 1 32.500 7v14.200a6 6 0 0 1-1.800 4.300L19.200 37.200a3.100 3.100 0 0 1-4.400 0L3.300 25.500a6 6 0 0 1-1.800-4.300V7A5.500 5.500 0 0 1 7 1.500Z" fill="#ffb35c" /><path d="m12.500 11.500-4 4.500 4 4.500M21.500 11.500l4 4.500-4 4.500" fill="none" stroke="#1d0f00" strokeWidth="2.200" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </button>
         {scenes.map((s, i) => (
-          <button key={s.id} type="button" aria-current={scene === i ? "true" : undefined} style={{ flexGrow: s.len + 1.6 }} onClick={() => goTo(settleAt(i))}>
+          <button key={s.id} type="button" data-frame={s.id} aria-current={scene === i ? "true" : undefined} style={{ flexGrow: Math.max(s.len + 1.6, Math.min(4.2, names[s.id].length * 0.38)) }} onClick={() => goTo(settleAt(i))}>
             {(thumbs[s.id] ?? byProduct.get(s.id)?.still?.src) && <Image src={(thumbs[s.id] ?? byProduct.get(s.id)?.still?.src)!} alt="" fill sizes="220px" />}
             <span>{names[s.id]}</span>
           </button>

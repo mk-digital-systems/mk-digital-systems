@@ -19,8 +19,14 @@ test("Atlas is the default; the viewfinder button keeps the address and copy, an
   expect((await page.locator("h1").innerText()).toLocaleLowerCase("tr")).toBe(heading.toLocaleLowerCase("tr"));
   await page.reload();
   expect(await designOf(page)).toBe("obsidian");
+  // The home page looks the same for everybody; Atlas and Kadraj go by their address; the choice for the other pages stays.
   await page.goto("/tr");
-  await expect(page.locator(".kd")).toBeVisible();
+  await expect(page.locator(".hm")).toBeVisible();
+  expect(await designOf(page)).toBe("architecture");
+  await page.goto("/tr/atlas");
+  expect(await designOf(page)).toBe("architecture");
+  await page.goto("/tr/iletisim");
+  expect(await designOf(page)).toBe("obsidian");
 });
 
 test("the Kadraj menu holds every navigation link", async ({ page }) => {

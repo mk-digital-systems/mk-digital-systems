@@ -2,6 +2,7 @@
 const tr: SiteContent = {
   nav: {
     home: "Ana sayfa",
+    back: "Siteye dön",
     solutions: "Çözümler",
     work: "Çalışmalar",
     contact: "İletişim",

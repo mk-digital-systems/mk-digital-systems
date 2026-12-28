@@ -11,6 +11,7 @@ import { validLocale } from "@/lib/seo";
 import { Navigation } from "@/components/brand/Navigation";
 import { SiteFooter } from "@/components/brand/SiteFooter";
 import { defaultDesign, designBootScript } from "@/lib/design";
+import { DesignForPath } from "@/components/design/DesignForPath";
 import { OzelGunEkrani } from "@/components/brand/OzelGunEkrani";
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -45,6 +46,7 @@ export default async function LocaleLayout({
           <a href="#main" className="skip-link">
             {copy.nav.skip}
           </a>
+          <DesignForPath />
           <Navigation locale={locale} copy={copy.nav} />
           <main id="main" tabIndex={-1}>
             {children}

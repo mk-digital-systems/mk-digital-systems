@@ -17,6 +17,43 @@ export type Demo = {
 
 export const demos: Demo[] = [
   {
+    "slug": "aksamsefasi-davet-evi",
+    "kind": "demo",
+    "liveUrl": "https://dugun-balo.vercel.app/",
+    "image": {
+      "src": "/demos/aksamsefasi-davet-evi.webp",
+      "width": 1440,
+      "height": 900
+    },
+    "tags": [],
+    "tr": {
+      "title": "Akşamsefası Davet Evi",
+      "subtitle": "Düğün ve Davet Salonu Web Sitesi / Örnek Proje",
+      "summary": "Düğün ve davet salonları için, kır bahçesini ve balo salonunu tam ekran görsellerle anlatan örnek web sitesi.",
+      "description": "Akşamsefası Davet Evi, düğün ve davet salonları için hazırlanmış kurgusal bir işletmenin sitesidir. Ziyaretçi mekânı gezer, tarih ve kişi sayısı seçerek uygunluk sorar. Gerçek bir işletme değil, örnek projedir.",
+      "features": [
+        "Kır bahçesi ve balo salonu tanıtımı",
+        "Tarih ve kişi sayısıyla uygunluk sorma",
+        "Akşamın anlarını gösteren görsel anlatım",
+        "Takvim",
+        "Mobil uyum"
+      ]
+    },
+    "en": {
+      "title": "Akşamsefası Davet Evi",
+      "subtitle": "Wedding and Event Venue Website / Sample Project",
+      "summary": "A sample website for wedding and event venues that presents a garden and a ballroom through full-screen pictures.",
+      "description": "Akşamsefası Davet Evi is the site of a fictional business, prepared for wedding and event venues. Visitors look around the venue, then choose a date and a number of guests to ask about availability. It is a sample project, not a real business.",
+      "features": [
+        "Presentation of the garden and the ballroom",
+        "Availability request with date and number of guests",
+        "A visual story of the evening",
+        "Calendar",
+        "Mobile layout"
+      ]
+    }
+  },
+  {
     "slug": "musty-music",
     "kind": "demo",
     "liveUrl": "https://mk-music3.vercel.app/?lang=tr",
@@ -551,6 +588,10 @@ export const demos: Demo[] = [
     }
   }
 ];
+
+/** The demos the list shows, in its order. The others are not in the list any more; their own pages keep working. */
+const listed = ["aksamsefasi-davet-evi", "mavi-kadraj-otel", "mavi-kafe", "guzellik-salonu", "mavi-gayrimenkul"];
+export const listedDemos: Demo[] = listed.map((slug) => demos.find((demo) => demo.slug === slug)!);
 
 export function getDemo(slug: string): Demo | undefined {
   return demos.find((demo) => demo.slug === slug);

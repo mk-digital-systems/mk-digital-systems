@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { worldPaths, worldTitles, type DesignId } from "@/lib/design";
 import { locales, type Locale } from "@/config/i18n";
 import { getContent } from "@/content/site";
 import { contactConfig } from "@/lib/contact-config";
@@ -67,6 +68,16 @@ export function pageMetadata(locale: Locale, page: PageKey): Metadata {
       description,
       images: [image],
     },
+  };
+}
+/** Atlas and Kadraj show the texts of other pages again, so they stay out of the search results. */
+export function worldMetadata(locale: Locale, design: DesignId): Metadata {
+  const title = worldTitles[design];
+  return {
+    ...pageMetadata(locale, "home"),
+    title,
+    alternates: { canonical: `${SITE_URL}/${locale}${worldPaths[design]}` },
+    robots: { index: false, follow: isIndexable },
   };
 }
 /** The organization, with the public contact point from lib/contact-config. */

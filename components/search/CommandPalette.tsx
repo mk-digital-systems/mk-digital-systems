@@ -1,9 +1,9 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import type { Locale } from "@/config/i18n";
 import { requestDesign, useDesign } from "@/components/design/useDesign";
-import { GO_EVENT, type DesignId } from "@/lib/design";
+import { GO_EVENT, designForPath, type DesignId } from "@/lib/design";
 import { search, type SearchEntry } from "@/lib/search";
 import "./search.css";
 
@@ -17,7 +17,10 @@ const Glass = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" 
 export function CommandPalette({ locale }: { locale: Locale }) {
   const copy = labels[locale];
   const router = useRouter();
-  const design = useDesign();
+  const path = usePathname();
+  const shown = useDesign();
+  // The home page is neither Atlas nor Kadraj: both can be opened from there.
+  const design = designForPath(path) && !path.split("/")[2] ? null : shown;
   const [entries, setEntries] = useState<SearchEntry[]>([]);
   const [query, setQuery] = useState("");
   const [at, setAt] = useState(0);
@@ -58,7 +61,7 @@ export function CommandPalette({ locale }: { locale: Locale }) {
     dialog.current?.close();
     if (entry.kind === "design") return requestDesign(entry.to as DesignId);
     if (entry.kind === "page") return router.push(entry.to);
-    // The home page goes there itself; from any other page the address does it.
+    // The home page, Atlas and Kadraj go there themselves; from any other page the address does it.
     if (window.dispatchEvent(new CustomEvent(GO_EVENT, { detail: entry.to, cancelable: true }))) router.push(`/${locale}#${entry.to}`);
   };
 

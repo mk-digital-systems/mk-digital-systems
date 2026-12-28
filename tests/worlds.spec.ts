@@ -29,7 +29,7 @@ test("Atlas: the tour has the agreed order in both languages", () => {
 for (const locale of ["tr", "en"] as const)
   test(`Atlas ${locale}: the ring closes in both directions and skips nothing`, async ({ page }) => {
     const order = getPlaces(locale).map((p) => p.id);
-    await open(page, `/${locale}`);
+    await open(page, `/${locale}/atlas`);
     const [back, next] = [page.locator(".at-keys button").first(), page.locator(".at-keys button").nth(1)];
     for (const id of [...order.slice(1), "start"]) {
       await next.click();
@@ -48,14 +48,16 @@ for (const from of ["", "#kurucu", "#mk-traceops", "#iletisim"])
   test(`Atlas: dragging far in any direction from ${from || "the opening"} never ends on open sea`, async ({ page }) => {
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1]]) {
       await page.goto("about:blank");
-      await open(page, `/tr${from}`);
+      await open(page, `/tr/atlas${from}`);
       for (let i = 0; i < 5; i++) {
         await page.mouse.move(600 - dx * 260, 420 - dy * 260);
         await page.mouse.down();
         await page.mouse.move(600 + dx * 260, 420 + dy * 260, { steps: 3 });
         await page.mouse.up();
       }
-      await page.waitForTimeout(700);
+      // The map glides on after the hand lets go and then drifts to the nearest island.
+      await page.waitForTimeout(300);
+      await expect(page.locator(".at-world")).not.toHaveClass(/is-moving/);
       expect(await landInView(page), `${from} ${dx},${dy}`).toBeGreaterThan(0.08);
       // The tour goes on from the island the visitor stopped at.
       const near = (await atlas(page).getAttribute("data-stop"))!;
@@ -66,7 +68,7 @@ for (const from of ["", "#kurucu", "#mk-traceops", "#iletisim"])
 
 test("both worlds keep the place: every stop there and back", async ({ page }) => {
   test.setTimeout(120000);
-  await open(page, "/tr");
+  await open(page, "/tr/atlas");
   const compass = page.locator(".compass-button");
   for (const id of tour) {
     await page.evaluate((stop) => window.dispatchEvent(new CustomEvent("mk-go", { detail: stop, cancelable: true })), id);
@@ -76,17 +78,18 @@ test("both worlds keep the place: every stop there and back", async ({ page }) =
     await expect(page.locator(".compass-button")).toContainText("Atlas’a dön");
     const scene = page.locator(".kd-shot:not([inert])");
     if (["mk-resepsiyon", "aura-gunluk", "mk-pati", "mk-traceops"].includes(id)) await expect(scene.locator("#kd-pick")).toHaveText(getPlaces("tr").find((p) => p.id === id)!.name);
-    await expect(page).toHaveURL(id === "start" ? /\/tr$/ : new RegExp(`/tr#${id}$`));
+    await expect(page).toHaveURL(new RegExp(`/tr/kadraj${id === "start" ? "" : `#${id}`}$`));
     await compass.click();
     await expect(atlas(page)).toHaveAttribute("data-stop", id);
+    await expect(page).toHaveURL(new RegExp(`/tr/atlas${id === "start" ? "" : `#${id}`}$`));
     await expect(page.locator(".kd")).toHaveCount(0);
   }
 });
 
-test("the lens move: hurried clicks do not break it, focus stays, the choice is remembered", async ({ page }) => {
+test("the lens move: hurried clicks do not break it, focus stays, the address says which one it is", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await open(page, "/tr#fiyatlar", { still: false });
+  await open(page, "/tr/atlas#fiyatlar", { still: false });
   await page.waitForTimeout(1800);
   const compass = page.locator(".compass-button");
   await compass.focus();
@@ -98,16 +101,20 @@ test("the lens move: hurried clicks do not break it, focus stays, the choice is 
   await expect(compass).toBeFocused();
   await expect(page).toHaveURL(/#fiyatlar$/);
   await expect(page.locator("html")).not.toHaveAttribute("data-travel", /.+/, { timeout: 5000 });
-  // The address decides the place, never the design.
+  // The browser's back button leads to the other camera, at the same place.
+  await expect(page).toHaveURL(/\/tr\/kadraj#fiyatlar$/);
+  await page.goBack();
+  await expect(atlas(page)).toHaveAttribute("data-stop", "fiyatlar");
+  await expect(page.locator("html")).toHaveAttribute("data-design", "architecture");
   await page.goto("about:blank");
-  await page.goto("/tr#kaynaklar");
+  await page.goto("/tr/kadraj#kaynaklar");
   await expect(page.locator(".kd")).toBeVisible();
   await expect(page.locator(".kd-shot:not([inert]) #kd-tools")).toBeVisible();
   expect(errors).toEqual([]);
 });
 
 test("the lens move: the map is there every time, not only on the first move", async ({ page }) => {
-  await open(page, "/tr#mk-ops", { still: false });
+  await open(page, "/tr/atlas#mk-ops", { still: false });
   await page.evaluate(() => {
     const start = document.startViewTransition!.bind(document);
     const seen: number[] = ((window as unknown as { seen: number[] }).seen = []);
@@ -128,7 +135,7 @@ test("the lens move: the map is there every time, not only on the first move", a
 });
 
 test("the preview shows the same place, only while the pointer is there", async ({ page }) => {
-  await open(page, "/tr#mk-farm");
+  await open(page, "/tr/atlas#mk-farm");
   await page.locator(".compass-button").hover();
   await expect(page.locator(".compass-view.is-obsidian")).toContainText("MK Farm");
   await page.mouse.move(700, 300);
@@ -142,7 +149,7 @@ test("the preview shows the same place, only while the pointer is there", async 
 
 test("free resources: an island and a scene with every published tool", async ({ page }) => {
   for (const selector of [".at-card[data-on] .ws-tools a", ".kd-shot:not([inert]) .kd-frames a"]) {
-    await open(page, "/tr#kaynaklar");
+    await open(page, "/tr/atlas#kaynaklar");
     if (selector.startsWith(".kd")) await page.locator(".compass-button").click();
     await expect(page.locator(selector)).toHaveCount(5);
     await expect(page.locator(selector).first()).toHaveAttribute("href", "/tr/ucretsiz-kaynaklar/ucretsiz-puantaj-programi");
@@ -175,7 +182,8 @@ test("every address in the search opens", async ({ request }) => {
 for (const design of ["architecture", "obsidian"])
   test(`command palette in ${design}: keyboard, products, pages, and the design stays`, async ({ page }) => {
     await page.addInitScript((d) => localStorage.setItem("mk-design", d), design);
-    await open(page, "/tr");
+    const world = design === "obsidian" ? "kadraj" : "atlas";
+    await open(page, `/tr/${world}`);
     await page.keyboard.press("Control+k");
     const field = page.getByRole("combobox");
     await expect(field).toBeFocused();
@@ -185,28 +193,28 @@ for (const design of ["architecture", "obsidian"])
     await expect(page.getByRole("option").nth(1)).toHaveAttribute("aria-selected", "true");
     await page.keyboard.press("ArrowUp");
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/tr#mk-farm$/);
+    await expect(page).toHaveURL(new RegExp(`/tr/${world}#mk-farm$`));
     await expect(page.locator("html")).toHaveAttribute("data-design", design);
     await page.keyboard.press("Control+k");
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    // From another page a product opens at home, in the same design.
-    await page.goto("/tr/iletisim");
-    await page.getByRole("button", { name: "Ara", exact: true }).click();
-    await field.fill("traceops");
-    await page.getByRole("option").first().click();
-    await expect(page).toHaveURL(/\/tr#mk-traceops$/);
-    await expect(page.locator(design === "obsidian" ? "#kd-pick" : ".at-card[data-on] h2")).toHaveText("MK TraceOps");
-    await expect(page.locator("html")).toHaveAttribute("data-design", design);
-    await page.goBack();
-    await expect(page).toHaveURL(/\/tr\/iletisim$/);
-    await page.goForward();
-    await expect(page.locator(design === "obsidian" ? "#kd-pick" : ".at-card[data-on] h2")).toHaveText("MK TraceOps");
     await page.keyboard.press("Control+k");
     await field.fill(design === "obsidian" ? "atlas görünümüne dön" : "kadraj görünümüne geç");
     await expect(page.getByRole("option").first()).toContainText(design === "obsidian" ? "Atlas" : "Kadraj");
     await page.keyboard.press("Enter");
-    await expect(page.locator(design === "obsidian" ? ".at-card[data-on] h2" : "#kd-pick")).toHaveText("MK TraceOps");
+    await expect(page.locator(design === "obsidian" ? ".at-card[data-on] h2" : ".kd-shot:not([inert]) h2").first()).toHaveText("MK Farm", { ignoreCase: true });
+    // From another page a product that is not on the home page opens its own page, in the same design.
+    await page.goto("/tr/iletisim");
+    await page.getByRole("button", { name: "Ara", exact: true }).click();
+    await field.fill("traceops");
+    await page.getByRole("option").first().click();
+    await expect(page).toHaveURL(/\/tr\/mk-traceops$/);
+    await expect(page.locator("html")).toHaveAttribute("data-design", design);
+    await page.keyboard.press("Control+k");
+    await field.fill("mk ops");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/tr#mk-ops$/);
+    await expect(page.locator("#mk-ops")).toBeInViewport();
   });
 
 test("subpages: the switch keeps the page and the place in the text", async ({ page }) => {
@@ -231,7 +239,7 @@ test.describe("phone", () => {
     await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   };
   test("swiping the cards is a ring; moving the map never switches the design", async ({ page }) => {
-    await page.goto("/tr");
+    await page.goto("/tr/atlas");
     await expect(atlas(page)).toBeVisible();
     await page.waitForTimeout(2200);
     await swipe(page, 60, 620, 330, 620);
@@ -255,8 +263,7 @@ test.describe("phone", () => {
       for (const width of [360, 390]) {
         await page.goto("about:blank");
         await page.setViewportSize({ width, height: 780 });
-        await page.addInitScript((d) => localStorage.setItem("mk-design", d), design);
-        await page.goto("/tr#mavi-kadraj-ile-ogreniyorum");
+        await page.goto(`/tr/${design === "obsidian" ? "kadraj" : "atlas"}#mavi-kadraj`);
         await page.waitForTimeout(800);
         const boxes = await page.evaluate(() => [".compass-button", ".search-open", ".menu-toggle", ".at-keys", ".kd-reel", ".home-brand", ".language-menu"].flatMap((s) => { const el = document.querySelector(s); const r = el?.getBoundingClientRect(); return r?.width ? [{ s, x: r.x, y: r.y, r: r.right, b: r.bottom, h: r.height }] : []; }));
         for (const box of boxes) if ([".compass-button", ".search-open"].includes(box.s)) expect(box.h, box.s).toBeGreaterThanOrEqual(48);
@@ -264,4 +271,109 @@ test.describe("phone", () => {
         for (const box of boxes) expect(box.r, box.s).toBeLessThanOrEqual(width);
       }
   });
+  test("the map carries eleven islands; a work that is not on it opens its own page", async ({ page }) => {
+    await page.goto("/tr/atlas");
+    await expect(page.locator("[data-island]:visible")).toHaveCount(11);
+    await expect(page.locator(".at-card")).toHaveCount(12);
+    await page.evaluate(() => { if (window.dispatchEvent(new CustomEvent("mk-go", { detail: "mk-farm", cancelable: true }))) document.title = "left to the address"; });
+    await expect(page).toHaveTitle("left to the address");
+    // From a Kadraj scene without an island the map opens at the works.
+    await page.goto("/tr/kadraj#mk-farm");
+    await page.waitForTimeout(800);
+    await page.locator(".compass-button").tap();
+    await expect(atlas(page)).toHaveAttribute("data-stop", "calismalar");
+  });
+  test("the reel goes one frame per swipe, also when the finger rests on the way; a tap opens a frame", async ({ page }) => {
+    await page.goto("/tr/kadraj");
+    await page.waitForTimeout(800);
+    const frames = page.locator(".kd-reel [data-frame]");
+    await expect(page.locator(".kd-head")).toBeHidden();
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type: string, x?: number) => cdp.send("Input.dispatchTouchEvent", { type: type as "touchStart", touchPoints: x ? [{ x, y: 800 }] : [] });
+    for (let i = 1; i < 14; i++) {
+      await touch("touchStart", 340);
+      for (let k = 1; k <= 8; k++) { await touch("touchMove", 340 - k * 11); await page.waitForTimeout(k === 4 && i % 3 === 0 ? 350 : 16); }
+      await touch("touchEnd");
+      await expect(frames.nth(i)).toHaveAttribute("aria-current", "true");
+      await page.waitForTimeout(500);
+      await expect(frames.nth(i)).toHaveAttribute("aria-current", "true");
+    }
+    await frames.nth(12).tap();
+    await expect(frames.nth(12)).toHaveAttribute("aria-current", "true");
+  });
+});
+
+test("Kadraj: the arrow opens the scene it stands on and settles when it is let go", async ({ page }) => {
+  await open(page, "/tr/kadraj");
+  const frames = page.locator(".kd-reel [data-frame]"), arrow = page.locator(".kd-head svg");
+  const middle = async (i: number) => { const b = (await frames.nth(i).boundingBox())!; return b.x + b.width / 2; };
+  const from = (await arrow.boundingBox())!, y = from.y + 14;
+  await page.mouse.move(from.x + from.width / 2, y);
+  await page.mouse.down();
+  for (const i of [1, 5, 12, 7, 2]) {
+    await page.mouse.move(await middle(i), y, { steps: 5 });
+    await expect(frames.nth(i)).toHaveAttribute("aria-current", "true");
+  }
+  await page.mouse.move((await middle(3)) + 14, y, { steps: 5 });
+  await page.mouse.up();
+  await expect(frames.nth(3)).toHaveAttribute("aria-current", "true");
+  await expect.poll(async () => { const b = (await arrow.boundingBox())!; return Math.abs(b.x + b.width / 2 - (await middle(3))); }).toBeLessThan(3);
+});
+
+for (const [width, height] of [[1440, 900], [1366, 650], [900, 640], [390, 740], [360, 640]])
+  test(`Kadraj: the five steps fit the screen at ${width}x${height}`, async ({ page }) => {
+    for (const locale of ["tr", "en"]) {
+      await page.goto("about:blank");
+      await open(page, `/${locale}/kadraj#surec`, { width, height });
+      const room = await page.evaluate(() => {
+        const box = (n: Element) => n.getBoundingClientRect();
+        const steps = [...document.querySelectorAll(".kd-track li")].map(box);
+        const head = [...document.querySelector(".kd-process-head")!.children].filter((n) => (n as HTMLElement).offsetHeight).at(-1)!;
+        return { above: Math.min(...steps.map((r) => r.top)) - box(head).bottom, below: box(document.querySelector(".kd-reel")!).top - Math.max(...steps.map((r) => r.bottom)), right: innerWidth - Math.max(...steps.map((r) => r.right)), cut: [...document.querySelectorAll(".kd-track :is(h3, p)")].filter((n) => n.scrollWidth > n.clientWidth + 1).length };
+      });
+      expect(room.cut, locale).toBe(0);
+      for (const side of ["above", "below", "right"] as const) expect(room[side], `${locale} ${side}`).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+for (const [width, height] of [[1920, 940], [1536, 730], [1366, 650], [1280, 600], [900, 640], [768, 1024], [390, 740], [360, 640], [360, 560]])
+  test(`Kadraj: the title never lies on the text below it at ${width}x${height}`, async ({ page }) => {
+    for (const locale of ["tr", "en"]) {
+      await page.goto("about:blank");
+      await open(page, `/${locale}/kadraj`, { width, height });
+      const room = await page.evaluate(() => {
+        const words = [...document.querySelectorAll(".kd-open .kd-word")].map((n) => { const range = document.createRange(); range.selectNodeContents(n); return { bottom: n.getBoundingClientRect().bottom, right: range.getBoundingClientRect().right }; });
+        return { below: document.querySelector(".kd-lead")!.getBoundingClientRect().top - Math.max(...words.map((r) => r.bottom)), right: innerWidth - Math.max(...words.map((r) => r.right)) };
+      });
+      expect(room.below, locale).toBeGreaterThanOrEqual(0);
+      expect(room.right, locale).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+for (const [width, height] of [[390, 844], [390, 740], [360, 640]])
+  test(`Kadraj: the film strip leaves the buttons of every product free at ${width}x${height}`, async ({ page }) => {
+    await open(page, "/tr/kadraj#aura-gunluk", { width, height });
+    for (const button of await page.locator(".kd-strip button").all()) {
+      await button.evaluate((n: HTMLElement) => n.click());
+      await expect(button).toHaveAttribute("aria-pressed", "true");
+      await expect(button).toBeInViewport({ ratio: 0.9 });
+      const room = await page.evaluate(() => document.querySelector(".kd-strips")!.getBoundingClientRect().top - Math.max(...[...document.querySelectorAll(".kd-loupe .kd-actions > *")].map((n) => n.getBoundingClientRect().bottom)));
+      expect(room, await page.locator("#kd-pick").innerText()).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+test("Atlas stands before any script runs, exactly where the script leaves it", async ({ browser }) => {
+  for (const [width, height] of [[390, 844], [1440, 900]]) {
+    const seen: number[][] = [];
+    for (const javaScriptEnabled of [false, true]) {
+      const context = await browser.newContext({ viewport: { width, height }, javaScriptEnabled, reducedMotion: "reduce" });
+      const page = await context.newPage();
+      await page.goto("/tr/atlas");
+      await page.waitForTimeout(500);
+      const box = (await page.locator('[data-island="mk-ops"] .at-top').boundingBox())!;
+      seen.push([box.x, box.y, box.width, box.height]);
+      await context.close();
+    }
+    for (const [i, value] of seen[0].entries()) expect(Math.abs(value - seen[1][i])).toBeLessThan(1);
+  }
 });

@@ -1,4 +1,4 @@
-/** Public portfolio source of truth. Only the ten approved MK Digital Systems products live here. */
+/** Public portfolio source of truth: the approved MK Digital Systems products and Anlatı, our own content service. */
 export type ProjectLayer = "flagship" | "selected" | "sector-demo";
 export type ProjectStatus = "live-demo" | "published" | "closed-test" | "sample-site" | "in-use" | "coming-soon";
 export type ServiceId = "web" | "custom" | "business" | "mobile" | "smart";
@@ -15,7 +15,7 @@ export type ProjectPart = { id: string; status?: ProjectStatus; links: ProjectLi
 export const projectIds = [
   "saha-santiye", "mk-adisyon", "mk-farm", "mk-resepsiyon", "aura",
   "mavi-kadraj-ile-ogreniyorum", "bebegimin-ilk-yili", "namehub",
-  "mavi-kadraj-arsiv", "kadraj-rotam",
+  "mavi-kadraj-arsiv", "kadraj-rotam", "anlati",
 ] as const;
 export type ProjectId = (typeof projectIds)[number];
 
@@ -34,6 +34,8 @@ export type Project = {
   parts?: ProjectPart[];
   caseStudy?: boolean;
   confidential?: boolean;
+  /** Not in the lists any more; its own addresses keep working. */
+  unlisted?: boolean;
 };
 
 export const projects: Project[] = [
@@ -88,7 +90,7 @@ export const projects: Project[] = [
   {
     id: "namehub", name: "Namehub", layer: "selected", status: "live-demo",
     services: ["web", "custom"], sectors: ["lifestyle"], needs: ["idea"], cardType: "experience", scene: "paper",
-    media: { src: "/work/namehub.webp", frame: "desktop" }, links: [{ kind: "product", url: "https://www.namehub.tr" }],
+    media: { src: "/work/namehub.webp", frame: "desktop" }, links: [{ kind: "product", url: "https://www.namehub.tr" }], unlisted: true,
   },
   {
     id: "mavi-kadraj-arsiv", name: "Mavi Kadraj", layer: "selected", status: "live-demo",
@@ -98,20 +100,31 @@ export const projects: Project[] = [
   {
     id: "kadraj-rotam", name: "Kadraj Rotam", layer: "selected", status: "live-demo",
     services: ["web", "custom"], sectors: ["photography"], needs: ["idea"], cardType: "experience", scene: "paper",
-    media: { src: "/work/kadraj-rotam.webp", frame: "desktop" }, links: [{ kind: "site", url: "https://kadrajrotam.com.tr" }],
+    media: { src: "/work/kadraj-rotam.webp", frame: "desktop" }, links: [{ kind: "site", url: "https://kadrajrotam.com.tr" }], unlisted: true,
+  },
+  {
+    id: "anlati", name: "Anlatı", layer: "selected", status: "published",
+    services: ["web"], sectors: ["consulting"], needs: ["presence"], cardType: "experience", scene: "paper",
+    media: { src: "/home/anlati.webp", frame: "desktop" }, links: [{ kind: "site", url: "https://www.anlati.com.tr" }],
   },
 ];
 
 export const projectLayers: ProjectLayer[] = ["flagship", "selected"];
 export function getProject(id: string): Project | undefined { return projects.find((project) => project.id === id); }
-export function projectsByLayer(layer: ProjectLayer): Project[] { return projects.filter((project) => project.layer === layer); }
+/** The two product books use a few different ids; every other product shares its id with its project. */
+const projectOf: Record<string, ProjectId> = { "mk-ops": "saha-santiye", "aura-gunluk": "aura", "mavi-kadraj": "mavi-kadraj-arsiv" };
+export function projectOfProduct(id: string): Project | undefined { return getProject(projectOf[id] ?? id); }
+/** The place of a work on the page of all works. A work the lists do not show has no place there. */
+export const workPlace = (project: Project) => (project.unlisted ? { pathname: "/work" as const } : { pathname: "/work" as const, hash: project.id });
+/** The works a list shows. */
+export function projectsByLayer(layer: ProjectLayer): Project[] { return projects.filter((project) => project.layer === layer && !project.unlisted); }
 export function projectsForService(service: ServiceId): Project[] { return projects.filter((project) => project.services.includes(service)); }
 export function projectsForSector(sector: SectorId): Project[] { return projects.filter((project) => project.sectors.includes(sector)); }
 export function relatedProjects(id: ProjectId, limit = 3): Project[] {
   const self = getProject(id);
   if (!self) return [];
   return projects
-    .filter((project) => project.id !== id && project.status !== "coming-soon")
+    .filter((project) => project.id !== id && project.status !== "coming-soon" && !project.unlisted)
     .map((project) => ({ project, score: 2 * project.sectors.filter((sector) => self.sectors.includes(sector)).length + project.services.filter((service) => self.services.includes(service)).length + (project.layer === "flagship" ? 0.5 : 0) }))
     .filter(({ score }) => score >= 1)
     .sort((a, b) => b.score - a.score)

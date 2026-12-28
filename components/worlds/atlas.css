@@ -1,8 +1,9 @@
 /* MK Atlas: a sea chart with thick, coloured islands seen by a moving camera. */
 .at { position: fixed; inset: 0; z-index: 30; overflow: clip; background: #bfe3ea; color: #0c2340; font-family: "MK Onest", system-ui, sans-serif; user-select: none; }
-.at-stage { position: absolute; inset: 0; overflow: clip; perspective: 2400px; cursor: grab; touch-action: none; }
+.at-stage { position: absolute; inset: 0; overflow: clip; container-type: size; perspective: 2400px; cursor: grab; touch-action: none; }
 .at-stage:active { cursor: grabbing; }
-.at-world { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
+/* The opening view, the same numbers as view("start") in Atlas.tsx: the map stands before any script runs */
+.at-world { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; transform: translate3d(7.5cqw, -3cqh, 0) scale(min(tan(atan2(100cqw, 5000px)), tan(atan2(100cqh, 3000px)))) rotateX(46deg) rotateZ(-9deg) translate3d(-560px, -330px, 0); }
 .at-world.is-moving { will-change: transform; }
 .at-world > * { position: absolute; }
 .at-ground { left: -4200px; top: -3600px; width: 9600px; height: 7800px; transform: translateZ(-2px); pointer-events: none; }
@@ -21,6 +22,10 @@ html[data-design] .at h1.at-title { left: -1190px; top: 830px; transform-style: 
   html[data-design] .at.is-intro h1.at-title { animation: at-rise 1.5s .35s cubic-bezier(.2,.8,.2,1) backwards; }
   .at.is-intro .at-island { animation: at-surface 1s var(--wait) cubic-bezier(.2,.9,.25,1) backwards; }
 }
+/* Behind the globe the map waits; its islands grow out of the dots of the globe (components/home/entry). Without the globe they come up from the sea */
+html[data-entry="globe"] .at.is-intro :is(.at-island, h1.at-title) { animation-play-state: paused !important; }
+html[data-entry="rise"] .at.is-intro .at-island { animation-duration: .8s; animation-delay: calc(var(--wait) * .4); }
+html[data-entry="rise"] .at.is-intro h1.at-title { animation-duration: .9s !important; animation-delay: .1s !important; }
 @property --deep { syntax: "<length>"; inherits: true; initial-value: 11px; }
 @keyframes at-rise { from { --deep: 0px; } }
 @keyframes at-surface { from { transform: translateZ(-420px); } }
@@ -142,6 +147,11 @@ html[data-design] .at .at-card.is-text h2 { font-size: 38px; }
 @media (min-width: 900px) and (max-width: 1199px) { .at-mini, .at-zoom { display: none !important; } .at[data-stop="start"] .at-dock { left: calc(100% - 252px); } }
 @media (max-width: 899px) {
   .at-stage { bottom: 44svh; }
+  .at-world { transform: translate3d(0, 24px, 0) scale(min(tan(atan2(100cqw, 3350px)), tan(atan2(100cqh, 1500px)))) rotateX(42deg) rotateZ(-8deg) translate3d(-40px, -330px, 0); }
+  .at [data-wide] { display: none; }
+  /* Fewer layers for the graphics chip, 195 down to 147: sides that always face away, every second copy of the thick letters */
+  .at :is(.at-wall, .tw).is-right, .at-solid:nth-child(even), .at-glyph span:nth-child(even), .at-name b:before { display: none; }
+  html[data-design] .at.is-intro h1.at-title { animation: none; }
   .at-cards { position: absolute; z-index: 6; left: 0; right: 0; bottom: 0; height: 44svh; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; background: #fff; border-radius: 20px 20px 0 0; box-shadow: 0 -10px 30px rgba(9,46,74,.16); scrollbar-width: none; }
   .at-card, .at-card.is-start { position: static; flex: 0 0 100%; width: auto; max-height: none; opacity: 1; visibility: visible; transform: none !important; scroll-snap-align: start; scroll-snap-stop: always; box-shadow: none; border-radius: 0; padding: 24px 20px 84px; background: none; }
   /* Pulling past the ends turns the ring (Atlas.tsx); otherwise the browser takes it as "back" and leaves the site. */

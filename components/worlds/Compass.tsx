@@ -9,8 +9,8 @@ import { islandOf, islands } from "./places";
 /** The picture each place opens with in Kadraj. Places made of text have none. */
 export function filmPicture(data: WorldData, stop: string) {
   const still = (id: string) => data.products.find((p) => p.id === id)?.still?.src;
-  const own: Record<string, string | undefined> = { start: "/hero/mavi-kadraj-photo.webp", calismalar: still("mavi-kadraj"), cozumler: data.solutions.items[0].image, kaynaklar: data.resources.items[0].image };
-  return still(stop) ?? own[stop];
+  const own: Record<string, string | undefined> = { start: "/hero/mavi-kadraj-photo.webp", "mavi-kadraj": "/home/mavi-kadraj.webp", calismalar: still("mk-resepsiyon"), cozumler: data.solutions.items[0].image, kaynaklar: data.resources.items[0].image };
+  return own[stop] ?? still(stop);
 }
 
 /** Fetches only the one picture the other world opens with at this place. */
@@ -19,7 +19,7 @@ export function warm(data: WorldData, to: DesignId, stop: string) {
   const plate = data.products.find((p) => p.id === stop)?.plates[0]?.src;
   const src = to === "obsidian" ? filmPicture(data, stop) : plate;
   if (!src) return Promise.resolve();
-  const large = to === "obsidian" && ["start", "mk-ops", "mk-adisyon", "mk-farm", "calismalar"].includes(stop);
+  const large = to === "obsidian" && ["start", "mk-ops", "mk-adisyon", "mk-farm", "mavi-kadraj"].includes(stop);
   const sizes = to === "architecture" ? "(max-width: 899px) 70vw, 760px" : large ? "100vw" : "(max-width: 899px) 100vw, 50vw";
   const key = sizes + src;
   if (!loading.has(key)) {

@@ -154,7 +154,8 @@ export function CityPageView({ city }: { city: CityPage }) {
                           <Arrow />
                         </Link>
                       ) : (
-                        <Link className="text-link" href={{ pathname: "/work", hash: pid }}>
+                        // A work the lists no longer show still has its own page (without prefetch, see worlds/data.ts).
+                        <Link className="text-link" {...(getProject(pid)?.unlisted ? { href: { pathname: "/[area]" as const, params: { area: pid } }, prefetch: false } : { href: { pathname: "/work" as const, hash: pid } })}>
                           {cityPageCopy.allWork}
                           <span className="visually-hidden">: {name}</span>
                           <Arrow />
