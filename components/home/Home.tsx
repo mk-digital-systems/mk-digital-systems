@@ -11,6 +11,7 @@ import { getContent } from "@/content/site";
 import { getSolutionsCopy, solutionRoutes, type SolutionId } from "@/content/solutions";
 import { contactConfig } from "@/lib/contact-config";
 import { HomeAddress } from "./HomeAddress";
+import { EntryLink } from "./entry/EntryLink";
 import { WhatWeDo, type Service } from "./WhatWeDo";
 
 type Href = ComponentProps<typeof Link>["href"];
@@ -84,8 +85,8 @@ export function Home({ locale }: { locale: Locale }) {
               <p>{t.hero.invite}</p>
               <div>
                 {/* Without prefetch: nothing of Atlas and Kadraj is loaded before the visitor asks for it. */}
-                <Link href="/atlas" prefetch={false}><Image src="/home/atlas.webp" alt="" fill sizes="210px" /><span>{t.hero.atlas}</span></Link>
-                <Link href="/kadraj" prefetch={false}><Image src="/hero/mavi-kadraj-photo.webp" alt="" fill sizes="210px" /><span>{t.hero.kadraj}</span></Link>
+                <EntryLink to="architecture" locale={locale}><Image src="/home/atlas.webp" alt="" fill sizes="210px" /><span>{t.hero.atlas}</span></EntryLink>
+                <EntryLink to="obsidian" locale={locale}><Image src="/hero/mavi-kadraj-photo.webp" alt="" fill sizes="210px" /><span>{t.hero.kadraj}</span></EntryLink>
               </div>
             </div>
           </div>

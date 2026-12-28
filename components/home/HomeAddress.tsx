@@ -2,6 +2,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { TRAVEL_EVENT } from "@/components/design/useDesign";
+import { enterWorld } from "./entry/enter";
 import { GO_EVENT, worldPaths, type DesignId } from "@/lib/design";
 
 /**
@@ -24,7 +25,7 @@ export function HomeAddress({ locale, moved }: { locale: string; moved: Record<s
       window.history.replaceState(window.history.state, "", `#${to}`);
       section.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
     };
-    const travel = (e: Event) => { e.preventDefault(); router.push(`/${locale}${worldPaths[(e as CustomEvent<DesignId>).detail]}`); };
+    const travel = (e: Event) => { e.preventDefault(); const to = (e as CustomEvent<DesignId>).detail; void enterWorld(to, () => router.push(`/${locale}${worldPaths[to]}`)); };
     window.addEventListener("hashchange", follow);
     window.addEventListener(GO_EVENT, go);
     window.addEventListener(TRAVEL_EVENT, travel);
