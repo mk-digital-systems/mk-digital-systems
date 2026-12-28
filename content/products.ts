@@ -51,6 +51,8 @@ export type Product = {
   links: ProductLink[];
   images: ProductImage[];
   topics: SeoTopic[];
+  /** Not in the lists any more; its product page keeps working. */
+  unlisted?: boolean;
 };
 
 const topic = (
@@ -360,7 +362,7 @@ export const products: Product[] = [
     topics: twoPageTopics["bebegimin-ilk-yili"],
   },
   {
-    id: "namehub", name: "Namehub", category: "Web platformu · İsim keşfi", status: "Canlı ürün",
+    unlisted: true, id: "namehub", name: "Namehub", category: "Web platformu · İsim keşfi", status: "Canlı ürün",
     summary: "Bebek, marka, evcil hayvan ve kullanıcı adı gibi farklı ihtiyaçlar için isim anlamları ve keşif içerikleri sunan platform.",
     description: "Yaklaşık 55 bin sayfalık içerik yapısına sahip Namehub, isim araştırmasını kategori, anlam ve benzer öneriler üzerinden derinleştirir. İçerikleri kurumsal sitede kopyalanmaz; kullanıcı doğrudan platforma yönlendirilir.",
     audience: "Bebek, marka, evcil hayvan veya dijital kimlik için isim arayan kullanıcılar",
@@ -378,7 +380,7 @@ export const products: Product[] = [
     images: [{ src: "/hero/mavi-kadraj-photo.webp", alt: "Mavi Kadraj doğa fotoğrafı", width: 900, height: 601 }, { src: "/work/mavi-kadraj-arsiv.webp", alt: "Mavi Kadraj fotoğraf arşivi", width: 1600, height: 1000 }], topics: twoPageTopics["mavi-kadraj"],
   },
   {
-    id: "kadraj-rotam", name: "Kadraj Rotam", category: "Web platformu · Fotoğraf rotaları", status: "Canlı ürün",
+    unlisted: true, id: "kadraj-rotam", name: "Kadraj Rotam", category: "Web platformu · Fotoğraf rotaları", status: "Canlı ürün",
     summary: "Fotoğrafçılık, keşif rotaları, saha notları ve görsel hikâyeleri bir araya getiren dijital platform.",
     description: "Kadraj Rotam, konumu yalnızca harita noktası olarak değil; fotoğraf fırsatı, saha notu ve görsel hikâye bağlamıyla ele alır.",
     audience: "Fotoğraf çekimi ve görsel keşif için rota araştıran kullanıcılar",
@@ -388,7 +390,7 @@ export const products: Product[] = [
     images: [{ src: "/work/kadraj-rotam.webp", alt: "Kadraj Rotam fotoğraf ve keşif rotaları platformu", width: 1600, height: 1000 }], topics: twoPageTopics["kadraj-rotam"],
   },
   {
-    id: "mk-pati", name: "MK Pati", category: "İşletme yönetimi · Veteriner klinik", status: "Canlı ürün",
+    unlisted: true, id: "mk-pati", name: "MK Pati", category: "İşletme yönetimi · Veteriner klinik", status: "Canlı ürün",
     summary: "Veteriner klinikleri için hasta, muayene, aşı, tedavi ve randevu yönetimini tek panelde birleştiren; yazılı ve sesli yapay zekâ asistanı içeren çok kiracılı SaaS platformu.",
     description: "Her klinik kendi çalışma alanında hasta ve sahip kayıtlarını, muayene ve tedavi geçmişini, aşı takibini ve randevu takvimini yönetir; klinikler arası veri izolasyonu doğrudan veritabanında (PostgreSQL Row Level Security) zorunlu kılınır. MK Pati AI hekimin yerine geçmez: hasta geçmişini özetler, muayene notlarını düzenler ve hayvan sahibi için bilgilendirme taslakları hazırlar; teşhis koymaz, ilaç ve doz önermez. Hayvan sahipleri davetle açılan portalda aşı ve randevularını görür; yapay zekâ ile yazılı veya sesli konuşarak randevu ve ilaç talebi oluşturur, talepler klinik onayından geçer.",
     audience: "Veteriner klinikleri ve hayvan sahipleriyle dijital iletişim kurmak isteyen veteriner hekimler",
@@ -398,7 +400,7 @@ export const products: Product[] = [
     images: [{ src: "/work/mk-pati.webp", alt: "MK Pati web sitesinin masaüstü açılış ekranı", width: 1600, height: 1000 }, { src: "/work/mk-pati-mobile.webp", alt: "MK Pati web sitesinin telefon görünümü", width: 780, height: 1688 }], topics: [],
   },
   {
-    id: "mk-traceops", name: "MK TraceOps", category: "Üretim yönetimi · İzlenebilirlik", status: "Geliştirme aşamasında",
+    unlisted: true, id: "mk-traceops", name: "MK TraceOps", category: "Üretim yönetimi · İzlenebilirlik", status: "Geliştirme aşamasında",
     summary: "Üretim, parça, operasyon, depo, stok ve sevkiyat süreçlerini uçtan uca takip etmek için geliştirilen üretim ve izlenebilirlik yazılımı.",
     description: "Ürün ve parça kayıtlarını üretim rotaları, depo hareketleri ve sevkiyatlarla ilişkilendirir. Excel veri aktarımı ve rol bazlı yetkilendirme ile ekiplerin üretim sürecini takip etmesini, stok hareketlerini incelemesini ve raporlamasını destekler. Ürün geliştirme aşamasındadır.",
     audience: "Üretim, parça ve stok hareketlerini izlenebilir biçimde takip etmek isteyen üretim işletmeleri",
@@ -408,6 +410,9 @@ export const products: Product[] = [
     images: [{ src: "/work/mk-traceops.webp", alt: "MK TraceOps ana parça listesi, örnek verilerle", width: 1600, height: 1000 }, { src: "/work/mk-traceops-mobile.webp", alt: "MK TraceOps kokpit ekranının telefon görünümü, örnek verilerle", width: 780, height: 1688 }], topics: [],
   },
 ];
+
+/** The products a list shows. */
+export const listedProducts = products.filter((product) => !product.unlisted);
 
 export const GOOGLE_PLAY_DEVELOPER_URL = "https://play.google.com/store/apps/dev?id=6130327773088059648";
 

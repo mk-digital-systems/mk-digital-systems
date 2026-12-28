@@ -1,8 +1,8 @@
-import { products, type ProductId } from "./products";
+import { listedProducts, type ProductId } from "./products";
 
 /** Turkish copy of the product portfolio, shared by the home page and /calismalar. */
 export const portfolioCopy = {
-  label: `${products.length} ÜRÜN`,
+  label: `${listedProducts.length} ÜRÜN`,
   title: "Sahadan mobil deneyimlere, odaklı bir ürün portföyü.",
   description: "MK OPS amiral gemimizdir. Diğer ürünler işletme yönetimi, mobil uygulamalar ve web platformları olarak sıralanır.",
   demos: {

@@ -35,6 +35,9 @@ export const pathnames = {
   "/legal/terms": { tr: "/yasal/kosullar" },
   // City pages (content/cities) are Turkish only; other locales 404 on both routes.
   "/service-areas": { tr: "/hizmet-bolgeleri" },
+  // The two optional experiences: a map and a film of the same content.
+  "/atlas": "/atlas",
+  "/kadraj": "/kadraj",
   "/[area]": "/[area]",
   "/[area]/[topic]": "/[area]/[topic]",
 } as const;

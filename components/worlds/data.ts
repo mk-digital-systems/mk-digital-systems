@@ -9,7 +9,7 @@ import { serviceAreasCopy } from "@/content/cities";
 import { freeResources, resourcesCopy } from "@/content/free-resources";
 import { formatStartingPrice, getPricing, marketForLocale } from "@/content/pricing";
 import { GOOGLE_PLAY_DEVELOPER_URL, products, type ProductId } from "@/content/products";
-import { getProject, type ProjectId } from "@/content/projects";
+import { getProject, projectOfProduct } from "@/content/projects";
 import { getProjectCopy } from "@/content/project-copy";
 import { getSolutionsCopy, solutionIds, solutionRoutes, solutionShowcase } from "@/content/solutions";
 import { productPlates, productScenes, type Plate } from "@/content/home-visuals";
@@ -40,8 +40,6 @@ const stills: Partial<Record<ProductId, Plate>> = {
   namehub: still("product-namehub"), "mavi-kadraj": still("product-mavi-kadraj"), "kadraj-rotam": still("product-kadraj-rotam"),
   "mk-pati": still("product-pati"), "mk-traceops": still("product-traceops"), "mavi-kadraj-ile-ogreniyorum": still("product-ogreniyorum"),
 };
-/** The two product books use a few different ids; products without an entry here share theirs. */
-const projectOf: Partial<Record<ProductId, ProjectId>> = { "mk-ops": "saha-santiye", "aura-gunluk": "aura", "mavi-kadraj": "mavi-kadraj-arsiv" };
 
 /** Labels of the controls themselves; every sentence on the page comes from content/. */
 const ui = {
@@ -64,7 +62,7 @@ export function getWorldData(locale: Locale) {
     hero: { title: c.hero.title, accent: c.hero.accent, description: c.hero.description, primary: c.hero.primary, secondary: c.hero.secondary },
     // Product pages are Turkish; English shows the products that have English copy.
     products: products.flatMap((p) => {
-      const project = getProject(projectOf[p.id] ?? p.id);
+      const project = projectOfProduct(p.id);
       if (!turkish && !project) return [];
       const copy = project && getProjectCopy(locale, project.id);
       const links = turkish ? p.links : projectLinks(project!, locale, c.work.linkLabels);
@@ -142,7 +140,7 @@ export function getPlaces(locale: Locale) {
     if (names[id]) return [{ id, name: names[id] }];
     const product = products.find((p) => p.id === id)!;
     if (locale === "tr") return [{ id, name: product.name }];
-    const project = getProject(projectOf[product.id] ?? product.id);
+    const project = projectOfProduct(product.id);
     return project ? [{ id, name: getProjectCopy(locale, project.id).name ?? product.name }] : [];
   });
 }

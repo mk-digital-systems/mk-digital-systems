@@ -2,6 +2,7 @@
 const en: SiteContent = {
   nav: {
     home: "Home",
+    back: "Back to the site",
     solutions: "Solutions",
     work: "Work",
     contact: "Contact",

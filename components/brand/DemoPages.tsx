@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Link } from "@/config/navigation";
 import type { Locale } from "@/config/i18n";
-import { demos, type Demo, type DemoKind } from "@/content/demos";
+import { listedDemos, type Demo, type DemoKind } from "@/content/demos";
 import { PageIntro } from "./PageIntro";
 import { nameLength } from "@/components/design/SceneVisual";
 import { Arrow } from "./Arrow";
@@ -86,11 +86,11 @@ function Card({ demo, l }: { demo: Demo; l: DemoLocale }) {
 export function DemosIndexView({ locale }: { locale: Locale }) {
   const l = pick(locale);
   const c = copy[l];
-  const group = (kind: DemoKind) => demos.filter((demo) => demo.kind === kind);
+  const group = (kind: DemoKind) => listedDemos.filter((demo) => demo.kind === kind);
   return (
     <div>
       <PageIntro label={c.label} title={c.title} description={c.description} />
-      {(["demo", "project"] as const).map((kind) => (
+      {(["demo", "project"] as const).filter((kind) => group(kind).length > 0).map((kind) => (
         <section key={kind} className="section wrap portfolio-intro" aria-labelledby={`demos-${kind}`}>
           <div className="section-head">
             <div>

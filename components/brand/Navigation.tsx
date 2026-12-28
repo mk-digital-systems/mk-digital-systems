@@ -24,6 +24,7 @@ export function Navigation({
 }) {
   const path = usePathname();
   const route = useInternalPath();
+  const inWorld = route === "/atlas" || route === "/kadraj";
   const localeHref = useLocaleHref();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -127,10 +128,10 @@ export function Navigation({
       <div className="header-inner wrap">
         <Link
           href="/"
-          aria-label={`MK Digital Systems — ${copy.home}`}
+          aria-label={`MK Digital Systems — ${inWorld ? copy.back : copy.home}`}
           className="home-brand"
         >
-          <Brand />
+          <Brand back={inWorld ? copy.back : undefined} />
         </Link>
         <nav className="desktop-nav" aria-label={copy.home}>
           {links}

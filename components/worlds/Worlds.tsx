@@ -1,8 +1,9 @@
 "use client";
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { usePathname } from "next/navigation";
 import { flushSync } from "react-dom";
-import { TRAVEL_EVENT, setDesign, useDesign } from "@/components/design/useDesign";
-import { GO_EVENT, type DesignId } from "@/lib/design";
+import { TRAVEL_EVENT, applyDesign } from "@/components/design/useDesign";
+import { GO_EVENT, designForPath, worldPaths, worldTitles, type DesignId } from "@/lib/design";
 import type { WorldData } from "./data";
 import { Atlas } from "./Atlas";
 import { Compass, LensRing, warm } from "./Compass";
@@ -25,11 +26,12 @@ export const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").
 export const menuOpen = () => document.querySelector(".menu-is-open, dialog[open]") !== null;
 
 /**
- * The home page is one world seen by two cameras: Atlas (from above) and Kadraj (close up).
- * Only one is mounted; the compass takes the visitor to the same place in the other.
+ * One world seen by two cameras: Atlas (from above, /atlas) and Kadraj (close up, /kadraj).
+ * The address says which one is mounted; the compass takes the visitor to the same place in the other.
  */
 export function Worlds({ data }: { data: WorldData }) {
-  const design = useDesign();
+  const path = usePathname();
+  const [design, show] = useState<DesignId>(() => designForPath(path) ?? "architecture");
   const [state, setState] = useState({ stop: "start", visit: 0, settled: false });
   const [current, setCurrent] = useState("start");
   const place = useRef("start");
@@ -53,11 +55,19 @@ export function Worlds({ data }: { data: WorldData }) {
     const root = document.documentElement;
     const swap = () => {
       const stop = place.current;
-      setDesign(to);
+      applyDesign(to);
+      show(to);
       setState((s) => ({ stop, visit: s.visit + 1, settled: true }));
+    };
+    /** The new address, once the picture is there. The browser's back button leads to the other camera again. */
+    const arrive = () => {
+      const { hash } = window.location;
+      window.history.pushState(null, "", `/${data.locale}${worldPaths[to]}${hash}`);
+      document.title = worldTitles[to];
     };
     if (!document.startViewTransition || calm()) {
       flushSync(swap);
+      arrive();
       busy.current = false;
       return;
     }
@@ -68,7 +78,7 @@ export function Worlds({ data }: { data: WorldData }) {
       let clear = () => {};
       let island = to === "obsidian" ? handle.current?.quad?.() ?? null : null;
       root.dataset.travel = to;
-      const transition = document.startViewTransition!(() => flushSync(swap));
+      const transition = document.startViewTransition!(() => { flushSync(swap); arrive(); });
       transition.ready
         .then(() => {
           if (to === "architecture") island = handle.current?.quad?.() ?? null;
@@ -83,6 +93,19 @@ export function Worlds({ data }: { data: WorldData }) {
     });
   }, [data]);
 
+  // Back and forward buttons between the two addresses.
+  useLayoutEffect(() => {
+    const wanted = designForPath(path);
+    if (!wanted || wanted === design) return;
+    const stop = decodeURIComponent(window.location.hash.slice(1)) || "start";
+    place.current = stop;
+    setCurrent(stop);
+    show(wanted);
+    setState((s) => ({ stop, visit: s.visit + 1, settled: true }));
+    // Only a new address counts: the lens move changes the design first and the address after it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [path]);
+
   useEffect(() => {
     const known = (stop: string) => data.places.some((p) => p.id === stop);
     const stop = decodeURIComponent(window.location.hash.slice(1));
@@ -93,24 +116,16 @@ export function Worlds({ data }: { data: WorldData }) {
       setState({ stop, visit: 1, settled: false });
     }
     const go = (id: string) => { if (known(id)) handle.current?.go(id); };
-    // The logo leads to the page we are on: go back to the opening instead.
-    const home = (e: MouseEvent) => {
-      if (e.ctrlKey || e.metaKey || e.shiftKey || !(e.target as Element).closest?.(".home-brand")) return;
-      e.preventDefault();
-      go("start");
-    };
     const hash = () => {
       const id = decodeURIComponent(window.location.hash.slice(1)) || "start";
       if (id !== place.current) go(id);
     };
     const asked = (e: Event) => { e.preventDefault(); go((e as CustomEvent<string>).detail); };
     const other = (e: Event) => { e.preventDefault(); travel((e as CustomEvent<DesignId>).detail); };
-    document.addEventListener("click", home, true);
     window.addEventListener("hashchange", hash);
     window.addEventListener(GO_EVENT, asked);
     window.addEventListener(TRAVEL_EVENT, other);
     return () => {
-      document.removeEventListener("click", home, true);
       window.removeEventListener("hashchange", hash);
       window.removeEventListener(GO_EVENT, asked);
       window.removeEventListener(TRAVEL_EVENT, other);

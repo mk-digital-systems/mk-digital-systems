@@ -63,6 +63,7 @@ const tr: ProjectCopyBook = {
   namehub: { industry: "İSİM KEŞİF PLATFORMU", summary: "İsim anlamları ve farklı kullanım alanları için isim keşfi sunan kapsamlı web platformu.", alt: "Namehub ana sayfası" },
   "mavi-kadraj-arsiv": { industry: "FOTOĞRAF PLATFORMU", summary: "Doğa ve gezi fotoğraflarını konu ve kategori odaklı sunan görsel içerik platformu.", alt: "Mavi Kadraj fotoğraf platformunun ana sayfası" },
   "kadraj-rotam": { industry: "FOTOĞRAF ROTALARI", summary: "Fotoğraf rotaları, saha notları ve keşif rehberleri sunan web platformu.", alt: "Kadraj Rotam ana sayfası" },
+  anlati: { industry: "MARKA HİKÂYESİ", summary: "Marka hikâyesi ve web sitesi metinleri hazırlayan kendi hizmetimizin sitesi.", alt: "Anlatı sitesinin açılış ekranı" },
 };
 
 const translations: Record<Exclude<Locale, "tr">, Record<ProjectId, ProjectCopy>> = {
@@ -77,6 +78,7 @@ const translations: Record<Exclude<Locale, "tr">, Record<ProjectId, ProjectCopy>
     namehub: { industry: "NAME DISCOVERY", summary: "A broad web platform for name meanings and discovery across different uses.", alt: "Namehub home page" },
     "mavi-kadraj-arsiv": { industry: "PHOTOGRAPHY PLATFORM", summary: "A visual platform presenting nature and travel photography by topic and category.", alt: "Home page of the Mavi Kadraj photography platform" },
     "kadraj-rotam": { industry: "PHOTO ROUTES", summary: "A web platform for photography routes, field notes and discovery guides.", alt: "Kadraj Rotam home page" },
+    anlati: { industry: "BRAND STORIES", summary: "The site of our own service for brand stories and website copy.", alt: "Opening screen of the Anlatı site" },
   },
 };
 

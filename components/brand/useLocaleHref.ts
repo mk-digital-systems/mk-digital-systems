@@ -1,6 +1,6 @@
 "use client";
 import type { ComponentProps } from "react";
-import { useSelectedLayoutSegments } from "next/navigation";
+import { usePathname, useSelectedLayoutSegments } from "next/navigation";
 import type { Link } from "@/config/navigation";
 import { pathnames, type Locale } from "@/config/i18n";
 
@@ -14,7 +14,10 @@ const slugRoutes = ["work", "demos"] as const;
  * Turkish slug, which matches the catch-all routes /[area] and /[area]/[topic].
  */
 export function useInternalPath() {
-  return `/${useSelectedLayoutSegments().join("/")}`;
+  const segments = useSelectedLayoutSegments();
+  // The lens move changes the address inside one layout, where the segments stay behind. Same address in both languages.
+  const world = usePathname().match(/^\/[a-z]{2}(\/(?:atlas|kadraj))$/)?.[1];
+  return world ?? `/${segments.filter((s) => !s.startsWith("(")).join("/")}`;
 }
 
 /** The current page as a Link href for switching to `target`. */

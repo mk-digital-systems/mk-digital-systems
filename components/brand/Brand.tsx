@@ -1,5 +1,7 @@
 import Image from "next/image";
-export function Brand() {
+import { Arrow } from "./Arrow";
+/** The logo. In Atlas and Kadraj it is the way back to the site and says so. */
+export function Brand({ back }: { back?: string }) {
   return (
     <span className="brand">
       <span className="brand-mark">
@@ -11,9 +13,16 @@ export function Brand() {
           priority
         />
       </span>
-      <span className="brand-wordmark">
-        MK DIGITAL<span>SYSTEMS</span>
-      </span>
+      {back ? (
+        <span className="brand-back">
+          <Arrow />
+          {back}
+        </span>
+      ) : (
+        <span className="brand-wordmark">
+          MK DIGITAL<span>SYSTEMS</span>
+        </span>
+      )}
     </span>
   );
 }

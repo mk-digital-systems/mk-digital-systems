@@ -9,6 +9,8 @@ import type { BriefType } from "./brief";
 export type SiteContent = {
   nav: {
     home: string;
+    /** In Atlas and Kadraj the logo leads back to the site. */
+    back: string;
     solutions: string;
     work: string;
     contact: string;

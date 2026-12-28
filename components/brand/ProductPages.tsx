@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Link } from "@/config/navigation";
 import type { Product, SeoTopic } from "@/content/products";
-import { GOOGLE_PLAY_DEVELOPER_URL, products } from "@/content/products";
+import { GOOGLE_PLAY_DEVELOPER_URL, listedProducts } from "@/content/products";
 import { portfolioCopy } from "@/content/portfolio-copy";
 import { productScenes } from "@/content/home-visuals";
 import { SceneVisual, nameLength } from "@/components/design/SceneVisual";
@@ -250,7 +250,7 @@ export function ProductPortfolioIntro() {
         <p className="section-description">{portfolioCopy.description}</p>
       </div>
       <div className="portfolio-product-list">
-        {products.map((product, index) => (
+        {listedProducts.map((product, index) => (
           <Link key={product.id} href={{ pathname: "/[area]", params: { area: product.id } }} className={index === 0 ? "is-flagship" : ""}>
             <div><p className="eyebrow">{product.category}</p><h3>{product.name}</h3><p>{product.summary}</p></div>
             <Arrow />
