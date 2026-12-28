@@ -15,9 +15,19 @@ export function watchSound(tell: () => void) {
 }
 
 let bytes: Promise<ArrayBuffer | null> | null = null;
-/** Fetched when the visitor reaches for the invitation, never with the page. */
+let player: { context: AudioContext; ready: Promise<AudioBuffer | null> } | null = null;
+/**
+ * Made ready when the visitor reaches for the invitation, never with the page: setting up sound stops the
+ * page for a tenth of a second, too long at the click. It stays silent until the click.
+ */
 export function loadSound() {
-  if (soundOn()) bytes ??= fetch(FILE).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+  if (!soundOn() || player) return;
+  bytes ??= fetch(FILE).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+  try {
+    const context = new AudioContext();
+    // Decoding empties the buffer it is given; the next visit needs it again.
+    player = { context, ready: bytes.then((data) => { if (!data) bytes = null; return data && context.decodeAudioData(data.slice(0)); }).catch(() => null) };
+  } catch { /* no sound on this device */ }
 }
 
 /** Where the two clicks lie in the file, in seconds, and how much louder each is played. The file peaks at 0.46 and 0.30. */
@@ -30,12 +40,11 @@ const CLICKS = { close: { from: 0, long: 0.28, gain: 2 }, open: { from: 0.3, lon
  */
 export function shutterSound() {
   if (!soundOn()) return () => {};
-  let context: AudioContext;
-  try { context = new AudioContext(); } catch { return () => {}; }
-  void context.resume().catch(() => {});
   loadSound();
-  // Decoding empties the buffer it is given; the next visit needs it again.
-  const ready = bytes!.then((data) => { if (!data) bytes = null; return data && context.decodeAudioData(data.slice(0)); }).catch(() => null);
+  if (!player) return () => {};
+  const { context, ready } = player;
+  player = null;
+  void context.resume().catch(() => {});
   return (which: keyof typeof CLICKS, after = 0) => {
     const due = performance.now() + after;
     void ready.then((sound) => {

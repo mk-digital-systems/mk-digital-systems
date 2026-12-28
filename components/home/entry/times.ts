@@ -1,8 +1,13 @@
-/** The way into Atlas, in seconds from the click: dark, the globe turns, it opens flat, it lies down as the sea. */
-export const GLOBE = { dark: 0.35, turn: 1.6, flat: 2.5, end: 3.2 };
 /**
- * The shutter of Kadraj, in milliseconds; `again` is for a visitor who comes back. `sound` is
- * when the first click is heard: while the blades run together, not when they stand still. The second
- * click comes with the opening.
+ * The way into Atlas, in seconds: the page goes dark, the globe turns, its dots rise and gather where the
+ * islands lie (`gather` is the flight of one dot, `spread` the time between the first and the last to leave),
+ * the islands grow out of them, and the night fades from the sea. `again` is how much faster the same film
+ * runs for a visitor who comes back.
  */
-export const SHUTTER = { close: 550, sound: 170, hold: 120, open: 750, again: { close: 280, sound: 80, hold: 0, open: 380 } };
+export const GLOBE = { dark: 0.35, turn: 1.3, gather: 1.3, spread: 0.7, grow: 0.5, fade: 0.5, again: 1.8 };
+/**
+ * The shutter of Kadraj, in milliseconds: it snaps shut and springs open. `again` is for a visitor who
+ * comes back. `sound` is when the first click is heard: while the blades run together, not when they stand
+ * still. The second click comes with the opening.
+ */
+export const SHUTTER = { close: 260, sound: 60, hold: 40, open: 420, again: { close: 200, sound: 30, hold: 20, open: 340 } };

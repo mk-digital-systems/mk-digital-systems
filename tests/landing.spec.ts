@@ -28,7 +28,7 @@ for (const locale of ["tr", "en"] as const)
     await page.waitForLoadState("load");
     await awake(page);
     expect(files.length).toBeGreaterThan(5);
-    expect(files.filter((f) => f.includes("at-island") || f.includes("kd-reel"))).toHaveLength(0);
+    expect(files.filter((f) => f.includes("at-plate") || f.includes("kd-reel"))).toHaveLength(0);
     expect(errors).toEqual([]);
   });
 
@@ -77,7 +77,7 @@ for (const [name, phone] of [["desktop", false], ["phone", true]] as const)
   test.describe(`the ways in, ${name}`, () => {
     test.use(phone ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 900 } });
     const press = async (page: Page, to: string) => { const link = page.locator(`.hm-invite a[href="/tr/${to}"]`); await (phone ? link.tap() : link.click()); };
-    test("the globe opens into Atlas once, then it is short", async ({ page }) => {
+    test("the globe opens into Atlas, and again, faster, for a visitor who comes back", async ({ page }) => {
       const errors: string[] = [];
       page.on("pageerror", (e) => errors.push(e.message));
       await page.goto("/tr");
@@ -87,12 +87,17 @@ for (const [name, phone] of [["desktop", false], ["phone", true]] as const)
       await expect(page).toHaveURL(/\/tr\/atlas$/);
       await expect(covers(page)).toHaveCount(0, { timeout: 5000 });
       await expect(page.locator(".at")).toHaveAttribute("data-stop", "start");
+      // The islands stand where the dots left them: they do not come up a second time.
+      const place = () => page.locator('.at-island[data-island="mk-ops"]').evaluate((i) => { const box = i.getBoundingClientRect(); return [box.x, box.y, box.width].map(Math.round); });
+      const landed = await place();
       await expect(page.locator("html")).not.toHaveAttribute("data-entry", /.+/);
+      await page.waitForTimeout(150);
+      expect(await place()).toEqual(landed);
       await page.locator(".home-brand").click();
       await expect(page.locator(".hm")).toBeVisible();
       await press(page, "atlas");
       await expect(covers(page)).toHaveCount(1);
-      await expect(covers(page).locator("canvas")).toHaveCount(0);
+      await expect(covers(page).locator("canvas")).toHaveCount(1);
       await expect(page.locator(".at")).toBeVisible();
       await expect(covers(page)).toHaveCount(0, { timeout: 4000 });
       expect(errors).toEqual([]);
@@ -102,7 +107,7 @@ for (const [name, phone] of [["desktop", false], ["phone", true]] as const)
       await awake(page);
       await press(page, "atlas");
       await page.waitForTimeout(350);
-      // Timed inside the page: the whole way takes more than three seconds.
+      // Timed inside the page: the whole way takes more than four seconds. What is left is the page's own first drawing.
       await page.evaluate(() => {
         const w = window as unknown as { left: number };
         addEventListener("pointerdown", () => {
@@ -113,7 +118,7 @@ for (const [name, phone] of [["desktop", false], ["phone", true]] as const)
       });
       await (phone ? page.touchscreen.tap(200, 300) : page.mouse.click(700, 300));
       await expect(covers(page)).toHaveCount(0);
-      expect(await page.evaluate(() => (window as unknown as { left: number }).left)).toBeLessThan(1500);
+      expect(await page.evaluate(() => (window as unknown as { left: number }).left)).toBeLessThan(2500);
       await expect(page.locator(".at")).toHaveAttribute("data-stop", "start");
     });
     test("the shutter opens into Kadraj; less movement gets a fade; the address alone gets nothing", async ({ page }) => {
@@ -168,11 +173,11 @@ test.describe("the shutter sound", () => {
     await expect(page).toHaveURL(/\/tr\/kadraj$/);
     await expect(covers(page)).toHaveCount(0, { timeout: 5000 });
     const times = await heard(page);
-    // One click while the blades close (0 to 550 ms), one when they open.
+    // One click while the blades close (0 to 260 ms), one when they open.
     expect(times).toHaveLength(2);
-    expect(times[0]).toBeGreaterThan(120);
-    expect(times[0]).toBeLessThan(450);
-    expect(times[1]).toBeGreaterThan(650);
+    expect(times[0]).toBeGreaterThan(20);
+    expect(times[0]).toBeLessThan(260);
+    expect(times[1]).toBeGreaterThan(290);
     await page.goto("/tr");
     await awake(page);
     await button.click();

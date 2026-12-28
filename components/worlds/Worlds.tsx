@@ -3,6 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObje
 import { usePathname } from "next/navigation";
 import { flushSync } from "react-dom";
 import { TRAVEL_EVENT, applyDesign } from "@/components/design/useDesign";
+import { waitForShutter } from "@/components/home/entry/gate";
 import { GO_EVENT, designForPath, worldPaths, worldTitles, type DesignId } from "@/lib/design";
 import type { WorldData } from "./data";
 import { Atlas } from "./Atlas";
@@ -30,6 +31,7 @@ export const menuOpen = () => document.querySelector(".menu-is-open, dialog[open
  * The address says which one is mounted; the compass takes the visitor to the same place in the other.
  */
 export function Worlds({ data }: { data: WorldData }) {
+  waitForShutter();
   const path = usePathname();
   const [design, show] = useState<DesignId>(() => designForPath(path) ?? "architecture");
   const [state, setState] = useState({ stop: "start", visit: 0, settled: false });

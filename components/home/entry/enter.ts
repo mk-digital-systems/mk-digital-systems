@@ -1,4 +1,6 @@
 import type { DesignId } from "@/lib/design";
+import type { Island, View } from "./globe.worker";
+import { holdPage } from "./gate";
 import { shutterSound } from "./sound";
 import { GLOBE, SHUTTER } from "./times";
 
@@ -18,6 +20,12 @@ const filmReady = () => { const img = film()?.querySelector<HTMLImageElement>(".
 const filmThere = () => !!film();
 const map = () => document.querySelector<HTMLElement>(".at-world");
 const mapReady = () => !!map()?.style.transform;
+
+/** Resolves when the browser is done with the first drawing of a new page: a few frames in a row come on time. */
+async function settled(ms: number, enough: () => boolean) {
+  let last = performance.now(), calm = 0;
+  await until(() => { const now = performance.now(); calm = now - last < 40 ? calm + 1 : 0; last = now; return calm > 5 || enough(); }, ms);
+}
 
 /** A cover over the whole page that outlives the change of page: it belongs to no component. */
 function cover(background: string) {
@@ -40,17 +48,37 @@ async function short(go: Navigate, here: () => boolean, ready: () => boolean) {
   node.remove();
 }
 
-/** Behind the open shutter while a slow connection still brings the page: the night of the film and a thin ring. */
+/**
+ * What the shutter opens onto: the photograph of the first scene of Kadraj, already here with the home page,
+ * lying exactly as it lies there (.kd-photo and .kd-horizon in kadraj.css). So the blades never wait for the page.
+ * It is there from the click, too faint to see: painted already when the blades meet.
+ */
+function photograph(node: HTMLElement) {
+  const scene = document.createElement("div");
+  scene.style.cssText = "position:absolute;inset:0;overflow:hidden;background:#050d17;opacity:.005;will-change:opacity";
+  const home = document.querySelector<HTMLImageElement>(".hm-hero > img");
+  if (home?.complete && home.naturalWidth) {
+    const img = document.createElement("img");
+    img.alt = "";
+    img.src = home.currentSrc;
+    img.style.cssText = "position:absolute;left:-4%;top:-4%;width:108%;height:108%;max-width:none;object-fit:cover;object-position:50% 62%;transform:scale(1.02);transform-origin:50% 62%";
+    const horizon = document.createElement("div");
+    horizon.style.cssText = "position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,14,30,.62) 0,rgba(5,16,34,.1) 46%,rgba(3,9,18,.82) 100%)";
+    scene.append(img, horizon);
+  }
+  node.prepend(scene);
+  return scene;
+}
+/** On the photograph while a slow connection still brings the page: a thin ring. */
 function loading(node: HTMLElement) {
   const sign = document.createElement("div");
   sign.dataset.loading = "";
-  sign.style.cssText = "position:absolute;inset:0;display:grid;place-items:center;background:#050d17";
+  sign.style.cssText = "position:absolute;inset:0;display:grid;place-items:center";
   const ring = document.createElement("div");
   ring.style.cssText = "width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,179,92,.22);border-top-color:#ffb35c";
   ring.animate({ transform: ["rotate(0deg)", "rotate(360deg)"] }, { duration: 1100, iterations: Infinity });
   sign.append(ring);
-  node.prepend(sign);
-  return sign;
+  node.append(sign);
 }
 
 /** Eight blades of a lens shutter. Each is a wedge whose tip runs along a corner of the opening. */
@@ -67,26 +95,37 @@ async function shutter(go: Navigate, quick: boolean) {
   });
   const move = (close: boolean, duration: number) => Promise.all(blades.map((blade, k) => {
     const wide = place(k, reach, -38), shut = place(k, 0, 0);
-    return blade.animate({ transform: close ? [wide, shut] : [shut, wide] }, { duration, easing: close ? "cubic-bezier(.5,0,.3,1)" : "cubic-bezier(.6,0,.4,1)", fill: "both" }).finished;
+    return blade.animate({ transform: close ? [wide, shut] : [shut, wide] }, { duration, easing: close ? "cubic-bezier(.5,0,.9,.7)" : "cubic-bezier(.2,.4,.4,1)", fill: "both" }).finished;
   }));
+  const scene = photograph(node);
   const time = quick ? SHUTTER.again : SHUTTER;
   const click = shutterSound();
   click("close", time.sound);
-  await move(true, time.close);
-  go();
-  const held = wait(time.hold);
-  // After a second the shutter opens in any case: on the page, or on a quiet sign that it is on its way.
-  const there = (await until(filmReady, 1000)) || filmThere();
-  await held;
-  const sign = there ? null : loading(node);
-  // The blades start slowly: the click falls where they are seen to move.
-  click("open", time.open * 0.12);
-  await move(false, time.open);
-  if (sign) {
+  const closed = move(true, time.close);
+  // The page is made ready while the blades move and takes its place behind the photograph when they are
+  // all but away: setting it up earlier would make them stutter.
+  let release = () => {};
+  holdPage(new Promise<void>((done) => { release = done; }));
+  try {
+    // First let the blades start: they then run beside the page's work.
+    await pause();
+    await pause();
+    go();
+    await closed;
+    scene.style.opacity = "1";
+    await wait(time.hold);
+    click("open");
+    const open = move(false, time.open);
+    await wait(time.open * 0.6);
+    release();
+    await open;
+  } finally { release(); }
+  if (!(await until(filmThere, 700))) {
+    loading(node);
     await until(filmThere, 15000);
-    await until(filmReady, 1000);
-    await fade(node, 1, 0, 250);
   }
+  await until(filmReady, 1000);
+  await fade(node, 1, 0, 220);
   node.remove();
 }
 
@@ -97,24 +136,34 @@ export function wakeGlobe() {
   try { worker = new Worker(new URL("./globe.worker.ts", import.meta.url), { type: "module" }); } catch { worker = null; }
 }
 
-async function globe(go: Navigate) {
+/** The islands of the map as they lie there, for the drawing thread. */
+function islandsOfMap(): Island[] {
+  const rgb = (node: Element | null) => (node ? getComputedStyle(node).backgroundColor.match(/[\d.]+/g)! : [0, 0, 0]).slice(0, 3).map(Number) as Island["top"];
+  return [...document.querySelectorAll<HTMLElement>(".at-island")].filter((i) => i.offsetWidth).map((i) => {
+    const right = i.querySelector<HTMLElement>(".at-wall.is-right");
+    return { x: i.offsetLeft, y: i.offsetTop, w: i.offsetWidth, h: i.offsetHeight, d: parseFloat(i.style.getPropertyValue("--d")), top: rgb(i.querySelector(".at-top")), side: rgb(i.querySelector(".at-wall.is-front")), right: !!right?.offsetWidth };
+  });
+}
+
+async function globe(go: Navigate, pace: number) {
   wakeGlobe();
   const node = cover("radial-gradient(circle at 50% 50%,#142a55 0,#0a1630 62%)");
-  const dark = fade(node, 0, 1, GLOBE.dark * 1000);
+  const dark = fade(node, 0, 1, (GLOBE.dark * 1000) / pace);
   const thread = worker;
   worker = null;
   const w = window.innerWidth, h = window.innerHeight, phone = w < 900;
-  let drawn = false;
+  let drawn = false, done = false;
   if (thread) {
     const canvas = document.createElement("canvas");
     const dpr = Math.min(window.devicePixelRatio, phone ? 2 : 1.5);
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
-    canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%";
+    // In pixels: a scroll bar that goes with the old page must not stretch the picture.
+    canvas.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px`;
     node.append(canvas);
-    thread.onmessage = () => { drawn = true; };
+    thread.onmessage = ({ data }) => { if (data === "done") done = true; else drawn = true; };
     const offscreen = canvas.transferControlToOffscreen();
-    thread.postMessage({ canvas: offscreen, w, h, dpr, sparse: phone }, [offscreen]);
+    thread.postMessage({ setup: { canvas: offscreen, w, h, dpr, pace, sparse: phone } }, [offscreen]);
   }
   let skip = false;
   const leave = () => { skip = true; };
@@ -122,18 +171,38 @@ async function globe(go: Navigate) {
   window.addEventListener("keydown", leave);
   await dark;
   go();
-  // The islands come up when the dots go down (atlas.css).
+  // The islands wait under the sea (atlas.css).
   document.documentElement.dataset.entry = "globe";
-  if (!drawn && !(await until(() => drawn, 250))) skip = true;
-  if (!skip) {
-    thread!.postMessage("go");
-    const start = performance.now();
-    await until(() => skip || performance.now() - start > (GLOBE.flat - GLOBE.dark) * 1000, GLOBE.end * 1000);
+  // On a busy computer the first drawing takes a moment; the page is loading meanwhile.
+  if (!drawn && !(await until(() => drawn || skip, 900))) skip = true;
+  if (!skip) thread!.postMessage({ go: true });
+  // The globe turns until the map is there.
+  await until(() => skip || mapReady(), 8000);
+  let seen = "";
+  /** Tells the drawing thread where the camera stands; it follows the mouse a little. */
+  const look = () => {
+    const world = map(), stage = world?.parentElement;
+    if (!world || !stage || world.style.transform === seen) return;
+    seen = world.style.transform;
+    const box = stage.getBoundingClientRect();
+    const view: View = { matrix: [...new DOMMatrix(getComputedStyle(world).transform).toFloat64Array()], cx: box.left + box.width / 2 - w / 2, cy: box.top + box.height / 2 - h / 2 };
+    thread?.postMessage({ view });
+  };
+  if (!skip && mapReady()) {
+    // The islands stand already behind the cover, and the browser draws them while the globe still turns.
+    document.querySelectorAll(".at-island").forEach((i) => i.getAnimations().forEach((a) => a.finish()));
+    await settled(1500, () => skip);
+    look();
+    thread!.postMessage({ islands: islandsOfMap() });
+    await until(() => { look(); return skip || done; }, 6000);
   }
   await until(() => !!map(), 6000);
   await until(mapReady, 1000);
   document.documentElement.dataset.entry = "rise";
-  await fade(node, 1, 0, skip ? 250 : (GLOBE.end - GLOBE.flat) * 1000);
+  const gone = fade(node, 1, 0, done ? (GLOBE.fade * 1000) / pace : 250);
+  let fading = true;
+  void gone.then(() => { fading = false; });
+  await until(() => { look(); return !fading; }, 2000);
   window.removeEventListener("keydown", leave);
   thread?.terminate();
   node.remove();
@@ -143,8 +212,9 @@ async function globe(go: Navigate) {
 
 let busy = false;
 /**
- * The way into Atlas (a globe that opens into the map) and Kadraj (a shutter). A visitor who comes
- * straight to the address sees neither. Coming back, less movement and weak devices: short.
+ * The way into Atlas (a globe whose dots become the map) and Kadraj (a shutter). A visitor who comes
+ * straight to the address sees neither. Coming back: the same, faster. Less movement: a fade; weak
+ * devices: a fade for Atlas, the faster shutter for Kadraj.
  */
 export async function enterWorld(to: DesignId, go: Navigate) {
   if (busy) return;
@@ -156,7 +226,7 @@ export async function enterWorld(to: DesignId, go: Navigate) {
   try { seen = sessionStorage.getItem(seenKey(to)) !== null; sessionStorage.setItem(seenKey(to), "1"); } catch { /* storage off: always the first time */ }
   try {
     if (to === "obsidian") await (calm ? short(go, filmThere, filmReady) : shutter(go, seen || weak));
-    else await (calm || seen || weak ? short(go, () => !!map(), mapReady) : globe(go));
+    else await (calm || weak ? short(go, () => !!map(), mapReady) : globe(go, seen ? GLOBE.again : 1));
   } finally {
     document.querySelectorAll("[data-entry]:not(html)").forEach((n) => n.remove());
     delete document.documentElement.dataset.entry;
