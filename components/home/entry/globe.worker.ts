@@ -1,10 +1,11 @@
 import { LAND } from "./land";
+import { GLOBE } from "./times";
 
 /**
  * Draws the dotted world that opens Atlas, away from the page's own thread: setting up the map
- * must not make it stutter. Times are seconds since "go"; the page darkens before 0.25.
+ * must not make it stutter. Its clock starts at "go", when the page is dark.
  */
-const TURN = 0.25, OPEN = 0.9, FLAT = 1.5, END = 2;
+const { dark: TURN, turn: OPEN, flat: FLAT, end: END } = GLOBE;
 /** The globe faces Türkiye when it opens. */
 const FACE = 35;
 type Setup = { canvas: OffscreenCanvas; w: number; h: number; dpr: number; sparse: boolean };
@@ -32,7 +33,7 @@ function draw(t: number) {
   const { w, h, dpr, sparse } = setup;
   ink.setTransform(dpr, 0, 0, dpr, (w * dpr) / 2, (h * dpr) / 2);
   ink.clearRect(-w / 2, -h / 2, w, h);
-  const open = ease(OPEN, FLAT, t), lie = ease(1.25, END, t);
+  const open = ease(OPEN, FLAT, t), lie = ease(FLAT - 0.35, END, t);
   // Grows, then spreads until the map is wider than the screen.
   const ball = Math.min(w, h) * 0.36 * (0.55 + 0.45 * (1 - Math.pow(1 - Math.min(1, t / OPEN), 3)));
   const flat = Math.max((w * 1.12) / (2 * Math.PI), (h * 0.62) / Math.PI);

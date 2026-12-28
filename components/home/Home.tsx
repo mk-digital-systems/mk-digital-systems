@@ -12,6 +12,7 @@ import { getSolutionsCopy, solutionRoutes, type SolutionId } from "@/content/sol
 import { contactConfig } from "@/lib/contact-config";
 import { HomeAddress } from "./HomeAddress";
 import { EntryLink } from "./entry/EntryLink";
+import { SoundSwitch } from "./entry/SoundSwitch";
 import { WhatWeDo, type Service } from "./WhatWeDo";
 
 type Href = ComponentProps<typeof Link>["href"];
@@ -83,6 +84,7 @@ export function Home({ locale }: { locale: Locale }) {
             </div>
             <div className="hm-invite">
               <p>{t.hero.invite}</p>
+              <SoundSwitch label={t.hero.sound} />
               <div>
                 {/* Without prefetch: nothing of Atlas and Kadraj is loaded before the visitor asks for it. */}
                 <EntryLink to="architecture" locale={locale}><Image src="/home/atlas.webp" alt="" fill sizes="210px" /><span>{t.hero.atlas}</span></EntryLink>

@@ -24,8 +24,8 @@ html[data-design] .at h1.at-title { left: -1190px; top: 830px; transform-style: 
 }
 /* Behind the globe the islands wait under the sea, then come up as its dots go (components/home/entry) */
 html[data-entry="globe"] .at.is-intro :is(.at-island, h1.at-title) { animation-play-state: paused !important; }
-html[data-entry="rise"] .at.is-intro .at-island { animation-duration: .55s; animation-delay: calc(var(--wait) * .3); }
-html[data-entry="rise"] .at.is-intro h1.at-title { animation-duration: .6s !important; animation-delay: .1s !important; }
+html[data-entry="rise"] .at.is-intro .at-island { animation-duration: .8s; animation-delay: calc(var(--wait) * .4); }
+html[data-entry="rise"] .at.is-intro h1.at-title { animation-duration: .9s !important; animation-delay: .1s !important; }
 @property --deep { syntax: "<length>"; inherits: true; initial-value: 11px; }
 @keyframes at-rise { from { --deep: 0px; } }
 @keyframes at-surface { from { transform: translateZ(-420px); } }

@@ -1,4 +1,6 @@
 import type { DesignId } from "@/lib/design";
+import { shutterSound } from "./sound";
+import { GLOBE, SHUTTER } from "./times";
 
 type Navigate = () => void;
 const seenKey = (to: DesignId) => `mk-entered-${to}`;
@@ -30,12 +32,25 @@ const fade = (node: HTMLElement, from: number, to: number, duration: number) => 
 
 async function short(go: Navigate, here: () => boolean, ready: () => boolean) {
   const node = cover("#0a1630");
-  await fade(node, 0, 1, 130);
+  await fade(node, 0, 1, 200);
   go();
   await until(here, 6000);
   await until(ready, 700);
-  await fade(node, 1, 0, 170);
+  await fade(node, 1, 0, 300);
   node.remove();
+}
+
+/** Behind the open shutter while a slow connection still brings the page: the night of the film and a thin ring. */
+function loading(node: HTMLElement) {
+  const sign = document.createElement("div");
+  sign.dataset.loading = "";
+  sign.style.cssText = "position:absolute;inset:0;display:grid;place-items:center;background:#050d17";
+  const ring = document.createElement("div");
+  ring.style.cssText = "width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,179,92,.22);border-top-color:#ffb35c";
+  ring.animate({ transform: ["rotate(0deg)", "rotate(360deg)"] }, { duration: 1100, iterations: Infinity });
+  sign.append(ring);
+  node.prepend(sign);
+  return sign;
 }
 
 /** Eight blades of a lens shutter. Each is a wedge whose tip runs along a corner of the opening. */
@@ -54,12 +69,24 @@ async function shutter(go: Navigate, quick: boolean) {
     const wide = place(k, reach, -38), shut = place(k, 0, 0);
     return blade.animate({ transform: close ? [wide, shut] : [shut, wide] }, { duration, easing: close ? "cubic-bezier(.5,0,.3,1)" : "cubic-bezier(.6,0,.4,1)", fill: "both" }).finished;
   }));
-  await move(true, quick ? 130 : 300);
+  const time = quick ? SHUTTER.again : SHUTTER;
+  const click = shutterSound();
+  click("close", time.sound);
+  await move(true, time.close);
   go();
-  // The page itself must be there; its picture may still be on the way after a second.
-  await until(filmThere, 6000);
-  await until(filmReady, 1000);
-  await move(false, quick ? 170 : 400);
+  const held = wait(time.hold);
+  // After a second the shutter opens in any case: on the page, or on a quiet sign that it is on its way.
+  const there = (await until(filmReady, 1000)) || filmThere();
+  await held;
+  const sign = there ? null : loading(node);
+  // The blades start slowly: the click falls where they are seen to move.
+  click("open", time.open * 0.12);
+  await move(false, time.open);
+  if (sign) {
+    await until(filmThere, 15000);
+    await until(filmReady, 1000);
+    await fade(node, 1, 0, 250);
+  }
   node.remove();
 }
 
@@ -73,7 +100,7 @@ export function wakeGlobe() {
 async function globe(go: Navigate) {
   wakeGlobe();
   const node = cover("radial-gradient(circle at 50% 50%,#142a55 0,#0a1630 62%)");
-  const dark = fade(node, 0, 1, 250);
+  const dark = fade(node, 0, 1, GLOBE.dark * 1000);
   const thread = worker;
   worker = null;
   const w = window.innerWidth, h = window.innerHeight, phone = w < 900;
@@ -101,16 +128,17 @@ async function globe(go: Navigate) {
   if (!skip) {
     thread!.postMessage("go");
     const start = performance.now();
-    await until(() => skip || performance.now() - start > 1250, 1400);
+    await until(() => skip || performance.now() - start > (GLOBE.flat - GLOBE.dark) * 1000, GLOBE.end * 1000);
   }
   await until(() => !!map(), 6000);
   await until(mapReady, 1000);
   document.documentElement.dataset.entry = "rise";
-  await fade(node, 1, 0, skip ? 200 : 500);
+  await fade(node, 1, 0, skip ? 250 : (GLOBE.end - GLOBE.flat) * 1000);
   window.removeEventListener("keydown", leave);
   thread?.terminate();
   node.remove();
-  await wait(600);
+  // Until the last island is up (atlas.css, "rise").
+  await wait(1200);
 }
 
 let busy = false;

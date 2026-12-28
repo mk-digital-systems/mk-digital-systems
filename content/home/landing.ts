@@ -6,7 +6,7 @@ export type HomeWorkId = "mk-ops" | "aksamsefasi" | "mavi-kadraj" | "bebegimin-i
 type HomeWork = { name: string; text: string; link: string; alt: string };
 
 export type LandingCopy = {
-  hero: { title: [string, string]; description: string; works: string; invite: string; atlas: string; kadraj: string };
+  hero: { title: [string, string]; description: string; works: string; invite: string; atlas: string; kadraj: string; sound: string };
   what: { title: string; tabs: string; items: Record<SolutionId, string> };
   how: { title: string };
   rules: { title: string; text: string; items: { name: string; text: string }[] };
@@ -25,6 +25,7 @@ const books: Record<Locale, LandingCopy> = {
       invite: "Biz bir harita hayal ettik. Bir de kadraj.",
       atlas: "Haritada keşfet",
       kadraj: "Yakından bak",
+      sound: "Deklanşör sesi",
     },
     what: {
       title: "Ne yapıyoruz?",
@@ -66,6 +67,7 @@ const books: Record<Locale, LandingCopy> = {
       invite: "We imagined a map. And a frame.",
       atlas: "Explore the map",
       kadraj: "Look closer",
+      sound: "Shutter sound",
     },
     what: {
       title: "What we do",

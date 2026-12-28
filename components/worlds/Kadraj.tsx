@@ -20,9 +20,12 @@ const features: Record<FeatureId, { origin: string; mood: string; focus: Focus[]
 };
 const featureIds = Object.keys(features) as FeatureId[];
 
+/** Behind the list of all works: several of them, so that it is not taken for the scene of one. */
+const wall = ["mk-ops", "mk-resepsiyon", "bebegimin-ilk-yili", "mk-farm", "aura-gunluk", "mk-adisyon"];
+
 type Scene = { id: string; at: number; len: number };
 /** Lengths in screens of scrolling. Scenes overlap by one lens opening. */
-const lengths: [string, number][] = [["start", 1.1], ["mk-ops", 2.8], ["mk-adisyon", 2.8], ["mk-farm", 2.8], ["seckin", 1], ["calismalar", 1.2], ["cozumler", 2.2], ["surec", 1.8], ["fiyatlar", 2.4], ["kaynaklar", 1.6], ["kurucu", 0.9], ["sorular", 1], ["iletisim", 0.8]];
+const lengths: [string, number][] = [["start", 1.1], ["mk-ops", 2.8], ["mk-adisyon", 2.8], ["mk-farm", 2.8], ["mavi-kadraj", 1.1], ["seckin", 1], ["calismalar", 1.2], ["cozumler", 2.2], ["surec", 1.8], ["fiyatlar", 2.4], ["kaynaklar", 1.6], ["kurucu", 0.9], ["sorular", 1], ["iletisim", 0.8]];
 const OPEN = 0.75;
 const scenes: Scene[] = lengths.map(([id, len], i) => ({ id, len, at: lengths.slice(0, i).reduce((sum, [, l]) => sum + l + OPEN, 0) }));
 const indexOf = (id: string) => scenes.findIndex((s) => s.id === id);
@@ -59,7 +62,7 @@ function Words({ text }: { text: string }) {
 export const Kadraj = memo(function Kadraj({ data, start, onStop, handle }: WorldProps) {
   const { ui } = data;
   const byProduct = useMemo(() => new Map<string, WorldProduct>(data.products.map((p) => [p.id, p])), [data]);
-  const others = useMemo(() => data.products.filter((p) => !(p.id in features)), [data]);
+  const others = useMemo(() => data.products.filter((p) => indexOf(p.id) < 0), [data]);
   const [scene, setScene] = useState(() => Math.max(0, indexOf(others.some((p) => p.id === start) ? "seckin" : start)));
   const [beat, setBeat] = useState(0);
   const [pick, setPick] = useState(() => (others.some((p) => p.id === start) ? start : others[0].id));
@@ -186,6 +189,14 @@ export const Kadraj = memo(function Kadraj({ data, start, onStop, handle }: Worl
     };
   }, [items.length, others, start, goTo, middles]);
 
+  // Phones: the chosen product stands in the middle of its strip, also when the map or the address chose it.
+  useEffect(() => {
+    const strips = root.current!.querySelector<HTMLElement>(".kd-strips")!, button = strips.querySelector('[aria-pressed="true"]');
+    if (!button || strips.scrollWidth <= strips.clientWidth || !window.matchMedia(PHONE).matches) return;
+    const box = button.getBoundingClientRect();
+    strips.scrollBy({ left: box.left + box.width / 2 - strips.clientWidth / 2, behavior: calm() ? "instant" : "smooth" });
+  }, [pick]);
+
   const place = scenes[scene].id === "seckin" ? pick : scenes[scene].id;
   useEffect(() => onStop(place), [place, onStop]);
 
@@ -280,8 +291,8 @@ export const Kadraj = memo(function Kadraj({ data, start, onStop, handle }: Worl
     },
   }), [others, goTo]);
 
-  const names: Record<string, string> = { ...Object.fromEntries(data.places.map((p) => [p.id, p.name])), start: "MK Kadraj", seckin: ui.others };
-  const thumbs: Record<string, string | undefined> = { start: "/hero/mavi-kadraj-photo.webp", seckin: byProduct.get("aura-gunluk")?.still?.src, calismalar: byProduct.get("mavi-kadraj")?.still?.src, cozumler: byProduct.get("namehub")?.still?.src, kaynaklar: data.resources.items[0].image };
+  const names: Record<string, string> = { ...Object.fromEntries(data.places.map((p) => [p.id, p.name])), start: ui.opening, seckin: ui.others };
+  const thumbs: Record<string, string | undefined> = { start: "/hero/mavi-kadraj-photo.webp", "mavi-kadraj": "/home/mavi-kadraj.webp", seckin: byProduct.get("aura-gunluk")?.still?.src, calismalar: byProduct.get("mk-resepsiyon")?.still?.src, cozumler: byProduct.get("namehub")?.still?.src, kaynaklar: data.resources.items[0].image };
   const isOn = (id: string) => scenes[scene].id === id;
   /** Shared attributes of a scene. */
   const shot = (id: string, look: string) => ({
@@ -290,6 +301,7 @@ export const Kadraj = memo(function Kadraj({ data, start, onStop, handle }: Worl
     inert: !isOn(id),
   });
   const chosen = byProduct.get(pick)!;
+  const photo = byProduct.get("mavi-kadraj")!;
   const item = items[level];
 
   return (
@@ -355,6 +367,19 @@ export const Kadraj = memo(function Kadraj({ data, start, onStop, handle }: Worl
           );
         })}
 
+        <section {...shot("mavi-kadraj", "kd-solo")} aria-labelledby="kd-mavi-kadraj">
+          <div className="kd-photo"><Image src="/home/mavi-kadraj.webp" alt="" fill sizes="100vw" /></div>
+          <div className="kd-solo-text">
+            <h2 id="kd-mavi-kadraj">{photo.name}</h2>
+            <p className="kd-kind">{[photo.category, photo.status].filter(Boolean).join(" · ")}</p>
+            <p>{photo.summary}</p>
+            <div className="kd-actions">
+              {photo.link && <a className="kd-button" href={photo.link.url} target="_blank" rel="noopener noreferrer">{photo.link.label}<Arrow diagonal /></a>}
+              <Link className="kd-link" href={photo.href} prefetch={false}>{ui.details}<Arrow /></Link>
+            </div>
+          </div>
+        </section>
+
         <section {...shot("seckin", "kd-sheet")} aria-labelledby="kd-pick">
           <div className="kd-loupe">
             <div className="kd-loupe-glass" key={chosen.id}>
@@ -371,7 +396,7 @@ export const Kadraj = memo(function Kadraj({ data, start, onStop, handle }: Worl
             </div>
           </div>
           <div className="kd-strips">
-            {[0, 1, 2].map((row) => (
+            {[0, 1, 2].filter((row) => row * 3 < others.length).map((row) => (
               <div key={row} className="kd-strip" style={{ "--dir": row % 2 ? 1 : -1 } as CSSProperties}>
                 {others.slice(row * 3, row * 3 + 3).map((p) => (
                   <button key={p.id} type="button" aria-pressed={pick === p.id} onClick={() => setPick(p.id)} onPointerMove={(e) => { if (e.pointerType === "mouse" && (e.movementX || e.movementY)) setPick(p.id); }}>
@@ -385,7 +410,7 @@ export const Kadraj = memo(function Kadraj({ data, start, onStop, handle }: Worl
         </section>
 
         <section {...shot("calismalar", "kd-credits")} aria-labelledby="kd-works">
-          <div className="kd-photo"><Image src={byProduct.get("mavi-kadraj")!.still!.src} alt="" fill sizes="100vw" /></div>
+          <div className="kd-photo">{wall.map((id) => { const still = byProduct.get(id)?.still; return still && <span key={id}><Image src={still.src} alt="" fill sizes="34vw" /></span>; })}</div>
           <h2 id="kd-works">{data.works.title}</h2>
           <div className="kd-window"><div className="kd-roll" data-roll="y"><WorksText data={data} /></div></div>
         </section>
@@ -491,7 +516,7 @@ export const Kadraj = memo(function Kadraj({ data, start, onStop, handle }: Worl
           <svg viewBox="0 0 34 40"><path d="M7 1.500h20A5.500 5.500 0 0 1 32.500 7v14.200a6 6 0 0 1-1.800 4.300L19.200 37.200a3.100 3.100 0 0 1-4.400 0L3.300 25.500a6 6 0 0 1-1.800-4.300V7A5.500 5.500 0 0 1 7 1.500Z" fill="#ffb35c" /><path d="m12.500 11.500-4 4.500 4 4.500M21.500 11.500l4 4.500-4 4.500" fill="none" stroke="#1d0f00" strokeWidth="2.200" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </button>
         {scenes.map((s, i) => (
-          <button key={s.id} type="button" data-frame={s.id} aria-current={scene === i ? "true" : undefined} style={{ flexGrow: s.len + 1.6 }} onClick={() => goTo(settleAt(i))}>
+          <button key={s.id} type="button" data-frame={s.id} aria-current={scene === i ? "true" : undefined} style={{ flexGrow: Math.max(s.len + 1.6, Math.min(4.2, names[s.id].length * 0.38)) }} onClick={() => goTo(settleAt(i))}>
             {(thumbs[s.id] ?? byProduct.get(s.id)?.still?.src) && <Image src={(thumbs[s.id] ?? byProduct.get(s.id)?.still?.src)!} alt="" fill sizes="220px" />}
             <span>{names[s.id]}</span>
           </button>

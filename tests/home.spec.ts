@@ -107,13 +107,15 @@ test("Kadraj: the reel, scrolling and the price ring move the film", async ({ pa
   await open(page, "obsidian", "/tr");
   await page.waitForTimeout(400);
   const reel = page.locator(".kd-reel [data-frame]");
-  for (const [i, id] of ["start", "mk-ops", "mk-adisyon", "mk-farm", "seckin", "calismalar", "cozumler", "surec", "fiyatlar", "kaynaklar", "kurucu", "sorular", "iletisim"].entries()) {
+  for (const [i, id] of ["start", "mk-ops", "mk-adisyon", "mk-farm", "mavi-kadraj", "seckin", "calismalar", "cozumler", "surec", "fiyatlar", "kaynaklar", "kurucu", "sorular", "iletisim"].entries()) {
     await reel.nth(i).click();
     await expect(reel.nth(i)).toHaveAttribute("aria-current", "true");
     await expect(page.locator(".kd-shot").nth(i), id).toBeVisible();
     await expect(page.locator(".kd-shot").nth(i), id).not.toHaveAttribute("inert");
   }
-  await reel.nth(8).click();
+  await expect(reel.first()).toContainText("Açılış");
+  await expect(reel.nth(4)).toContainText("Mavi Kadraj");
+  await reel.nth(9).click();
   await expect(page.locator(".kd-amount")).toHaveText(data.pricing.items[0].price!);
   await page.getByRole("button", { name: "Sonraki" }).click();
   await expect(page.locator(".kd-amount")).toHaveText(data.pricing.items[1].price!);

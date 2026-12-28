@@ -290,7 +290,7 @@ test.describe("phone", () => {
     await expect(page.locator(".kd-head")).toBeHidden();
     const cdp = await page.context().newCDPSession(page);
     const touch = (type: string, x?: number) => cdp.send("Input.dispatchTouchEvent", { type: type as "touchStart", touchPoints: x ? [{ x, y: 800 }] : [] });
-    for (let i = 1; i < 13; i++) {
+    for (let i = 1; i < 14; i++) {
       await touch("touchStart", 340);
       for (let k = 1; k <= 8; k++) { await touch("touchMove", 340 - k * 11); await page.waitForTimeout(k === 4 && i % 3 === 0 ? 350 : 16); }
       await touch("touchEnd");
@@ -298,8 +298,8 @@ test.describe("phone", () => {
       await page.waitForTimeout(500);
       await expect(frames.nth(i)).toHaveAttribute("aria-current", "true");
     }
-    await frames.nth(11).tap();
-    await expect(frames.nth(11)).toHaveAttribute("aria-current", "true");
+    await frames.nth(12).tap();
+    await expect(frames.nth(12)).toHaveAttribute("aria-current", "true");
   });
 });
 
@@ -333,6 +333,32 @@ for (const [width, height] of [[1440, 900], [1366, 650], [900, 640], [390, 740],
       });
       expect(room.cut, locale).toBe(0);
       for (const side of ["above", "below", "right"] as const) expect(room[side], `${locale} ${side}`).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+for (const [width, height] of [[1920, 940], [1536, 730], [1366, 650], [1280, 600], [900, 640], [768, 1024], [390, 740], [360, 640], [360, 560]])
+  test(`Kadraj: the title never lies on the text below it at ${width}x${height}`, async ({ page }) => {
+    for (const locale of ["tr", "en"]) {
+      await page.goto("about:blank");
+      await open(page, `/${locale}/kadraj`, { width, height });
+      const room = await page.evaluate(() => {
+        const words = [...document.querySelectorAll(".kd-open .kd-word")].map((n) => { const range = document.createRange(); range.selectNodeContents(n); return { bottom: n.getBoundingClientRect().bottom, right: range.getBoundingClientRect().right }; });
+        return { below: document.querySelector(".kd-lead")!.getBoundingClientRect().top - Math.max(...words.map((r) => r.bottom)), right: innerWidth - Math.max(...words.map((r) => r.right)) };
+      });
+      expect(room.below, locale).toBeGreaterThanOrEqual(0);
+      expect(room.right, locale).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+for (const [width, height] of [[390, 844], [390, 740], [360, 640]])
+  test(`Kadraj: the film strip leaves the buttons of every product free at ${width}x${height}`, async ({ page }) => {
+    await open(page, "/tr/kadraj#aura-gunluk", { width, height });
+    for (const button of await page.locator(".kd-strip button").all()) {
+      await button.evaluate((n: HTMLElement) => n.click());
+      await expect(button).toHaveAttribute("aria-pressed", "true");
+      await expect(button).toBeInViewport({ ratio: 0.9 });
+      const room = await page.evaluate(() => document.querySelector(".kd-strips")!.getBoundingClientRect().top - Math.max(...[...document.querySelectorAll(".kd-loupe .kd-actions > *")].map((n) => n.getBoundingClientRect().bottom)));
+      expect(room, await page.locator("#kd-pick").innerText()).toBeGreaterThanOrEqual(0);
     }
   });
 

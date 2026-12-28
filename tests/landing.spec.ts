@@ -102,10 +102,18 @@ for (const [name, phone] of [["desktop", false], ["phone", true]] as const)
       await awake(page);
       await press(page, "atlas");
       await page.waitForTimeout(350);
-      const start = Date.now();
+      // Timed inside the page: the whole way takes more than three seconds.
+      await page.evaluate(() => {
+        const w = window as unknown as { left: number };
+        addEventListener("pointerdown", () => {
+          const start = performance.now();
+          const look = () => { if (document.querySelector("div[data-entry]")) requestAnimationFrame(look); else w.left = performance.now() - start; };
+          look();
+        }, { capture: true, once: true });
+      });
       await (phone ? page.touchscreen.tap(200, 300) : page.mouse.click(700, 300));
       await expect(covers(page)).toHaveCount(0);
-      expect(Date.now() - start).toBeLessThan(1300);
+      expect(await page.evaluate(() => (window as unknown as { left: number }).left)).toBeLessThan(1500);
       await expect(page.locator(".at")).toHaveAttribute("data-stop", "start");
     });
     test("the shutter opens into Kadraj; less movement gets a fade; the address alone gets nothing", async ({ page }) => {
@@ -131,3 +139,65 @@ for (const [name, phone] of [["desktop", false], ["phone", true]] as const)
       await expect(covers(page)).toHaveCount(0);
     });
   });
+
+test.describe("the shutter sound", () => {
+  /** Notes every sound that starts, and how long after the click. */
+  const listen = (page: Page) => page.addInitScript(() => {
+    const w = window as unknown as { heard: number[]; clicked: number };
+    w.heard = [];
+    addEventListener("click", () => { w.clicked = performance.now(); }, true);
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (when = 0, ...rest) {
+      w.heard.push(performance.now() - w.clicked + (when - this.context.currentTime) * 1000);
+      return start.call(this, when, ...rest);
+    };
+  });
+  const heard = (page: Page) => page.evaluate(() => (window as unknown as { heard: number[] }).heard);
+  const kadraj = (page: Page) => page.locator('.hm-invite a[href="/tr/kadraj"]');
+
+  test("plays with the closing and with the opening of the blades, can be turned off, and the choice is remembered", async ({ page }) => {
+    const asked: string[] = [];
+    page.on("request", (r) => { if (r.url().endsWith(".mp3")) asked.push(r.url()); });
+    await listen(page);
+    await page.goto("/tr");
+    await awake(page);
+    const button = page.getByRole("button", { name: "Deklanşör sesi" });
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    expect(asked).toEqual([]);
+    await kadraj(page).click();
+    await expect(page).toHaveURL(/\/tr\/kadraj$/);
+    await expect(covers(page)).toHaveCount(0, { timeout: 5000 });
+    const times = await heard(page);
+    // One click while the blades close (0 to 550 ms), one when they open.
+    expect(times).toHaveLength(2);
+    expect(times[0]).toBeGreaterThan(120);
+    expect(times[0]).toBeLessThan(450);
+    expect(times[1]).toBeGreaterThan(650);
+    await page.goto("/tr");
+    await awake(page);
+    await button.click();
+    await expect(button).toHaveAttribute("aria-pressed", "false");
+    await page.reload();
+    await awake(page);
+    await expect(button).toHaveAttribute("aria-pressed", "false");
+    asked.length = 0;
+    await kadraj(page).click();
+    await expect(page).toHaveURL(/\/tr\/kadraj$/);
+    await expect(covers(page)).toHaveCount(0, { timeout: 5000 });
+    expect(await heard(page)).toEqual([]);
+    expect(asked).toEqual([]);
+  });
+
+  test("a missing sound or a slow page does not hold the shutter", async ({ page }) => {
+    await page.route("**/deklansor.mp3", (route) => route.abort());
+    let slow = true;
+    await page.route(/\/tr\/kadraj.*_rsc/, async (route) => { while (slow) await new Promise((done) => setTimeout(done, 100)); await route.continue(); });
+    await page.goto("/tr");
+    await awake(page);
+    await kadraj(page).click();
+    await expect(covers(page).locator("[data-loading]")).toBeVisible({ timeout: 3000 });
+    slow = false;
+    await expect(page.locator(".kd")).toBeVisible();
+    await expect(covers(page)).toHaveCount(0, { timeout: 5000 });
+  });
+});

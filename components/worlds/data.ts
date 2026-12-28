@@ -43,8 +43,8 @@ const stills: Partial<Record<ProductId, Plate>> = {
 
 /** Labels of the controls themselves; every sentence on the page comes from content/. */
 const ui = {
-  tr: { prev: "Önceki", next: "Sonraki", zoomIn: "Yakınlaş", zoomOut: "Uzaklaş", scenes: "Sahneler", others: "Ürünler", prices: "Fiyatlar", works: "Çalışmalar", founder: "Kurucu", process: "Süreç", questions: "Sorular", details: "Detayları inceleyin" },
-  en: { prev: "Previous", next: "Next", zoomIn: "Zoom in", zoomOut: "Zoom out", scenes: "Scenes", others: "Products", prices: "Pricing", works: "Work", founder: "Founder", process: "Process", questions: "Questions", details: "See details" },
+  tr: { prev: "Önceki", next: "Sonraki", zoomIn: "Yakınlaş", zoomOut: "Uzaklaş", scenes: "Sahneler", opening: "Açılış", others: "Ürünler", prices: "Fiyatlar", works: "Çalışmalar", founder: "Kurucu", process: "Süreç", questions: "Sorular", details: "Detayları inceleyin" },
+  en: { prev: "Previous", next: "Next", zoomIn: "Zoom in", zoomOut: "Zoom out", scenes: "Scenes", opening: "Opening", others: "Products", prices: "Pricing", works: "Work", founder: "Founder", process: "Process", questions: "Questions", details: "See details" },
 } satisfies Record<Locale, Record<string, string>>;
 
 export function getWorldData(locale: Locale) {
