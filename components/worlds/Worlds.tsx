@@ -11,7 +11,7 @@ import { Kadraj } from "./Kadraj";
 import { playLens, simpleLens, type Quad } from "./lens";
 
 /** What the mounted world can do for the page around it. */
-export type WorldHandle = { go: (stop: string) => void; quad?: () => Quad | null };
+export type WorldHandle = { go: (stop: string) => void; has?: (stop: string) => boolean; quad?: () => Quad | null };
 export type WorldProps = {
   data: WorldData;
   start: string;
@@ -120,7 +120,8 @@ export function Worlds({ data }: { data: WorldData }) {
       const id = decodeURIComponent(window.location.hash.slice(1)) || "start";
       if (id !== place.current) go(id);
     };
-    const asked = (e: Event) => { e.preventDefault(); go((e as CustomEvent<string>).detail); };
+    // A place that is not on this map (phones) is left to the address, which opens its page.
+    const asked = (e: Event) => { const id = (e as CustomEvent<string>).detail; if (handle.current?.has?.(id) === false) return; e.preventDefault(); go(id); };
     const other = (e: Event) => { e.preventDefault(); travel((e as CustomEvent<DesignId>).detail); };
     window.addEventListener("hashchange", hash);
     window.addEventListener(GO_EVENT, asked);

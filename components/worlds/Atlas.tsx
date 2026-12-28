@@ -1,10 +1,10 @@
 "use client";
 import Image from "next/image";
-import { memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type CSSProperties } from "react";
+import { memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Link } from "@/config/navigation";
 import { Arrow } from "@/components/brand/Arrow";
 import type { WorldProduct } from "./data";
-import { coast, distance, islandOf, islands, mapArea, nearestIsland, type Island } from "./places";
+import { coast, distance, islandOf, islands, mapArea, nearestIsland, phoneMap, sections, type Island } from "./places";
 import { CtaText, FaqList, FounderText, ResourceList, SiteInfo, SolutionText, WorksText } from "./Sections";
 import { reportFlight, type Quad } from "./lens";
 import { calm, menuOpen, type WorldProps } from "./Worlds";
@@ -13,6 +13,10 @@ type Cam = { x: number; y: number; s: number; rx: number; rz: number; ox: number
 const keys = ["x", "y", "s", "rx", "rz", "ox", "oy"] as const;
 const PANEL = 440;
 
+const phoneQuery = "(max-width: 899px)";
+const watchPhone = (tell: () => void) => { const q = window.matchMedia(phoneQuery); q.addEventListener("change", tell); return () => q.removeEventListener("change", tell); };
+
+/** The opening view is written a second time in atlas.css (.at-world), so that it stands before any script runs. */
 function view(stop: string, w: number, h: number, compact: boolean): Cam {
   if (stop === "start")
     return compact
@@ -49,7 +53,7 @@ function limits(c: Cam, w: number, h: number) {
 
 const ground = { x: -4200, y: -3600, w: 9600, h: 7800, k: 0.25 };
 /** Water, grid and shallows, painted once: as live CSS this halves the frame rate of a flight. */
-function Ground() {
+function Ground({ list }: { list: Island[] }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = canvas.current!.getContext("2d");
@@ -66,7 +70,8 @@ function Ground() {
     const rings: [number, string][] = [[300, "rgba(214,240,243,.3)"], [170, "rgba(222,244,245,.42)"], [70, "rgba(231,248,247,.62)"], [0, "#d6eff1"]];
     for (const [grow, color] of rings) {
       c.fillStyle = color;
-      islands.forEach((i, n) => {
+      list.forEach((i) => {
+        const n = islands.indexOf(i);
         const w = i.w + grow * 2, h = i.h + grow * 2;
         c.save();
         c.translate(i.x, i.y);
@@ -81,7 +86,7 @@ function Ground() {
         c.restore();
       });
     }
-  }, []);
+  }, [list]);
   return <canvas ref={canvas} className="at-ground" aria-hidden="true" width={ground.w * ground.k} height={ground.h * ground.k} />;
 }
 
@@ -110,7 +115,10 @@ function Tower({ left, width, tall, label, picked, onPick }: { left: number; wid
 export const Atlas = memo(function Atlas({ data, start, settled, onStop, handle }: WorldProps) {
   const { ui } = data;
   const byProduct = useMemo(() => new Map<string, WorldProduct>(data.products.map((p) => [p.id, p])), [data]);
-  const order = useMemo(() => data.places.map((p) => p.id), [data]);
+  const compact = useSyncExternalStore(watchPhone, () => window.matchMedia(phoneQuery).matches, () => false);
+  const order = useMemo(() => data.places.map((p) => p.id).filter((id) => !compact || phoneMap.has(id)), [data, compact]);
+  /** A place without an island on the phone map: a product is found among the works, the founder at the opening. */
+  const onMap = useCallback((id: string) => (order.includes(id) ? id : sections.has(id) || id === "start" ? "start" : "calismalar"), [order]);
   const shown = useMemo(() => islands.filter((i) => order.includes(i.id)), [order]);
   const nameOf = (id: string) => data.places.find((p) => p.id === id)!.name;
   const seas = [
@@ -118,9 +126,8 @@ export const Atlas = memo(function Atlas({ data, start, settled, onStop, handle 
     { name: data.solutions.items[3].name, x: -1500, y: 1560 },
     { name: data.solutions.items[0].name, x: 700, y: -1800 },
   ];
-  const [stop, setStop] = useState(order.includes(start) ? start : "start");
+  const [stop, setStop] = useState(() => onMap(start));
   const [free, setFree] = useState(false);
-  const [compact, setCompact] = useState(false);
   const [tower, setTower] = useState(data.pricing.items[0].id);
   const stage = useRef<HTMLDivElement>(null);
   const world = useRef<HTMLDivElement>(null);
@@ -192,9 +199,10 @@ export const Atlas = memo(function Atlas({ data, start, settled, onStop, handle 
     if (!frame.current) frame.current = requestAnimationFrame(tick);
   }, [tick]);
 
-  const fly = useCallback((to: string, ms = 1250) => {
+  const fly = useCallback((place: string, ms = 1250) => {
     const box = stage.current;
     if (!box) return;
+    const to = onMap(place);
     const target = view(to, box.clientWidth, box.clientHeight, window.innerWidth < 900);
     glide.current = { x: 0, y: 0 };
     handled.current = false;
@@ -207,7 +215,7 @@ export const Atlas = memo(function Atlas({ data, start, settled, onStop, handle 
       flight.current = null;
     } else flight.current = { from: { ...cam.current }, to: target, t0: performance.now(), ms, n: 0 };
     wake();
-  }, [wake, onStop]);
+  }, [wake, onStop, onMap]);
 
   /** The zoomed scale: never further out than the opening view of the whole map. */
   const scaled = useCallback((by: number) => {
@@ -221,22 +229,22 @@ export const Atlas = memo(function Atlas({ data, start, settled, onStop, handle 
     fly(next);
   }, [fly, order]);
 
-  // Arrival: the camera comes down from straight above.
+  // The opening stands from the first paint (atlas.css). An address with a place flies there from it.
   useEffect(() => {
     const box = stage.current!;
     const small = window.innerWidth < 900;
-    setCompact(small);
-    const first = view(current.current, box.clientWidth, box.clientHeight, small);
-    const still = calm() || settled;
-    cam.current = still ? first : { ...first, s: first.s * 0.62, rx: 8, rz: first.rz + 16 };
+    const here = onMap(current.current);
+    if (here !== current.current) { current.current = here; setStop(here); onStop(here); }
+    const first = view(here, box.clientWidth, box.clientHeight, small);
+    const still = calm() || settled || here === "start";
+    cam.current = still ? first : view("start", box.clientWidth, box.clientHeight, small);
     // Coming from Kadraj the camera already stands here: draw at once, the move needs the picture.
     if (still) tick(performance.now());
     else {
-      flight.current = { from: { ...cam.current }, to: first, t0: performance.now() + 60, ms: 1700, n: 0 };
+      flight.current = { from: { ...cam.current }, to: first, t0: performance.now() + 60, ms: 1250, n: 0 };
       wake();
     }
     const resize = () => {
-      setCompact(window.innerWidth < 900);
       fly(current.current, 0);
       // Turning the phone changes the card width: keep the open card in place.
       const list = cards.current;
@@ -251,7 +259,7 @@ export const Atlas = memo(function Atlas({ data, start, settled, onStop, handle 
       cancelAnimationFrame(frame.current);
       frame.current = 0;
     };
-  }, [fly, wake, tick, settled, order]);
+  }, [fly, wake, tick, settled, order, onMap, onStop]);
 
   // Wheel travels from place to place; Ctrl/pinch zooms.
   useEffect(() => {
@@ -410,6 +418,7 @@ export const Atlas = memo(function Atlas({ data, start, settled, onStop, handle 
   // Where the part of the island that fills the screen in close-up lies on the screen now.
   useImperativeHandle(handle, () => ({
     go: (to) => fly(to),
+    has: (to) => order.includes(to),
     quad: () => {
       const box = stage.current?.getBoundingClientRect();
       if (!box || !world.current?.style.transform) return null;
@@ -427,14 +436,14 @@ export const Atlas = memo(function Atlas({ data, start, settled, onStop, handle 
       if (points.some((p) => p.depth < 0.2) || x < 0 || y < 0 || x > w || y > h) return null;
       return points.map((p) => p.at) satisfies Quad;
     },
-  }), [fly]);
+  }), [fly, order]);
   const price = data.pricing.items.find((i) => i.id === tower)!;
 
   return (
     <div className={`world at ${start === "start" && !settled ? "is-intro" : ""} ${free ? "is-free" : ""}`} data-stop={stop}>
       <div className="at-stage" ref={stage} onPointerDown={down} onPointerMove={dragging} onPointerUp={up} onPointerCancel={up}>
         <div className="at-world" ref={world}>
-          <Ground />
+          <Ground list={shown} />
           {seas.map((sea) => (
             <span key={sea.name} className="at-sea" aria-hidden="true" style={{ left: sea.x, top: sea.y }}>{sea.name}</span>
           ))}
@@ -449,6 +458,7 @@ export const Atlas = memo(function Atlas({ data, start, settled, onStop, handle 
               <div
                 key={i.id}
                 data-island={i.id}
+                data-wide={phoneMap.has(i.id) ? undefined : ""}
                 role="button"
                 tabIndex={compact ? -1 : 0}
                 aria-label={label}
@@ -463,7 +473,7 @@ export const Atlas = memo(function Atlas({ data, start, settled, onStop, handle 
                 <span className="at-top" />
                 {product && layout(i, product).map((p, k) => (
                   <span key={k} className="at-plate" style={{ left: p.x, top: p.y, width: p.width, aspectRatio: `${p.plate.width}/${p.plate.src.includes("adisyon-kitchen") ? 890 : p.plate.height}`, "--z": `${p.z}px`, "--k": k } as CSSProperties}>
-                    <Image src={p.plate.src} alt="" fill sizes="(max-width: 899px) 70vw, 760px" draggable={false} loading={n < 5 ? "eager" : "lazy"} />
+                    <Image src={p.plate.src} alt="" fill sizes="(max-width: 899px) 70vw, 760px" draggable={false} loading={n < 5 && phoneMap.has(i.id) ? "eager" : "lazy"} />
                   </span>
                 ))}
                 {product && <span className={`at-name ${product.plates.length ? "" : "is-big"}`}><b data-shadow={product.name}>{product.name}</b></span>}
@@ -514,7 +524,7 @@ export const Atlas = memo(function Atlas({ data, start, settled, onStop, handle 
         {order.slice(1).map((id) => {
           const product = byProduct.get(id);
           const on = stop === id && !free;
-          const props = { className: "at-card", inert: !compact && !on, "data-on": on ? "" : undefined, "aria-labelledby": `at-${id}`, style: { "--c": islandOf.get(id)!.top, "--cs": islandOf.get(id)!.side } as CSSProperties };
+          const props = { className: "at-card", "data-wide": phoneMap.has(id) ? undefined : "", inert: !compact && !on, "data-on": on ? "" : undefined, "aria-labelledby": `at-${id}`, style: { "--c": islandOf.get(id)!.top, "--cs": islandOf.get(id)!.side } as CSSProperties };
           const head = (title: string, text?: string) => <><h2 id={`at-${id}`}>{title}</h2>{text && <p className="at-sum">{text}</p>}</>;
           if (product)
             return (

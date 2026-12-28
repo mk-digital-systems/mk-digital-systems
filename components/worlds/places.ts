@@ -32,6 +32,8 @@ export const islands: Island[] = [
 export const islandOf = new Map(islands.map((i) => [i.id, i]));
 /** Every stop of the tour. "start" is the opening view and has no island. */
 export const tour = ["start", ...islands.map((i) => i.id)];
+/** Phones carry a smaller map: what sells and what answers questions. The other works stand under "calismalar". */
+export const phoneMap = new Set(["start", "mk-ops", "mk-resepsiyon", "bebegimin-ilk-yili", "mavi-kadraj", "calismalar", "cozumler", "surec", "fiyatlar", "kaynaklar", "sorular", "iletisim"]);
 /** Islands that are not products. */
 export const sections = new Set(["calismalar", "cozumler", "surec", "fiyatlar", "kaynaklar", "kurucu", "sorular", "iletisim"]);
 /** The piece of world the small map shows. */
