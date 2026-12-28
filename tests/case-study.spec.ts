@@ -91,12 +91,12 @@ for (const { id, locale } of written) {
   });
 }
 
-test("all case studies are linked from /work and home, and switch language with their slug", async ({ page }) => {
+test("all case studies are linked from /work and Atlas, and switch language with their slug", async ({ page }) => {
   const label = getContent("tr").caseStudy.read;
   await page.goto(localPath("tr", "/work"));
   for (const id of caseStudyIds)
     await expect(page.locator(`#${id} a`, { hasText: label })).toHaveAttribute("href", path("tr", id));
-  await page.goto("/tr");
+  await page.goto("/tr/atlas");
   for (const id of caseStudyIds)
     await expect(page.locator(`.at-story[href="${path("tr", id)}"]`)).toHaveCount(1);
   for (const id of caseStudyIds) {

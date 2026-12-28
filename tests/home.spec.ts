@@ -9,9 +9,10 @@ import { getWorldData } from "../components/worlds/data";
 import { localPath } from "./paths";
 
 const designs = ["architecture", "obsidian"] as const;
+/** `path` is the language and the place: "/tr#mk-ops". Atlas and Kadraj have their own addresses. */
 const open = async (page: Page, design: string, path: string) => {
-  await page.addInitScript((d) => { if (!localStorage.getItem("mk-design")) localStorage.setItem("mk-design", d); }, design);
-  await page.goto(path);
+  const [locale, stop] = path.split("#");
+  await page.goto(`${locale}/${design === "obsidian" ? "kadraj" : "atlas"}${stop ? `#${stop}` : ""}`);
   await expect(page.locator(design === "obsidian" ? ".kd" : ".at")).toBeVisible();
 };
 
@@ -27,7 +28,7 @@ test("home copy is proof, not promises: no testimonials, ratings, figures or com
 
 for (const locale of locales)
   for (const design of designs)
-    test(`${locale} ${design}: every section, text and link of the home page is there`, async ({ page }) => {
+    test(`${locale} ${design}: every section, text and link of the experience is there`, async ({ page }) => {
       const data = getWorldData(locale);
       const errors: string[] = [];
       page.on("pageerror", (e) => errors.push(e.message));
@@ -60,7 +61,7 @@ for (const locale of locales)
     });
 
 test("the server sends the full text of the page, not only the script", async ({ request }) => {
-  const html = await (await request.get("/tr")).text();
+  const html = await (await request.get("/tr/atlas")).text();
   for (const product of getWorldData("tr").products) expect(html).toContain(product.name);
   expect(html).toContain("20 yılı aşkın telekom");
   expect(html).toContain('href="/tr/calismalar/saha-santiye"');
@@ -81,7 +82,7 @@ test("Atlas: keys, wheel, small map and the address travel between the places", 
   await page.waitForTimeout(400);
   await page.keyboard.press("ArrowRight");
   await expect(at).toHaveAttribute("data-stop", "mk-ops");
-  await expect(page).toHaveURL(/\/tr#mk-ops$/);
+  await expect(page).toHaveURL(/\/tr\/atlas#mk-ops$/);
   await expect(page.locator("#at-mk-ops")).toBeVisible();
   await page.mouse.move(500, 500);
   await page.mouse.wheel(0, 120);
@@ -89,13 +90,14 @@ test("Atlas: keys, wheel, small map and the address travel between the places", 
   await page.keyboard.press("Escape");
   await expect(at).toHaveAttribute("data-stop", "start");
   await page.goto("about:blank");
-  await page.goto("/tr#sorular");
+  await page.goto("/tr/atlas#sorular");
   await expect(at).toHaveAttribute("data-stop", "sorular");
   await page.locator(".ws-faq summary").first().click();
   await expect(page.locator(".ws-faq details[open] p")).toBeVisible();
   await page.locator(".home-brand").click();
-  await expect(at).toHaveAttribute("data-stop", "start");
   await expect(page).toHaveURL(/\/tr$/);
+  await expect(page.locator(".hm")).toBeVisible();
+  await expect(at).toHaveCount(0);
 });
 
 test("Kadraj: the reel, scrolling and the price ring move the film", async ({ page }) => {
@@ -104,7 +106,7 @@ test("Kadraj: the reel, scrolling and the price ring move the film", async ({ pa
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page, "obsidian", "/tr");
   await page.waitForTimeout(400);
-  const reel = page.locator(".kd-reel button");
+  const reel = page.locator(".kd-reel [data-frame]");
   for (const [i, id] of ["start", "mk-ops", "mk-adisyon", "mk-farm", "seckin", "calismalar", "cozumler", "surec", "fiyatlar", "kaynaklar", "kurucu", "sorular", "iletisim"].entries()) {
     await reel.nth(i).click();
     await expect(reel.nth(i)).toHaveAttribute("aria-current", "true");
@@ -121,7 +123,7 @@ test("Kadraj: the reel, scrolling and the price ring move the film", async ({ pa
 
 for (const design of designs)
   for (const width of [390, 1024, 1440])
-    test(`${design} home at ${width}px: accessible at several places, no sideways scroll`, async ({ page }) => {
+    test(`${design} experience at ${width}px: accessible at several places, no sideways scroll`, async ({ page }) => {
       test.setTimeout(90000);
       await page.setViewportSize({ width, height: 900 });
       await page.emulateMedia({ reducedMotion: "reduce" });

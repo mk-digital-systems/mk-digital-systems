@@ -1,11 +1,13 @@
 import { test, expect } from "@playwright/test";
-import { demos } from "../content/demos";
+import { demos, listedDemos } from "../content/demos";
 
-test("the demo section holds the ten demos plus two own content projects", () => {
-  expect(demos).toHaveLength(12);
-  expect(demos.filter((demo) => demo.kind === "demo")).toHaveLength(10);
+test("the demo section holds eleven demos plus two own content projects and lists five", () => {
+  expect(demos).toHaveLength(13);
+  expect(demos.filter((demo) => demo.kind === "demo")).toHaveLength(11);
   expect(demos.filter((demo) => demo.kind === "project").map((demo) => demo.slug)).toEqual(["gonul-pusulasi", "siir-dunyasi"]);
-  expect(new Set(demos.map((demo) => demo.slug)).size).toBe(12);
+  expect(new Set(demos.map((demo) => demo.slug)).size).toBe(13);
+  expect(listedDemos).toHaveLength(5);
+  expect(listedDemos[0].slug).toContain("aksamsefasi");
   for (const demo of demos) {
     expect(demo.tr.summary.length, demo.slug).toBeGreaterThan(20);
     expect(demo.en.summary.length, demo.slug).toBeGreaterThan(20);

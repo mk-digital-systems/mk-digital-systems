@@ -20,7 +20,7 @@ test("every portfolio id has exactly one record, in the declared order", () => {
   expect(projects.map((p) => p.id)).toEqual([
     "saha-santiye", "mk-adisyon", "mk-farm", "mk-resepsiyon", "aura",
     "mavi-kadraj-ile-ogreniyorum", "bebegimin-ilk-yili", "namehub",
-    "mavi-kadraj-arsiv", "kadraj-rotam",
+    "mavi-kadraj-arsiv", "kadraj-rotam", "anlati",
   ]);
   for (const p of projects) {
     expect(projectLayers, p.id).toContain(p.layer);
@@ -164,7 +164,7 @@ test("/work filter shows one layer at a time and keeps every card reachable", as
     await expect(buttons).toHaveCount(projectLayers.length + 1);
     await expect(buttons.first()).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator(".work-layer:visible")).toHaveCount(projectLayers.length);
-    for (const p of projects) await expect(page.locator(`#${p.id}`), p.id).toHaveCount(1);
+    for (const p of projects) await expect(page.locator(`#${p.id}`), p.id).toHaveCount(p.unlisted ? 0 : 1);
     for (const [i, layer] of projectLayers.entries()) {
       await buttons.nth(i + 1).click();
       await expect(buttons.nth(i + 1)).toHaveAttribute("aria-pressed", "true");

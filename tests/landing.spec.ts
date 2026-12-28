@@ -1,0 +1,133 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { getLandingCopy } from "../content/home/landing";
+
+const sections = ["start", "cozumler", "surec", "disiplin", "calismalar", "mk-ops", "aksamsefasi", "mavi-kadraj", "bebegimin-ilk-yili", "anlati", "mk-resepsiyon", "fiyatlar", "sorular", "iletisim"];
+/** The page's script has taken over the links. */
+const awake = (page: Page) => page.waitForFunction(() => { const link = document.querySelector(".hm-invite a"); return !!link && Object.keys(link).some((key) => key.startsWith("__reactProps")); });
+const covers = (page: Page) => page.locator("div[data-entry]");
+
+for (const locale of ["tr", "en"] as const)
+  test(`${locale}: the home page says what we do on the first screen and loads nothing of the experiences`, async ({ page }) => {
+    const errors: string[] = [], files: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    page.on("response", async (r) => { if (/\.(js|css)(\?|$)/.test(r.url())) files.push(await r.text().catch(() => "")); });
+    const t = getLandingCopy(locale);
+    for (const [width, height] of [[1440, 900], [390, 844], [360, 740]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto(`/${locale}`);
+      await expect(page.locator("h1")).toHaveCount(1);
+      const chat = page.locator('#start a[href*="wa.me"]').first();
+      await expect(chat).toBeInViewport({ ratio: 1 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${width}`).toBeLessThanOrEqual(0);
+    }
+    for (const id of sections) await expect(page.locator(`#${id}`), id).toHaveCount(1);
+    await expect(page.locator(".hm-invite")).toContainText(t.hero.invite);
+    await expect(page.locator(".world")).toHaveCount(0);
+    await page.waitForLoadState("load");
+    await awake(page);
+    expect(files.length).toBeGreaterThan(5);
+    expect(files.filter((f) => f.includes("at-island") || f.includes("kd-reel"))).toHaveLength(0);
+    expect(errors).toEqual([]);
+  });
+
+for (const width of [390, 1024, 1440])
+  test(`home at ${width}px is accessible, in every service tab`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/tr");
+    const tabs = page.getByRole("tab");
+    for (let i = 0; i < (await tabs.count()); i++) {
+      await tabs.nth(i).click();
+      await expect(tabs.nth(i)).toHaveAttribute("aria-selected", "true");
+      const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+      expect(violations.map((v) => `${v.id}: ${v.nodes.slice(0, 4).map((n) => `${n.target} ${n.any[0]?.message ?? ""}`).join(", ")}`)).toEqual([]);
+    }
+  });
+
+test("old addresses still lead to the same thing", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const id of ["mk-ops", "mavi-kadraj", "mk-resepsiyon", "bebegimin-ilk-yili", "cozumler", "surec", "calismalar", "fiyatlar", "sorular", "iletisim"]) {
+    await page.goto("about:blank");
+    await page.goto(`/tr#${id}`);
+    await expect(page.locator(`#${id}`), id).toBeInViewport();
+    await expect(page, id).toHaveURL(new RegExp(`/tr#${id}$`));
+  }
+  for (const [from, to] of [["/tr#kaynaklar", "/tr/ucretsiz-kaynaklar"], ["/tr#kurucu", "/tr/kadraj#kurucu"], ["/tr#mk-farm", "/tr/mk-farm"], ["/tr#mk-traceops", "/tr/mk-traceops"], ["/en#mk-farm", "/en/work#mk-farm"], ["/en#namehub", "/en/work"], ["/en#kaynaklar", "/en/free-resources"]]) {
+    await page.goto("about:blank");
+    await page.goto(from);
+    await expect(page, from).toHaveURL(new RegExp(`${to}$`));
+    await expect(page.locator("h1"), from).toHaveCount(1);
+  }
+});
+
+test("the experiences stay out of search results and the site map", async ({ request }) => {
+  const map = await (await request.get("/sitemap.xml")).text();
+  for (const path of ["/tr/atlas", "/tr/kadraj", "/en/atlas", "/en/kadraj"]) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    expect(await response.text(), path).toMatch(/<meta name="robots" content="noindex, ?(no)?follow"/);
+    expect(map, path).not.toContain(path);
+  }
+});
+
+for (const [name, phone] of [["desktop", false], ["phone", true]] as const)
+  test.describe(`the ways in, ${name}`, () => {
+    test.use(phone ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 900 } });
+    const press = async (page: Page, to: string) => { const link = page.locator(`.hm-invite a[href="/tr/${to}"]`); await (phone ? link.tap() : link.click()); };
+    test("the globe opens into Atlas once, then it is short", async ({ page }) => {
+      const errors: string[] = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      await page.goto("/tr");
+      await awake(page);
+      await press(page, "atlas");
+      await expect(covers(page).locator("canvas")).toHaveCount(1);
+      await expect(page).toHaveURL(/\/tr\/atlas$/);
+      await expect(covers(page)).toHaveCount(0, { timeout: 5000 });
+      await expect(page.locator(".at")).toHaveAttribute("data-stop", "start");
+      await expect(page.locator("html")).not.toHaveAttribute("data-entry", /.+/);
+      await page.locator(".home-brand").click();
+      await expect(page.locator(".hm")).toBeVisible();
+      await press(page, "atlas");
+      await expect(covers(page)).toHaveCount(1);
+      await expect(covers(page).locator("canvas")).toHaveCount(0);
+      await expect(page.locator(".at")).toBeVisible();
+      await expect(covers(page)).toHaveCount(0, { timeout: 4000 });
+      expect(errors).toEqual([]);
+    });
+    test("a touch skips the globe", async ({ page }) => {
+      await page.goto("/tr");
+      await awake(page);
+      await press(page, "atlas");
+      await page.waitForTimeout(350);
+      const start = Date.now();
+      await (phone ? page.touchscreen.tap(200, 300) : page.mouse.click(700, 300));
+      await expect(covers(page)).toHaveCount(0);
+      expect(Date.now() - start).toBeLessThan(1300);
+      await expect(page.locator(".at")).toHaveAttribute("data-stop", "start");
+    });
+    test("the shutter opens into Kadraj; less movement gets a fade; the address alone gets nothing", async ({ page }) => {
+      await page.goto("/tr");
+      await awake(page);
+      await press(page, "kadraj");
+      await expect(covers(page).locator("i")).toHaveCount(8);
+      await expect(page).toHaveURL(/\/tr\/kadraj$/);
+      await expect(covers(page)).toHaveCount(0, { timeout: 4000 });
+      await expect(page.locator(".kd")).toBeVisible();
+      await expect(page.locator("html")).toHaveAttribute("data-design", "obsidian");
+      await page.goBack();
+      await expect(page.locator(".hm")).toBeVisible();
+      await expect(page.locator("html")).toHaveAttribute("data-design", "architecture");
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await press(page, "kadraj");
+      await expect(covers(page)).toHaveCount(1);
+      await expect(covers(page).locator("i")).toHaveCount(0);
+      await expect(covers(page)).toHaveCount(0, { timeout: 4000 });
+      await expect(page.locator(".kd")).toBeVisible();
+      await page.goto("/tr/atlas", { waitUntil: "commit" });
+      await expect(page.locator(".at")).toBeVisible();
+      await expect(covers(page)).toHaveCount(0);
+    });
+  });

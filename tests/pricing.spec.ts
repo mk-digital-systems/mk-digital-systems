@@ -42,7 +42,7 @@ for (const locale of locales) {
     const copy = getContent(locale).pricing;
     const priced = marketForLocale(locale) !== null;
     // The home page: every starting price in Turkish; one quotation line elsewhere.
-    await page.goto(`/${locale}#fiyatlar`);
+    await page.goto(`/${locale}/atlas#fiyatlar`);
     const home = page.locator(".is-prices");
     await expect(home).toHaveAttribute("data-on", "");
     await expect(home.locator(".at-levels button")).toHaveCount(getPricing().length);

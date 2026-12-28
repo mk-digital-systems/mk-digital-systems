@@ -82,21 +82,20 @@ test("product and demo pages have one main landmark", async ({ page }) => {
   }
 });
 
-test("both home pages keep their layout still while they load on a phone", async ({ browser }) => {
-  for (const design of designs) {
+test("the home page, Atlas and Kadraj keep their layout still while they load on a phone", async ({ browser }) => {
+  for (const path of ["/tr", "/tr/atlas", "/tr/kadraj"]) {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-    await page.addInitScript((d) => {
-      localStorage.setItem("mk-design", d);
+    await page.addInitScript(() => {
       const w = window as unknown as { shift: number };
       w.shift = 0;
       new PerformanceObserver((list) => {
         for (const entry of list.getEntries()) w.shift += (entry as unknown as { value: number }).value;
       }).observe({ type: "layout-shift", buffered: true });
-    }, design);
-    await page.goto("/tr");
-    await expect(page.locator("#world-title")).toBeVisible();
+    });
+    await page.goto(path);
+    await expect(page.locator("h1")).toBeVisible();
     await page.waitForTimeout(2500);
-    expect(await page.evaluate(() => (window as unknown as { shift: number }).shift), design).toBeLessThan(0.1);
+    expect(await page.evaluate(() => (window as unknown as { shift: number }).shift), path).toBeLessThan(0.1);
     await page.close();
   }
 });
