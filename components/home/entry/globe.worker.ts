@@ -184,8 +184,11 @@ scope.onmessage = ({ data }) => {
   }
   if (data.go) {
     const start = performance.now();
-    let told = false;
+    let told = false, frames = 0;
     const next = () => {
+      frames++;
+      // A device that cannot draw the globe smoothly gets the short way in instead of a slow one.
+      if (!teams && islands && frames / ((performance.now() - start) / 1000) < 15 && performance.now() - start > 500) { scope.postMessage("slow"); return; }
       // Goes on after the last island stands: the camera may still follow the mouse until the page takes over.
       if (draw(START + ((performance.now() - start) / 1000) * setup.pace) && !told) { told = true; scope.postMessage("done"); }
       (scope.requestAnimationFrame ?? ((f: () => void) => scope.setTimeout(f, 16)))(next);

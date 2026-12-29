@@ -161,7 +161,7 @@ async function globe(go: Navigate, pace: number) {
     // In pixels: a scroll bar that goes with the old page must not stretch the picture.
     canvas.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px`;
     node.append(canvas);
-    thread.onmessage = ({ data }) => { if (data === "done") done = true; else drawn = true; };
+    thread.onmessage = ({ data }) => { if (data === "done") done = true; else if (data === "slow") skip = true; else drawn = true; };
     // Should the drawing fail, the visitor does not wait for it.
     thread.onerror = () => { skip = true; };
     const offscreen = canvas.transferControlToOffscreen();
@@ -195,7 +195,7 @@ async function globe(go: Navigate, pace: number) {
     await settled(1500, () => skip);
     look();
     thread!.postMessage({ islands: islandsOfMap() });
-    await until(() => { look(); return skip || done; }, 6000);
+    await until(() => { look(); return skip || done; }, ((GLOBE.turn + GLOBE.spread + GLOBE.gather + GLOBE.grow) * 1000) / pace);
   }
   await until(() => !!map(), 6000);
   await until(mapReady, 1000);
